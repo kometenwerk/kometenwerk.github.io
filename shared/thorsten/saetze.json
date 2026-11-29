@@ -1846,6 +1846,24 @@
       "gruppe": "app_fotobox",
       "text": "Mit Rahmen, Collage und allen Fotos als ZIP.",
       "nr": 3
+    },
+    {
+      "id": "app-kasse-1",
+      "gruppe": "app_kasse",
+      "text": "Euer Fest braucht eine Kasse? Nimm FIDELIA Kasse!",
+      "nr": 1
+    },
+    {
+      "id": "app-kasse-2",
+      "gruppe": "app_kasse",
+      "text": "Antippen, kassieren, Rückgeld steht sofort da.",
+      "nr": 2
+    },
+    {
+      "id": "app-kasse-3",
+      "gruppe": "app_kasse",
+      "text": "Mit Pfand, Abrechnung und ganz ohne Internet.",
+      "nr": 3
     }
   ]
 }

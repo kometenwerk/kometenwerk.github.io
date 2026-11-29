@@ -492,6 +492,20 @@
         "Rahmen mit eurem Text",
         "Alle Fotos als ZIP"
       ]
+    },
+    {
+      "id": "kasse",
+      "name": "FIDELIA Kasse",
+      "marke": "fidelia",
+      "farbe": "#0f4c5c",
+      "status": "fertig",
+      "pfad": "kasse/",
+      "bilder": [],
+      "punkte": [
+        "Große Artikel-Knöpfe",
+        "Rückgeld sofort",
+        "Pfand und Abrechnung"
+      ]
     }
   ]
 }

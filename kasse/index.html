@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de" data-marke="fidelia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FIDELIA Kasse – Offline-Kasse für Feste und Flohmärkte</title>
+<meta name="description" content="Einfache Kasse für Vereinsfeste, Schulfeste und Flohmärkte: große Artikel-Knöpfe, Rückgeld sofort ausgerechnet, Pfand, Abrechnung – alles offline auf dem Gerät.">
+<meta name="theme-color" content="#0f4c5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kasse">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<link rel="stylesheet" href="../shared/kw.css">
+<style>:root{--app:#0f4c5c;--app-ink:#ffffff;--app-soft:#0f4c5c22}@media (prefers-color-scheme:dark){:root{--app:#167489}}</style>
+<link rel="stylesheet" href="kasse.css">
+</head>
+<body>
+<header class="kw-bar">
+  <a class="kw-home" href="../" aria-label="Zurück zur Startseite der OMNIVIA Group"><img src="../shared/marken/omnivia-zeichen.webp" alt="" width="40" height="21" style="width:40px;height:auto;display:block"></a>
+  <h1>FIDELIA Kasse</h1>
+  <button class="kw-install" id="kwInstall" type="button" hidden>Als App installieren</button>
+</header>
+<nav class="tabs k-tabs" id="tabs" aria-label="Bereiche">
+  <button type="button" data-t="kasse" aria-selected="true">🧾 Kasse</button>
+  <button type="button" data-t="artikel">🏷️ Artikel</button>
+  <button type="button" data-t="abrechnung">📊 Abrechnung</button>
+  <button type="button" data-t="einstellungen">⚙️ Einstellungen</button>
+</nav>
+<main class="kw-main" id="app"></main>
+
+<script src="../shared/kw.js"></script>
+<script src="kasse.js"></script>
+</body>
+</html>
