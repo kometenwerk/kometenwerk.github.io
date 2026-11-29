@@ -5,6 +5,7 @@
   var esc = KW.esc, app = $("#app"), KEY = "kw-mathe";
   var D = KW.load(KEY, null) || { stat: {}, stufe: 1 };
   var sichern = function () { KW.save(KEY, D); };
+  var weiterUhr = null;
   function z(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function ggt(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = b; b = a % b; a = t; } return a || 1; }
   function kgv(a, b) { return a / ggt(a, b) * b; }
@@ -53,6 +54,7 @@
     return t;
   }
   function start() {
+    clearTimeout(weiterUhr);
     var h = '<p class="muted">Wähle ein Thema und eine Stufe. Bei Fehlern zeigt dir die App den Lösungsweg.</p><div class="tabs m-stufe" role="tablist">' + [1, 2, 3].map(function (s) { return '<button type="button" data-st="' + s + '" aria-selected="' + (D.stufe === s) + '">' + ["", "🙂 Leicht", "💪 Mittel", "🔥 Schwer"][s] + "</button>"; }).join("") + '</div><div class="m-themen">';
     Object.keys(THEMEN).forEach(function (k) { var t = THEMEN[k], st = D.stat[k] || { r: 0, f: 0 }; h += '<button type="button" class="m-thema" data-t="' + k + '"><span class="e" aria-hidden="true">' + t.e + "</span><b>" + t.name + '</b><span class="muted">' + t.text + "</span><br><small class=\"muted\">" + (st.r + st.f ? st.r + " von " + (st.r + st.f) + " richtig" : "noch nicht geübt") + "</small></button>"; });
     app.innerHTML = h + "</div>";
@@ -61,7 +63,7 @@
   }
   function ueben(k) {
     var T = THEMEN[k], st = D.stat[k] = D.stat[k] || { r: 0, f: 0, serie: 0, best: 0 }, aufg, versuch;
-    function neu() { aufg = T.neu(D.stufe); versuch = 0; zeigen(); }
+    function neu() { clearTimeout(weiterUhr); aufg = T.neu(D.stufe); versuch = 0; zeigen(); }
     function zeigen(fb) {
       app.innerHTML = '<div class="m-leiste"><button type="button" class="btn small" id="z">‹ Themen</button><span class="chip">' + T.e + " " + T.name + '</span><span class="chip">🔥 Serie ' + st.serie + "</span></div>" +
         '<div class="m-aufgabe" aria-live="polite">' + esc(aufg.frage) + '</div><form class="m-ein" id="f"><input class="inp" id="a" autocomplete="off" inputmode="' + (aufg.bruch || aufg.x ? "text" : "numeric") + '" aria-label="Deine Antwort" placeholder="' + (aufg.bruch ? "z. B. 3/4" : aufg.x ? "x = …" : "Antwort") + '"><button class="btn primary">Prüfen</button></form>' +
@@ -75,7 +77,7 @@
         if (ein === null || ein === "") return KW.toast(aufg.bruch ? "Bitte als Bruch eingeben, z. B. 3/4." : "Bitte eine Zahl eingeben.");
         if (ein === normal(aufg.loesung, aufg)) {
           if (!versuch) { st.r++; st.serie++; st.best = Math.max(st.best, st.serie); }
-          sichern(); zeigen('<div class="m-fb gut" role="status"><b>✔ Richtig!</b> ' + (st.serie > 2 && !versuch ? st.serie + " in Folge! 🔥" : "") + "</div>"); setTimeout(neu, 900);
+          sichern(); zeigen('<div class="m-fb gut" role="status"><b>✔ Richtig!</b> ' + (st.serie > 2 && !versuch ? st.serie + " in Folge! 🔥" : "") + "</div>"); weiterUhr = setTimeout(neu, 900);
         } else {
           if (!versuch) { st.f++; st.serie = 0; } versuch++; sichern();
           zeigen(wegHtml("Leider falsch – du hast " + esc(inp.value) + " geschrieben. So kommst du drauf:", true));
