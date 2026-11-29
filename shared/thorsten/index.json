@@ -2821,6 +2821,33 @@
    "dauer": 2.98,
    "hash": "6356d66bb01c",
    "nr": 3
+  },
+  {
+   "id": "app-kasse-1",
+   "gruppe": "app_kasse",
+   "text": "Euer Fest braucht eine Kasse? Nimm FIDELIA Kasse!",
+   "datei": "ton/app-kasse-1.mp3",
+   "dauer": 2.66,
+   "hash": "40edbecd777e",
+   "nr": 1
+  },
+  {
+   "id": "app-kasse-2",
+   "gruppe": "app_kasse",
+   "text": "Antippen, kassieren, Rückgeld steht sofort da.",
+   "datei": "ton/app-kasse-2.mp3",
+   "dauer": 2.71,
+   "hash": "31b7c6884d70",
+   "nr": 2
+  },
+  {
+   "id": "app-kasse-3",
+   "gruppe": "app_kasse",
+   "text": "Mit Pfand, Abrechnung und ganz ohne Internet.",
+   "datei": "ton/app-kasse-3.mp3",
+   "dauer": 2.45,
+   "hash": "0eccbb689a55",
+   "nr": 3
   }
  ]
 }
