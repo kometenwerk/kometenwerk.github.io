@@ -2848,6 +2848,276 @@
    "dauer": 2.45,
    "hash": "0eccbb689a55",
    "nr": 3
+  },
+  {
+   "id": "app-einkauf-1",
+   "gruppe": "app_einkauf",
+   "text": "Wer denkt an die Milch? FIDELIA Einkauf!",
+   "datei": "ton/app-einkauf-1.mp3",
+   "dauer": 2.16,
+   "hash": "e2ed75cab8a1",
+   "nr": 1
+  },
+  {
+   "id": "app-einkauf-2",
+   "gruppe": "app_einkauf",
+   "text": "Die Liste sortiert sich selbst nach Abteilungen.",
+   "datei": "ton/app-einkauf-2.mp3",
+   "dauer": 2.42,
+   "hash": "8e4de4c7d1a1",
+   "nr": 2
+  },
+  {
+   "id": "app-einkauf-3",
+   "gruppe": "app_einkauf",
+   "text": "Per QR-Code an die ganze Familie – ohne Konto.",
+   "datei": "ton/app-einkauf-3.mp3",
+   "dauer": 2.77,
+   "hash": "65e48f5d233b",
+   "nr": 3
+  },
+  {
+   "id": "app-ausleihe-1",
+   "gruppe": "app_ausleihe",
+   "text": "Wer hat eigentlich dein Buch?",
+   "datei": "ton/app-ausleihe-1.mp3",
+   "dauer": 1.22,
+   "hash": "3d0f312f2c29",
+   "nr": 1
+  },
+  {
+   "id": "app-ausleihe-2",
+   "gruppe": "app_ausleihe",
+   "text": "FIDELIA Ausleihe merkt es sich – mit Foto und Datum.",
+   "datei": "ton/app-ausleihe-2.mp3",
+   "dauer": 3.17,
+   "hash": "80496ed4fb7d",
+   "nr": 2
+  },
+  {
+   "id": "app-ausleihe-3",
+   "gruppe": "app_ausleihe",
+   "text": "Und erinnert freundlich ans Zurückgeben.",
+   "datei": "ton/app-ausleihe-3.mp3",
+   "dauer": 2.01,
+   "hash": "95bd0e7ee48a",
+   "nr": 3
+  },
+  {
+   "id": "app-abo-1",
+   "gruppe": "app_abo",
+   "text": "Wie viel kosten deine Abos wirklich?",
+   "datei": "ton/app-abo-1.mp3",
+   "dauer": 1.96,
+   "hash": "f8105fdca9ae",
+   "nr": 1
+  },
+  {
+   "id": "app-abo-2",
+   "gruppe": "app_abo",
+   "text": "FIDELIA Abo-Check rechnet es dir aus.",
+   "datei": "ton/app-abo-2.mp3",
+   "dauer": 1.93,
+   "hash": "c8d117bb5e2e",
+   "nr": 2
+  },
+  {
+   "id": "app-abo-3",
+   "gruppe": "app_abo",
+   "text": "Und erinnert dich, bevor die Kündigungsfrist abläuft.",
+   "datei": "ton/app-abo-3.mp3",
+   "dauer": 2.63,
+   "hash": "86697b20302d",
+   "nr": 3
+  },
+  {
+   "id": "app-mathe-1",
+   "gruppe": "app_mathe",
+   "text": "Mathe üben, aber richtig.",
+   "datei": "ton/app-mathe-1.mp3",
+   "dauer": 1.52,
+   "hash": "0902e82bea8c",
+   "nr": 1
+  },
+  {
+   "id": "app-mathe-2",
+   "gruppe": "app_mathe",
+   "text": "Bei einem Fehler zeigt die App dir den Lösungsweg.",
+   "datei": "ton/app-mathe-2.mp3",
+   "dauer": 2.39,
+   "hash": "a7f5e5111b01",
+   "nr": 2
+  },
+  {
+   "id": "app-mathe-3",
+   "gruppe": "app_mathe",
+   "text": "Kopfrechnen, Brüche und Gleichungen in drei Stufen.",
+   "datei": "ton/app-mathe-3.mp3",
+   "dauer": 2.69,
+   "hash": "3429155cb9d1",
+   "nr": 3
+  },
+  {
+   "id": "app-sprachen-1",
+   "gruppe": "app_sprachen",
+   "text": "Deine Schulvokabeln – wie in einer Sprach-App.",
+   "datei": "ton/app-sprachen-1.mp3",
+   "dauer": 2.17,
+   "hash": "68a022b36ebd",
+   "nr": 1
+  },
+  {
+   "id": "app-sprachen-2",
+   "gruppe": "app_sprachen",
+   "text": "Hören, tippen, Sätze bauen.",
+   "datei": "ton/app-sprachen-2.mp3",
+   "dauer": 1.75,
+   "hash": "b08efb185271",
+   "nr": 2
+  },
+  {
+   "id": "app-sprachen-3",
+   "gruppe": "app_sprachen",
+   "text": "Und keine Herzen, die dir ausgehen.",
+   "datei": "ton/app-sprachen-3.mp3",
+   "dauer": 2.07,
+   "hash": "8d5b02033772",
+   "nr": 3
+  },
+  {
+   "id": "app-klasse-1",
+   "gruppe": "app_klasse",
+   "text": "Was war nochmal Hausaufgabe?",
+   "datei": "ton/app-klasse-1.mp3",
+   "dauer": 1.66,
+   "hash": "8658854e6840",
+   "nr": 1
+  },
+  {
+   "id": "app-klasse-2",
+   "gruppe": "app_klasse",
+   "text": "Mit FIDELIA Klasse teilt ihr alles per QR-Code.",
+   "datei": "ton/app-klasse-2.mp3",
+   "dauer": 2.72,
+   "hash": "ad0a671069d1",
+   "nr": 2
+  },
+  {
+   "id": "app-klasse-3",
+   "gruppe": "app_klasse",
+   "text": "Ohne Gruppen-Chaos und ohne Konto.",
+   "datei": "ton/app-klasse-3.mp3",
+   "dauer": 2.15,
+   "hash": "96dbe3aa6f80",
+   "nr": 3
+  },
+  {
+   "id": "app-vorleser-1",
+   "gruppe": "app_vorleser",
+   "text": "Foto machen, zuhören.",
+   "datei": "ton/app-vorleser-1.mp3",
+   "dauer": 1.3,
+   "hash": "816be9731fbd",
+   "nr": 1
+  },
+  {
+   "id": "app-vorleser-2",
+   "gruppe": "app_vorleser",
+   "text": "AORIS Vorleser liest Buchseiten und Briefe vor.",
+   "datei": "ton/app-vorleser-2.mp3",
+   "dauer": 2.68,
+   "hash": "9ea2782bb5d0",
+   "nr": 2
+  },
+  {
+   "id": "app-vorleser-3",
+   "gruppe": "app_vorleser",
+   "text": "Das gesprochene Wort wird mitmarkiert.",
+   "datei": "ton/app-vorleser-3.mp3",
+   "dauer": 1.97,
+   "hash": "adede0d83161",
+   "nr": 3
+  },
+  {
+   "id": "app-schaltplan-1",
+   "gruppe": "app_schaltplan",
+   "text": "Erst planen, dann löten.",
+   "datei": "ton/app-schaltplan-1.mp3",
+   "dauer": 1.61,
+   "hash": "77da333945ce",
+   "nr": 1
+  },
+  {
+   "id": "app-schaltplan-2",
+   "gruppe": "app_schaltplan",
+   "text": "Kometenwerk Schaltplan rechnet den Strom für dich aus.",
+   "datei": "ton/app-schaltplan-2.mp3",
+   "dauer": 2.75,
+   "hash": "c9738d92402f",
+   "nr": 2
+  },
+  {
+   "id": "app-schaltplan-3",
+   "gruppe": "app_schaltplan",
+   "text": "Und warnt, bevor die LED durchbrennt.",
+   "datei": "ton/app-schaltplan-3.mp3",
+   "dauer": 2.32,
+   "hash": "0696004ee338",
+   "nr": 3
+  },
+  {
+   "id": "app-quizduell-1",
+   "gruppe": "app_quizduell",
+   "text": "Wer weiß mehr – du oder dein Freund?",
+   "datei": "ton/app-quizduell-1.mp3",
+   "dauer": 1.82,
+   "hash": "01cfc6062e22",
+   "nr": 1
+  },
+  {
+   "id": "app-quizduell-2",
+   "gruppe": "app_quizduell",
+   "text": "FLARESSA Quiz-Duell: ein Handy, zwei Spieler.",
+   "datei": "ton/app-quizduell-2.mp3",
+   "dauer": 2.75,
+   "hash": "189977e13e48",
+   "nr": 2
+  },
+  {
+   "id": "app-quizduell-3",
+   "gruppe": "app_quizduell",
+   "text": "Schnell, fair und mit euren eigenen Fragen.",
+   "datei": "ton/app-quizduell-3.mp3",
+   "dauer": 2.54,
+   "hash": "05e630b21935",
+   "nr": 3
+  },
+  {
+   "id": "app-party-1",
+   "gruppe": "app_party",
+   "text": "Langweilig auf der Klassenfahrt? Nicht mit FLARESSA Party!",
+   "datei": "ton/app-party-1.mp3",
+   "dauer": 2.81,
+   "hash": "26c76c537a10",
+   "nr": 1
+  },
+  {
+   "id": "app-party-2",
+   "gruppe": "app_party",
+   "text": "Werwolf, Undercover und Scharade.",
+   "datei": "ton/app-party-2.mp3",
+   "dauer": 2.15,
+   "hash": "341ac52ef6a0",
+   "nr": 2
+  },
+  {
+   "id": "app-party-3",
+   "gruppe": "app_party",
+   "text": "Ein Handy wird einfach reihum weitergegeben.",
+   "datei": "ton/app-party-3.mp3",
+   "dauer": 2.16,
+   "hash": "c952be0fc505",
+   "nr": 3
   }
  ]
 }
