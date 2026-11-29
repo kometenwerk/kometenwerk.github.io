@@ -1,0 +1,25 @@
+{
+  "name": "FIDELIA Mathe-Trainer",
+  "short_name": "Mathe",
+  "description": "Übungsaufgaben zu Kopfrechnen, Brüchen und Gleichungen in drei Stufen – bei Fehlern zeigt die App den Lösungsweg Schritt für Schritt.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#854d0e",
+  "theme_color": "#854d0e",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

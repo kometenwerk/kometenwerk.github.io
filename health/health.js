@@ -20,7 +20,7 @@
   async function entsperren(pin, paket) { var k = await ausPin(pin, unb64(paket.s)); var pt = await S.decrypt({ name: "AES-GCM", iv: unb64(paket.iv) }, k, unb64(paket.ct)); return { k: k, d: JSON.parse(TD.decode(pt)) }; }
   // nach 5 Minuten ohne Tippen wieder sperren
   function wach() { clearTimeout(ruhe); ruhe = setTimeout(sperren, 5 * 60 * 1000); }
-  function sperren() { D = null; schluessel = null; $("ansicht").innerHTML = ""; pinSeite(); }
+  function sperren() { if (window.HirnTraining) HirnTraining.stop(); D = null; schluessel = null; $("ansicht").innerHTML = ""; pinSeite(); }
   document.addEventListener("pointerdown", function () { if (D) wach(); });
   document.addEventListener("visibilitychange", function () { if (document.hidden && D) { clearTimeout(ruhe); ruhe = setTimeout(sperren, 60 * 1000); } });
 
@@ -62,9 +62,12 @@
   function datumText(d) { if (d === heute) return "Heute"; if (d === KW.addDays(heute, -1)) return "Gestern"; var x = KW.parse(d); return ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][x.getDay()] + ", " + x.getDate() + "." + (x.getMonth() + 1) + "."; }
   function zeigen() {
     $("knopfSperren").hidden = false; $("knopfEinst").hidden = false;
-    var h = '<div class="tabs" role="tablist">' + [["tag", "📅 Tag"], ["woche", "📊 Überblick"]].concat(D.zyklus.an ? [["zyklus", "🌸 Zyklus"]] : []).map(function (r) { return '<button type="button" role="tab" data-r="' + r[0] + '" aria-selected="' + (reiter === r[0]) + '">' + r[1] + "</button>"; }).join("") + "</div>";
-    h += ({ tag: tagAnsicht, woche: wochenAnsicht, zyklus: zyklusAnsicht }[reiter] || tagAnsicht)();
+    var h = '<div class="tabs" role="tablist">' + [["tag", "📅 Tag"], ["woche", "📊 Überblick"]].concat(D.zyklus.an ? [["zyklus", "🌸 Zyklus"]] : []).concat([["hirn", "🧠 Gedächtnis"]]).map(function (r) { return '<button type="button" role="tab" data-r="' + r[0] + '" aria-selected="' + (reiter === r[0]) + '">' + r[1] + "</button>"; }).join("") + "</div>";
+    if (window.HirnTraining) HirnTraining.stop();
+    if (reiter === "hirn") h += '<div id="hirn"></div>';
+    else h += ({ tag: tagAnsicht, woche: wochenAnsicht, zyklus: zyklusAnsicht }[reiter] || tagAnsicht)();
     $("ansicht").innerHTML = h;
+    if (reiter === "hirn" && window.HirnTraining) HirnTraining.start($("hirn"), D, speichern);
   }
   function tagAnsicht() {
     var e = D.tage[tag] || {};

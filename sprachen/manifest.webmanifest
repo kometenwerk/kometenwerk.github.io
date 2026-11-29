@@ -1,0 +1,25 @@
+{
+  "name": "FIDELIA Sprachen",
+  "short_name": "Sprachen",
+  "description": "Eigene Schulvokabeln lernen wie in einer Sprach-App: Auswählen, Eintippen, Hören, Sätze bauen und Lückentexte – mit Wiederholung zum richtigen Zeitpunkt und ohne Herzen-Limit.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0284c7",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

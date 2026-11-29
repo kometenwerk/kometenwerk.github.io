@@ -1,0 +1,25 @@
+{
+  "name": "AORIS Vorleser",
+  "short_name": "Vorleser",
+  "description": "Schulbuchseite oder Brief fotografieren – AORIS Vorleser erkennt den Text auf dem Gerät und liest ihn mit klarer Stimme vor. Das gerade gesprochene Wort wird markiert.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#155e75",
+  "theme_color": "#155e75",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

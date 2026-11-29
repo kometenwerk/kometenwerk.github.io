@@ -1,0 +1,17 @@
+.k-klasse{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.k-klasse select{flex:1;min-width:160px}
+.k-code{font-family:ui-monospace,monospace;letter-spacing:.15em;font-weight:600}
+.k-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.k-liste li{padding:12px;display:flex;gap:10px;align-items:flex-start}
+.k-liste .ic{font-size:1.5rem;width:36px;text-align:center}
+.k-liste .t{flex:1;min-width:0}
+.k-liste .t p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+.k-liste img{max-width:100%;border-radius:10px;margin-top:6px}
+.k-liste input[type=checkbox]{width:22px;height:22px;accent-color:var(--app)}
+.k-liste li.erledigt{opacity:.55}
+.k-faellig{font-size:.85rem;font-weight:600}
+.k-faellig.bald{color:var(--bad)}
+.k-unten{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.k-qr svg{width:100%;max-width:280px;display:block;margin:10px auto;background:#fff;padding:10px;border-radius:12px}
+.k-scan video{width:100%;border-radius:12px;background:#000}
+.k-filter{margin-bottom:10px}

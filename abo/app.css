@@ -1,0 +1,11 @@
+.ab-summe{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.ab-summe .card{padding:12px;display:flex;flex-direction:column}
+.ab-summe b{font-size:1.4rem;font-variant-numeric:tabular-nums}
+.ab-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ab-liste li{padding:12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;cursor:pointer}
+.ab-liste li b{font-size:1.05rem}
+.ab-liste .p{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.ab-liste .k{grid-column:1/-1;font-size:.88rem}
+.ab-warn{color:var(--bad);font-weight:600}
+.ab-plus{margin:14px 0}
+.ab-hinweis{font-size:.82rem;margin-top:16px}

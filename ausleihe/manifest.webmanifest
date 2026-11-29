@@ -1,0 +1,25 @@
+{
+  "name": "FIDELIA Ausleihe",
+  "short_name": "Ausleihe",
+  "description": "Verleih-Manager mit Foto, Name und Datum für verliehene Bücher, Kabel oder Vereins-Werkzeug – mit Erinnerung und freundlicher Nachricht.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#57534e",
+  "theme_color": "#57534e",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

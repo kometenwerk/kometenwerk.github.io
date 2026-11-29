@@ -1864,6 +1864,186 @@
       "gruppe": "app_kasse",
       "text": "Mit Pfand, Abrechnung und ganz ohne Internet.",
       "nr": 3
+    },
+    {
+      "id": "app-einkauf-1",
+      "gruppe": "app_einkauf",
+      "text": "Wer denkt an die Milch? FIDELIA Einkauf!",
+      "nr": 1
+    },
+    {
+      "id": "app-einkauf-2",
+      "gruppe": "app_einkauf",
+      "text": "Die Liste sortiert sich selbst nach Abteilungen.",
+      "nr": 2
+    },
+    {
+      "id": "app-einkauf-3",
+      "gruppe": "app_einkauf",
+      "text": "Per QR-Code an die ganze Familie – ohne Konto.",
+      "nr": 3
+    },
+    {
+      "id": "app-ausleihe-1",
+      "gruppe": "app_ausleihe",
+      "text": "Wer hat eigentlich dein Buch?",
+      "nr": 1
+    },
+    {
+      "id": "app-ausleihe-2",
+      "gruppe": "app_ausleihe",
+      "text": "FIDELIA Ausleihe merkt es sich – mit Foto und Datum.",
+      "nr": 2
+    },
+    {
+      "id": "app-ausleihe-3",
+      "gruppe": "app_ausleihe",
+      "text": "Und erinnert freundlich ans Zurückgeben.",
+      "nr": 3
+    },
+    {
+      "id": "app-abo-1",
+      "gruppe": "app_abo",
+      "text": "Wie viel kosten deine Abos wirklich?",
+      "nr": 1
+    },
+    {
+      "id": "app-abo-2",
+      "gruppe": "app_abo",
+      "text": "FIDELIA Abo-Check rechnet es dir aus.",
+      "nr": 2
+    },
+    {
+      "id": "app-abo-3",
+      "gruppe": "app_abo",
+      "text": "Und erinnert dich, bevor die Kündigungsfrist abläuft.",
+      "nr": 3
+    },
+    {
+      "id": "app-mathe-1",
+      "gruppe": "app_mathe",
+      "text": "Mathe üben, aber richtig.",
+      "nr": 1
+    },
+    {
+      "id": "app-mathe-2",
+      "gruppe": "app_mathe",
+      "text": "Bei einem Fehler zeigt die App dir den Lösungsweg.",
+      "nr": 2
+    },
+    {
+      "id": "app-mathe-3",
+      "gruppe": "app_mathe",
+      "text": "Kopfrechnen, Brüche und Gleichungen in drei Stufen.",
+      "nr": 3
+    },
+    {
+      "id": "app-sprachen-1",
+      "gruppe": "app_sprachen",
+      "text": "Deine Schulvokabeln – wie in einer Sprach-App.",
+      "nr": 1
+    },
+    {
+      "id": "app-sprachen-2",
+      "gruppe": "app_sprachen",
+      "text": "Hören, tippen, Sätze bauen.",
+      "nr": 2
+    },
+    {
+      "id": "app-sprachen-3",
+      "gruppe": "app_sprachen",
+      "text": "Und keine Herzen, die dir ausgehen.",
+      "nr": 3
+    },
+    {
+      "id": "app-klasse-1",
+      "gruppe": "app_klasse",
+      "text": "Was war nochmal Hausaufgabe?",
+      "nr": 1
+    },
+    {
+      "id": "app-klasse-2",
+      "gruppe": "app_klasse",
+      "text": "Mit FIDELIA Klasse teilt ihr alles per QR-Code.",
+      "nr": 2
+    },
+    {
+      "id": "app-klasse-3",
+      "gruppe": "app_klasse",
+      "text": "Ohne Gruppen-Chaos und ohne Konto.",
+      "nr": 3
+    },
+    {
+      "id": "app-vorleser-1",
+      "gruppe": "app_vorleser",
+      "text": "Foto machen, zuhören.",
+      "nr": 1
+    },
+    {
+      "id": "app-vorleser-2",
+      "gruppe": "app_vorleser",
+      "text": "AORIS Vorleser liest Buchseiten und Briefe vor.",
+      "nr": 2
+    },
+    {
+      "id": "app-vorleser-3",
+      "gruppe": "app_vorleser",
+      "text": "Das gesprochene Wort wird mitmarkiert.",
+      "nr": 3
+    },
+    {
+      "id": "app-schaltplan-1",
+      "gruppe": "app_schaltplan",
+      "text": "Erst planen, dann löten.",
+      "nr": 1
+    },
+    {
+      "id": "app-schaltplan-2",
+      "gruppe": "app_schaltplan",
+      "text": "Kometenwerk Schaltplan rechnet den Strom für dich aus.",
+      "nr": 2
+    },
+    {
+      "id": "app-schaltplan-3",
+      "gruppe": "app_schaltplan",
+      "text": "Und warnt, bevor die LED durchbrennt.",
+      "nr": 3
+    },
+    {
+      "id": "app-quizduell-1",
+      "gruppe": "app_quizduell",
+      "text": "Wer weiß mehr – du oder dein Freund?",
+      "nr": 1
+    },
+    {
+      "id": "app-quizduell-2",
+      "gruppe": "app_quizduell",
+      "text": "FLARESSA Quiz-Duell: ein Handy, zwei Spieler.",
+      "nr": 2
+    },
+    {
+      "id": "app-quizduell-3",
+      "gruppe": "app_quizduell",
+      "text": "Schnell, fair und mit euren eigenen Fragen.",
+      "nr": 3
+    },
+    {
+      "id": "app-party-1",
+      "gruppe": "app_party",
+      "text": "Langweilig auf der Klassenfahrt? Nicht mit FLARESSA Party!",
+      "nr": 1
+    },
+    {
+      "id": "app-party-2",
+      "gruppe": "app_party",
+      "text": "Werwolf, Undercover und Scharade.",
+      "nr": 2
+    },
+    {
+      "id": "app-party-3",
+      "gruppe": "app_party",
+      "text": "Ein Handy wird einfach reihum weitergegeben.",
+      "nr": 3
     }
   ]
 }

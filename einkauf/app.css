@@ -1,0 +1,16 @@
+.e-kopf{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.e-kopf select{flex:1}
+.e-add{display:flex;gap:8px;position:sticky;top:64px;z-index:5;background:var(--bg);padding:6px 0}
+.e-add .inp{flex:1;font-size:1.05rem}
+.e-vor{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.e-vor button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;cursor:pointer;font-size:.88rem}
+.e-abt{margin:14px 0 4px;font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.e-liste{list-style:none;margin:0;padding:0}
+.e-liste li{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
+.e-liste li.ok{opacity:.55}
+.e-liste li.ok .e-n{text-decoration:line-through}
+.e-liste input[type=checkbox]{width:24px;height:24px;accent-color:var(--app);flex:none}
+.e-n{flex:1;font-size:1.05rem;cursor:pointer}
+.e-m{color:var(--muted);font-size:.9rem}
+.e-qr svg{width:100%;max-width:260px;display:block;margin:10px auto;background:#fff;padding:10px;border-radius:12px}
+.e-unten{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}

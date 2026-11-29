@@ -388,7 +388,8 @@
       "punkte": [
         "Schlaf & Bewegung",
         "Mit PIN verschlüsselt",
-        "Nur auf deinem Gerät"
+        "Nur auf deinem Gerät",
+        "Gedächtnis-Training"
       ]
     },
     {
@@ -505,6 +506,146 @@
         "Große Artikel-Knöpfe",
         "Rückgeld sofort",
         "Pfand und Abrechnung"
+      ]
+    },
+    {
+      "id": "einkauf",
+      "name": "FIDELIA Einkauf",
+      "marke": "fidelia",
+      "farbe": "#047857",
+      "status": "fertig",
+      "pfad": "einkauf/",
+      "bilder": [],
+      "punkte": [
+        "Sortiert nach Abteilungen",
+        "Teilen per QR-Code",
+        "Ohne Konto"
+      ]
+    },
+    {
+      "id": "ausleihe",
+      "name": "FIDELIA Ausleihe",
+      "marke": "fidelia",
+      "farbe": "#57534e",
+      "status": "fertig",
+      "pfad": "ausleihe/",
+      "bilder": [],
+      "punkte": [
+        "Mit Foto",
+        "Rückgabe-Frist",
+        "Freundliche Erinnerung"
+      ]
+    },
+    {
+      "id": "abo",
+      "name": "FIDELIA Abo-Check",
+      "marke": "fidelia",
+      "farbe": "#b91c1c",
+      "status": "fertig",
+      "pfad": "abo/",
+      "bilder": [],
+      "punkte": [
+        "Kosten pro Monat",
+        "Kündigungsfrist im Blick",
+        "Erinnerung im Kalender"
+      ]
+    },
+    {
+      "id": "mathe",
+      "name": "FIDELIA Mathe-Trainer",
+      "marke": "fidelia",
+      "farbe": "#854d0e",
+      "status": "fertig",
+      "pfad": "mathe/",
+      "bilder": [],
+      "punkte": [
+        "Drei Stufen",
+        "Lösungsweg bei Fehlern",
+        "Unendlich viele Aufgaben"
+      ]
+    },
+    {
+      "id": "sprachen",
+      "name": "FIDELIA Sprachen",
+      "marke": "fidelia",
+      "farbe": "#0284c7",
+      "status": "fertig",
+      "pfad": "sprachen/",
+      "bilder": [],
+      "punkte": [
+        "Deine eigenen Vokabeln",
+        "Hören und Sätze bauen",
+        "Keine Herzen"
+      ]
+    },
+    {
+      "id": "klasse",
+      "name": "FIDELIA Klasse",
+      "marke": "fidelia",
+      "farbe": "#9f1239",
+      "status": "fertig",
+      "pfad": "klasse/",
+      "bilder": [],
+      "punkte": [
+        "Klassen-Code",
+        "Teilen per QR-Code",
+        "Termine in den Planer"
+      ]
+    },
+    {
+      "id": "vorleser",
+      "name": "AORIS Vorleser",
+      "marke": "aoris",
+      "farbe": "#155e75",
+      "status": "fertig",
+      "pfad": "vorleser/",
+      "bilder": [],
+      "punkte": [
+        "Foto → Text",
+        "Liest vor mit Markierung",
+        "Alles auf dem Gerät"
+      ]
+    },
+    {
+      "id": "schaltplan",
+      "name": "Kometenwerk Schaltplan",
+      "marke": "kometenwerk",
+      "farbe": "#3f6212",
+      "status": "fertig",
+      "pfad": "schaltplan/",
+      "bilder": [],
+      "punkte": [
+        "Virtuelles Steckbrett",
+        "Warnt vor zu viel Strom",
+        "Farbcode-Rechner"
+      ]
+    },
+    {
+      "id": "quizduell",
+      "name": "FLARESSA Quiz-Duell",
+      "marke": "flaressa",
+      "farbe": "#2563eb",
+      "status": "fertig",
+      "pfad": "spiele/quizduell/",
+      "bilder": [],
+      "punkte": [
+        "Splitscreen zu zweit",
+        "Eigene Fragen",
+        "Ohne Internet"
+      ]
+    },
+    {
+      "id": "party",
+      "name": "FLARESSA Party",
+      "marke": "flaressa",
+      "farbe": "#9d174d",
+      "status": "fertig",
+      "pfad": "spiele/party/",
+      "bilder": [],
+      "punkte": [
+        "Werwolf",
+        "Undercover",
+        "Scharade"
       ]
     }
   ]

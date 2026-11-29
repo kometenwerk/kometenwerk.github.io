@@ -1,0 +1,20 @@
+.p-spiele{display:grid;gap:10px}
+.p-spiel{display:flex;gap:14px;align-items:center;padding:16px;cursor:pointer;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;font:inherit;color:inherit}
+.p-spiel .e{font-size:2.4rem}
+.p-spiel b{font-size:1.15rem;display:block}
+.p-namen{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.p-namen div{display:flex;gap:6px}
+.p-karte{min-height:52vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:24px;border-radius:22px;background:var(--app);color:#fff;cursor:pointer;user-select:none}
+.p-karte.zu{background:repeating-linear-gradient(45deg,#3b0a24,#3b0a24 16px,#5b1236 16px,#5b1236 32px)}
+.p-karte h2{font-size:2rem;margin:0}
+.p-karte .gross{font-size:3.2rem}
+.p-karte small{opacity:.85}
+.p-wort{font-size:2.6rem;font-weight:600}
+.p-timer{font-size:3.5rem;font-weight:600;font-variant-numeric:tabular-nums;text-align:center}
+.p-leiste{display:flex;gap:10px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.p-leiste .btn{font-size:1.1rem;padding:14px 20px}
+.p-spieler{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.p-spieler li{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.p-spieler li.tot{opacity:.45;text-decoration:line-through}
+.p-schritte{padding-left:20px}
+.p-schritte li{margin:6px 0}

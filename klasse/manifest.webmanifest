@@ -1,0 +1,25 @@
+{
+  "name": "FIDELIA Klasse",
+  "short_name": "Klasse",
+  "description": "Hausaufgaben, Tafelbilder, Lernzettel und Tests mit der Klasse teilen – per Klassen-Code, Link oder QR-Code, ohne WhatsApp-Chaos und ohne Konto.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#9f1239",
+  "theme_color": "#9f1239",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

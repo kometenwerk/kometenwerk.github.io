@@ -1,0 +1,13 @@
+.v-start{display:grid;gap:10px;margin-bottom:14px}
+.v-start .btn{padding:16px;font-size:1.05rem;justify-content:flex-start}
+.v-text{font-size:var(--gr,1.25rem);line-height:1.75;padding:16px;white-space:pre-wrap;word-break:break-word}
+.v-text span{border-radius:4px;cursor:pointer;transition:background .1s}
+.v-text span.an{background:#fde047;color:#101826;box-shadow:0 0 0 2px #fde047}
+.v-text span.gelesen{opacity:.65}
+.v-steuer{position:sticky;bottom:0;z-index:10;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:12px;box-shadow:var(--shadow)}
+.v-steuer .btn.primary{font-size:1.1rem;padding:12px 20px}
+.v-steuer label{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted)}
+.v-steuer input[type=range]{width:110px}
+.v-fort{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:10px 0}
+.v-fort i{display:block;height:100%;background:var(--app);width:0}
+.v-bild{max-width:100%;max-height:260px;border-radius:12px;display:block;margin:0 auto 10px}

@@ -1,0 +1,25 @@
+{
+  "name": "FIDELIA Abo-Check",
+  "short_name": "Abo-Check",
+  "description": "Alle Abos und Verträge an einem Ort: Kosten pro Monat und Jahr, nächste Zahlung und Erinnerung rechtzeitig vor der Kündigungsfrist – alles bleibt auf dem Gerät.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#b91c1c",
+  "theme_color": "#b91c1c",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
