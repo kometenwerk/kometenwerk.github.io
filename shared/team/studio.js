@@ -238,7 +238,8 @@
     var z = Z;
     if (Z.format !== "hoch") setTimeout(function () { if (Z === z) sag("kanal_intro", 10); }, 1300);
     if (!wb()) setTimeout(function () { if (Z !== z) return; z.letzterSatz = -99; sag(Z.spiel === "krawallzoo" ? (Z.format === "hoch" ? "short_intro" : "intro") : (Z.format === "hoch" ? "hz_short_intro" : "hz_intro_" + Z.spiel), 9);
-      if (Z.spiel === "bauen") { var warte = function () { if (Z !== z) return; if (z.spricht) return setTimeout(warte, 300); ideeSagen(); }; setTimeout(warte, 800); } }, Z.intro * 1000 + 300);
+      if (Z.spiel === "bauen") { var warte = function () { if (Z !== z) return; if (z.spricht) return setTimeout(warte, 300); ideeSagen(); }; setTimeout(warte, 800); }
+      else { var erinnern = function () { if (Z !== z) return; if (z.spricht) return setTimeout(erinnern, 400); if (Math.random() < 0.6) gedaechtnisSagen(); }; setTimeout(erinnern, 1500); } }, Z.intro * 1000 + 300);
   }
   function aufnahmeStarten() {
     var spur = Z.lw.captureStream(30);
@@ -259,6 +260,7 @@
     var z = Z;
     if (z.rec && z.rec.state !== "inactive" && fertig) {
       z.endet = true;
+      gedaechtnisMerken(z);
       // fertigstellen läuft im onstop – Z wird dort aufgeräumt
       try { z.kz && z.kz.stopp(); } catch (e) { /* egal */ }
       if (z.musik) clearInterval(z.musik);
@@ -327,7 +329,7 @@
       else if (d.type === "einwohner") {
         s.einwohner = Math.max(s.einwohner || 0, d.zahl); Z.einwText = d.zahl;
         if (d.zahl >= 1000 && !Z.tausend) { Z.tausend = true; laune(1.5); fuehlen("jubel", 1.4, ["🎉", "🏙️", "🥳"]); merkeMoment(4, d.zahl + " EINWOHNER!"); sag("hz_emo_1000", 9) || sag("hz_einwohner", 6); }
-        else { if (d.zahl >= 500) fuehlen("jubel", 0.5); sag("hz_einwohner", 4); merkeMoment(2, d.zahl + " EINWOHNER!"); }
+        else { if (d.zahl >= 500) fuehlen("jubel", 0.5); (Math.random() < 0.6 && zahlSatz("einw", d.zahl)) || sag("hz_einwohner", 4); merkeMoment(2, d.zahl + " EINWOHNER!"); }
       }
       return;
     }
@@ -347,7 +349,7 @@
       case "tor":
         if (d.fuerMich) {
           laune(1); fuehlen("jubel", 1); merkeMoment(4, d.selbst ? "THORSTEN TRIFFT!" : "TOOOR!");
-          if (!(d.selbst && sag("tor_selbst", 9))) sag(d.ausgleich ? "tor_ausgleich" : "tor_eigen", 9);
+          if (!(d.selbst && sag("tor_selbst", 9)) && !(d.stand && Math.random() < 0.45 && zahlSatz("stand", d.stand))) sag(d.ausgleich ? "tor_ausgleich" : "tor_eigen", 9);
         } else {
           laune(-1); fuehlen(d.ausgleich ? "schock" : "wut", 1); merkeMoment(3, "GEGENTOR!");
           sag(d.ausgleich ? "tor_ausgleich_gegen" : !d.fuehrung && d.stand === "0:1" ? (Math.random() < 0.5 ? "tor_rueckstand" : "tor_gegen") : "tor_gegen", 9);
@@ -484,6 +486,27 @@
     Z.letzterSatz = -99; Z.spricht = null; sag("hz_idee_" + d.form, 9); Z.warteschlange = []; f(); f();
   }
   // Satz aus einer Gruppe sprechen – mit Vorrang, damit Thorsten sich nicht selbst unterbricht
+  /* ---------- Gedächtnis: Thorsten erinnert sich an das letzte Video ---------- */
+  function gedaechtnisMerken(z) {
+    try {
+      var m = A.lade("omni-thorsten-gedaechtnis", {}), st = z.stats;
+      if (z.spiel === "krawallzoo" && st.runden) m.kz = st.siege > st.runden / 2 ? "sieg" : st.siege ? "gemischt" : "niederlage";
+      if (hz() && st.einwohner) m.stadt = st.einwohner;
+      m.videos = (m.videos || 0) + 1; A.merke("omni-thorsten-gedaechtnis", m);
+    } catch (e) { /* egal */ }
+  }
+  function gedaechtnisSagen() {
+    var m = A.lade("omni-thorsten-gedaechtnis", {});
+    if (Z.spiel === "krawallzoo" && m.kz) return sag("erinnerung_kz_" + m.kz, 5);
+    if (hz() && m.stadt) return sag(m.stadt >= 1000 ? "erinnerung_stadt_gross" : "erinnerung_stadt", 5);
+    return false;
+  }
+  // Satz mit echter Zahl (vorher eingesprochen, z. B. „Es steht 2 zu 1!“ oder „Schon 1.200 Einwohner!“)
+  function zahlSatz(art, wert) {
+    if (art === "stand") { var p = String(wert).split(":"); if (p.length === 2 && +p[0] <= 9 && +p[1] <= 9) return sag("stand_" + p[0] + "_" + p[1], 9); }
+    if (art === "einw") { var h = Math.floor(wert / 100) * 100; if (h >= 100 && h <= 5000) return sag("einw_" + h, 6); }
+    return false;
+  }
   function sag(gruppe, prio) {
     if (!Z || Z.outro && !/outro$/.test(gruppe)) return false;
     if (!(ton && ton[gruppe] && ton[gruppe].length) && ton) return false;
@@ -563,6 +586,7 @@
     g.save();
     if (wa) { g.translate(W / 2 + Math.sin(t * 61) * wa, H / 2 + Math.cos(t * 47) * wa * 0.7); g.scale(1.04, 1.04); g.translate(-W / 2, -H / 2); }
     var spiel = Z.kz && Z.kz.canvas;
+    if (spiel && !wb() && window.Thorsten3D && window.Thorsten3D.ok) window.Thorsten3D.monitor(spiel); // Spiel läuft auch auf dem Bildschirm in Thorstens Studio
     if (wb()) zeichneWerbung(g, W, H, t);
     else if (Z.format === "hoch") zeichneHoch(g, W, H, spiel); else if (spiel) g.drawImage(spiel, 0, 0, W, H);
     // Avatar + Untertitel
@@ -583,12 +607,13 @@
     var ax = Z.format === "hoch" ? 60 : 24, ay = (Z.format === "hoch" ? 1290 + gross : H - 24) - sz;
     if (wb()) { if (Z.seg && t >= Z.seg[1].ab && t < Z.seg[Z.seg.length - 1].ab) avatar(g, 40, 40, 150, Z.mund, t, Z.staunen > 0.3); }
     else if (Z.format !== "hoch" && window.Thorsten3D && window.Thorsten3D.ok) {
-      // 3D-Thorsten freigestellt vor dem Spiel (wie ein Moderator), bei großen Momenten größer und zeigt aufs Spiel
-      var ms = 330 * (1 + 0.45 * zoom), mx = -24, my = H - ms + 18;
-      var glow = g.createRadialGradient(mx + ms * 0.5, H, 10, mx + ms * 0.5, H, ms * 0.75); glow.addColorStop(0, "rgba(255,138,60,.30)"); glow.addColorStop(1, "rgba(255,138,60,0)");
-      g.fillStyle = glow; g.fillRect(mx - ms * 0.3, H - ms * 0.8, ms * 1.6, ms * 0.8);
-      avatar(g, mx, my, ms, Z.mund, t, gesicht, gf && t < gf.bis ? t - gf.ab : 9, { frei: true, halb: true, zeigen: zoom > 0.2 ? 1 : 0 });
-      if (zoom < 0.5) namensSchild(g, mx + ms * 0.78, H - 66, 1);
+      // Facecam: Thorsten sitzt in seinem Streamer-Studio; zockt, wenn er nichts sagt; bei großen Momenten wird die Cam groß
+      var fw = 360 + 220 * zoom, fh = fw * 9 / 16, fx = 20, fy = H - fh - 20;
+      var rf = { wut: "#ff3b3b", trauer: "#5b8cff", schock: "#ffffff", jubel: "#ffcf33", frech: "#3ef2a0" }[gesicht === true ? "staunen" : gesicht] || "#ff8a3c";
+      g.save(); g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 24; g.fillStyle = "#000"; rund(g, fx, fy, fw, fh, fw * 0.06); g.fill(); g.restore();
+      avatar(g, fx, fy, fw, Z.mund, t, gesicht, gf && t < gf.bis ? t - gf.ab : 9, { breit: true, rahmen: rf, zocken: !Z.spricht });
+      g.fillStyle = "#ff3b3b"; g.beginPath(); g.arc(fx + 18, fy + 18, 6 + Math.sin(t * 4) * 1.2, 0, 7); g.fill();
+      if (zoom < 0.5) namensSchild(g, fx + fw + 12, H - 52, 1);
     }
     else { avatar(g, ax, ay, sz, Z.mund, t, gesicht, gf && t < gf.bis ? t - gf.ab : 9); if (zoom < 0.5) namensSchild(g, ax + gross + 14, (Z.format === "hoch" ? 1290 : H - gross - 24) + gross * 0.35, Z.format === "hoch" ? 1.5 : 1); }
     if (Z.untertitel && t < Z.untertitel.bis) untertitel(g, W, H, Z.untertitel.text);
@@ -760,7 +785,7 @@
       if (bald) { g.font = "800 40px 'Space Grotesk', Arial, sans-serif"; var bw = g.measureText("BALD VERFÜGBAR").width + 60; g.fillStyle = "#ff8a3c"; rund(g, W / 2 - bw / 2, 300, bw, 64, 20); g.fill(); g.fillStyle = "#1a0d02"; g.fillText("BALD VERFÜGBAR", W / 2, 334); }
     }
     if (seg.art === "hook") {
-      if (window.Thorsten3D && window.Thorsten3D.ok) { var s3 = 760 * (0.8 + 0.2 * rein); avatar(g, W / 2 - s3 / 2, 330 + (1 - rein) * 160, s3, z.mund || 0, t, true, lt, { frei: true, halb: true }); }
+      if (window.Thorsten3D && window.Thorsten3D.ok) { window.Thorsten3D.monitor(null, app.name); var s3 = 760 * (0.8 + 0.2 * rein); avatar(g, W / 2 - s3 / 2, 330 + (1 - rein) * 160, s3, z.mund || 0, t, true, lt); }
       else { var s = 420 * (0.7 + 0.3 * rein); avatar(g, W / 2 - s / 2, 520 - (1 - rein) * 200, s, z.mund || 0, t, true); }
       g.font = "900 110px 'Space Grotesk', Arial, sans-serif"; g.save(); g.translate(W / 2, 1140); g.rotate(-0.05); g.scale(rein, rein); schrift(g, bald ? "PSST! 🤫" : "NEU? 👀", 0, 0, "#ffcf33", 16); g.restore();
       g.font = "700 56px 'Space Grotesk', Arial, sans-serif"; g.globalAlpha = rein; schrift(g, bald ? "Bald bei der OMNIVIA Group:" : "Kennst du schon …", W / 2, 1270, "#ffffff", 8); g.globalAlpha = 1;
@@ -950,7 +975,7 @@
     var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "rgba(10,11,16,.92)"); gr.addColorStop(1, "rgba(28,14,48,.96)");
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     var hoch = Z.format === "hoch", s = hoch ? 330 : 210, cx = W / 2;
-    avatar(g, cx - s / 2, hoch ? 520 : 90, s, mund, t, Z.laune <= -1.5 ? "grummel" : "froh", 9, { winken: Z.laune > -1.5 });
+    avatar(g, cx - s / 2, hoch ? 520 : 90, s, mund, t, Z.laune <= -1.5 ? "grummel" : "froh", 9, { winken: Z.laune > -1.5, total: Math.min(1, p * 1.6) });
     g.textAlign = "center"; g.textBaseline = "middle";
     g.font = "800 " + (hoch ? 96 : 64) + "px 'Space Grotesk', Arial, sans-serif"; schrift(g, hz() ? "Bis zum nächsten Mal! 👋" : "Bleibt krawallig! 👋", cx, hoch ? 1020 : 380, "#ffcf33", 10);
     g.font = "500 " + (hoch ? 46 : 30) + "px 'Space Grotesk', Arial, sans-serif"; g.fillStyle = "#e6eaf3"; g.fillText(Z.S.spiel + " kostenlos spielen:", cx, hoch ? 1150 : 460);
