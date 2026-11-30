@@ -1,0 +1,62 @@
+name: Thorsten entdeckt
+
+# Thorsten schaut jeden Morgen, ob es neue Apps oder Spiele auf der Website gibt.
+# Neue Apps bekommen echte Screenshots, einen Eintrag in shared/thorsten/apps.json und drei
+# ehrliche Sätze – die werden gleich eingesprochen. Danach macht das Video-Studio Werbung dafür.
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: thorsten-stimme
+  cancel-in-progress: false
+
+jobs:
+  entdecken:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Stimme zwischenspeichern
+        continue-on-error: true
+        uses: actions/cache@v4
+        with:
+          path: .stimmen
+          key: piper-stimme-thorsten-high-v1
+
+      - name: Neue Apps suchen
+        run: |
+          python3 -m pip install --quiet --upgrade pip
+          python3 -m pip install --quiet playwright pillow
+          python3 -m playwright install --with-deps chromium >/dev/null
+          python3 shared/thorsten/entdecken.py
+
+      - name: Neue Sätze einsprechen
+        run: |
+          if git diff --quiet; then echo "Nichts Neues."; exit 0; fi
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          python3 -m pip install --quiet piper-tts
+          python3 shared/thorsten/sprechen.py
+
+      - name: Speichern
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shared/thorsten apps/bilder
+          if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
+          git commit -m "Thorsten: neue Apps entdeckt"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

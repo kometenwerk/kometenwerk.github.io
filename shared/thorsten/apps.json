@@ -1,5 +1,5 @@
 {
-  "info": "Apps, über die Thorsten Werbe-Shorts macht. Neue App oder neues Projekt in Auftrag? Hier eintragen (status: \"fertig\" oder \"bald\") und in saetze.json drei Sätze mit gruppe \"app_<id>\" ergänzen – GitHub spricht sie automatisch ein. Bei \"bald\" niemals erfundene Bilder benutzen.",
+  "info": "Apps, über die Thorsten Werbe-Shorts macht. Neue App oder neues Projekt in Auftrag? Hier eintragen (status: \"fertig\" oder \"bald\") und in saetze.json drei Sätze mit gruppe \"app_<id>\" ergänzen – GitHub spricht sie automatisch ein. Bei \"bald\" niemals erfundene Bilder benutzen. Optional: \"schwerpunkt\": true (kommt in jedem 2. Werbe-Video), \"start\": \"JJJJ-MM-TT\" + \"startText\" (Countdown, Sätze \"countdown_<id>_<tage>\").",
   "apps": [
     {
       "id": "quiz",
@@ -230,7 +230,7 @@
     },
     {
       "id": "notruf",
-      "name": "Notruf Lindau",
+      "name": "Notruf Südmarck",
       "marke": "flaressa",
       "farbe": "#dc2626",
       "status": "bald",
@@ -238,9 +238,12 @@
       "bilder": [],
       "punkte": [
         "Polizei, Feuerwehr, Rettung",
-        "Auf der Insel Lindau",
-        "Bald auf Roblox"
-      ]
+        "Inselstadt Marckstein",
+        "Beta auf Roblox"
+      ],
+      "schwerpunkt": true,
+      "start": "2027-01-01",
+      "startText": "Beta-Start"
     },
     {
       "id": "missionnova",
@@ -646,6 +649,21 @@
         "Werwolf",
         "Undercover",
         "Scharade"
+      ]
+    },
+    {
+      "id": "kometencrew",
+      "name": "Kometen-Crew",
+      "marke": "flaressa",
+      "farbe": "#0ea5e9",
+      "status": "bald",
+      "pfad": "spiele/",
+      "bilder": [],
+      "schwerpunkt": true,
+      "punkte": [
+        "Koop mit Freunden",
+        "Raumschiffe selbst bauen",
+        "Missionen auf Planeten"
       ]
     }
   ]

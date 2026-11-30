@@ -1095,24 +1095,6 @@
       "text": "Meine Stadt ist übrigens die schönste."
     },
     {
-      "id": "app-notruf-1",
-      "gruppe": "app_notruf",
-      "nr": 1,
-      "text": "Achtung, Einsatz! Bald kommt Notruf Lindau."
-    },
-    {
-      "id": "app-notruf-2",
-      "gruppe": "app_notruf",
-      "nr": 2,
-      "text": "Polizei, Feuerwehr und Rettung auf der Insel Lindau, bald auf Roblox."
-    },
-    {
-      "id": "app-notruf-3",
-      "gruppe": "app_notruf",
-      "nr": 3,
-      "text": "Ich halte euch auf dem Laufenden!"
-    },
-    {
       "id": "app-missionnova-1",
       "gruppe": "app_missionnova",
       "nr": 1,
@@ -2044,6 +2026,347 @@
       "gruppe": "app_party",
       "text": "Ein Handy wird einfach reihum weitergegeben.",
       "nr": 3
+    },
+    {
+      "id": "app-notruf-1",
+      "gruppe": "app_notruf",
+      "nr": 1,
+      "text": "Achtung, Einsatz! Notruf Südmarck kommt."
+    },
+    {
+      "id": "app-notruf-2",
+      "gruppe": "app_notruf",
+      "nr": 2,
+      "text": "Polizei, Feuerwehr und Rettungsdienst, auf der Inselstadt Marckstein und in Tiefenhaven. Möglichst echt, bis ins Detail."
+    },
+    {
+      "id": "app-notruf-3",
+      "gruppe": "app_notruf",
+      "nr": 3,
+      "text": "Die Beta startet am ersten Januar auf Roblox. Seid dabei, wenn's losgeht!"
+    },
+    {
+      "id": "app-kometencrew-1",
+      "gruppe": "app_kometencrew",
+      "nr": 1,
+      "text": "Ihr wollt mit euren Freunden ins All? Dann aufgepasst!"
+    },
+    {
+      "id": "app-kometencrew-2",
+      "gruppe": "app_kometencrew",
+      "nr": 2,
+      "text": "In Kometen-Crew baut ihr eure eigenen Raumschiffe und fliegt zusammen auf Mission."
+    },
+    {
+      "id": "app-kometencrew-3",
+      "gruppe": "app_kometencrew",
+      "nr": 3,
+      "text": "Das Spiel ist noch in Arbeit. Ich zeige es euch, sobald es spielbar ist!"
+    },
+    {
+      "id": "countdown-notruf",
+      "gruppe": "countdown_notruf",
+      "text": "Der Countdown läuft! Bald geht's los in Notruf Südmarck."
+    },
+    {
+      "id": "countdown-notruf-1",
+      "gruppe": "countdown_notruf_1",
+      "text": "Nur noch ein Tag bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-2",
+      "gruppe": "countdown_notruf_2",
+      "text": "Noch 2 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-3",
+      "gruppe": "countdown_notruf_3",
+      "text": "Noch 3 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-4",
+      "gruppe": "countdown_notruf_4",
+      "text": "Noch 4 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-5",
+      "gruppe": "countdown_notruf_5",
+      "text": "Noch 5 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-6",
+      "gruppe": "countdown_notruf_6",
+      "text": "Noch 6 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-7",
+      "gruppe": "countdown_notruf_7",
+      "text": "Noch 7 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-8",
+      "gruppe": "countdown_notruf_8",
+      "text": "Noch 8 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-9",
+      "gruppe": "countdown_notruf_9",
+      "text": "Noch 9 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-10",
+      "gruppe": "countdown_notruf_10",
+      "text": "Noch 10 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-11",
+      "gruppe": "countdown_notruf_11",
+      "text": "Noch 11 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-12",
+      "gruppe": "countdown_notruf_12",
+      "text": "Noch 12 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-13",
+      "gruppe": "countdown_notruf_13",
+      "text": "Noch 13 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-14",
+      "gruppe": "countdown_notruf_14",
+      "text": "Noch 14 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-15",
+      "gruppe": "countdown_notruf_15",
+      "text": "Noch 15 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-16",
+      "gruppe": "countdown_notruf_16",
+      "text": "Noch 16 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-17",
+      "gruppe": "countdown_notruf_17",
+      "text": "Noch 17 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-18",
+      "gruppe": "countdown_notruf_18",
+      "text": "Noch 18 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-19",
+      "gruppe": "countdown_notruf_19",
+      "text": "Noch 19 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-20",
+      "gruppe": "countdown_notruf_20",
+      "text": "Noch 20 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-21",
+      "gruppe": "countdown_notruf_21",
+      "text": "Noch 21 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-22",
+      "gruppe": "countdown_notruf_22",
+      "text": "Noch 22 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-23",
+      "gruppe": "countdown_notruf_23",
+      "text": "Noch 23 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-24",
+      "gruppe": "countdown_notruf_24",
+      "text": "Noch 24 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-25",
+      "gruppe": "countdown_notruf_25",
+      "text": "Noch 25 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-26",
+      "gruppe": "countdown_notruf_26",
+      "text": "Noch 26 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-27",
+      "gruppe": "countdown_notruf_27",
+      "text": "Noch 27 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-28",
+      "gruppe": "countdown_notruf_28",
+      "text": "Noch 28 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-29",
+      "gruppe": "countdown_notruf_29",
+      "text": "Noch 29 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-30",
+      "gruppe": "countdown_notruf_30",
+      "text": "Noch 30 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-31",
+      "gruppe": "countdown_notruf_31",
+      "text": "Noch 31 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-32",
+      "gruppe": "countdown_notruf_32",
+      "text": "Noch 32 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-33",
+      "gruppe": "countdown_notruf_33",
+      "text": "Noch 33 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-34",
+      "gruppe": "countdown_notruf_34",
+      "text": "Noch 34 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-35",
+      "gruppe": "countdown_notruf_35",
+      "text": "Noch 35 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-36",
+      "gruppe": "countdown_notruf_36",
+      "text": "Noch 36 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-37",
+      "gruppe": "countdown_notruf_37",
+      "text": "Noch 37 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-38",
+      "gruppe": "countdown_notruf_38",
+      "text": "Noch 38 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-39",
+      "gruppe": "countdown_notruf_39",
+      "text": "Noch 39 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-40",
+      "gruppe": "countdown_notruf_40",
+      "text": "Noch 40 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-41",
+      "gruppe": "countdown_notruf_41",
+      "text": "Noch 41 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-42",
+      "gruppe": "countdown_notruf_42",
+      "text": "Noch 42 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-43",
+      "gruppe": "countdown_notruf_43",
+      "text": "Noch 43 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-44",
+      "gruppe": "countdown_notruf_44",
+      "text": "Noch 44 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-45",
+      "gruppe": "countdown_notruf_45",
+      "text": "Noch 45 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-46",
+      "gruppe": "countdown_notruf_46",
+      "text": "Noch 46 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-47",
+      "gruppe": "countdown_notruf_47",
+      "text": "Noch 47 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-48",
+      "gruppe": "countdown_notruf_48",
+      "text": "Noch 48 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-49",
+      "gruppe": "countdown_notruf_49",
+      "text": "Noch 49 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-50",
+      "gruppe": "countdown_notruf_50",
+      "text": "Noch 50 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-51",
+      "gruppe": "countdown_notruf_51",
+      "text": "Noch 51 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-52",
+      "gruppe": "countdown_notruf_52",
+      "text": "Noch 52 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-53",
+      "gruppe": "countdown_notruf_53",
+      "text": "Noch 53 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-54",
+      "gruppe": "countdown_notruf_54",
+      "text": "Noch 54 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-55",
+      "gruppe": "countdown_notruf_55",
+      "text": "Noch 55 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-56",
+      "gruppe": "countdown_notruf_56",
+      "text": "Noch 56 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-57",
+      "gruppe": "countdown_notruf_57",
+      "text": "Noch 57 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-58",
+      "gruppe": "countdown_notruf_58",
+      "text": "Noch 58 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-59",
+      "gruppe": "countdown_notruf_59",
+      "text": "Noch 59 Tage bis zur Beta von Notruf Südmarck!"
+    },
+    {
+      "id": "countdown-notruf-60",
+      "gruppe": "countdown_notruf_60",
+      "text": "Noch 60 Tage bis zur Beta von Notruf Südmarck!"
     }
   ]
 }

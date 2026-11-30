@@ -4,14 +4,15 @@
 
    window.Thorsten3D = { laden(), bereit, zeichne(g, x, y, s, mund, t, gesicht, seit, opt), bild(…) }
    gesicht: normal | staunen | schock | wut | trauer | jubel | frech | grummel | froh  (true = staunen)
-   opt: { ganz: true }  → ganze Figur statt Brustbild, { zeigen: -1|1 } → zeigt nach links/rechts */
+   opt: { ganz: true }  → ganze Figur statt Brustbild, { zeigen: -1|1 } → zeigt nach links/rechts (vom Zuschauer aus: 1 = rechts),
+        { frei: true } → ohne Hintergrund (freigestellt, z. B. über dem Spiel), { winken: true } → winkt */
 import * as THREE from "../vendor/three-0.160.0/three.module.min.js";
 import { GLTFLoader } from "../vendor/three-0.160.0/GLTFLoader.js";
 import { RoomEnvironment } from "../vendor/three-0.160.0/RoomEnvironment.js";
 
 const PFAD = new URL("3d/thorsten.glb", import.meta.url).href;
 const GROESSE = 640;
-let R, szene, kamera, figur, teile = [], K = {}, ladeVersprechen = null, ok = false;
+let R, szene, kamera, figur, boden, hgBild, teile = [], K = {}, ladeVersprechen = null, ok = false;
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
 const RUHE = {}; // Ausgangsdrehung jedes Knochens
 
@@ -45,11 +46,11 @@ function materialien() {
 
 function aufbauen() {
   const c = document.createElement("canvas"); c.width = c.height = GROESSE;
-  R = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: false, preserveDrawingBuffer: true });
+  R = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
   R.setPixelRatio(1); R.setSize(GROESSE, GROESSE, false);
   R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-  szene = new THREE.Scene(); szene.background = hintergrund();
+  szene = new THREE.Scene(); hgBild = hintergrund(); szene.background = hgBild;
   const pm = new THREE.PMREMGenerator(R); szene.environment = pm.fromScene(new RoomEnvironment(R), 0.04).texture; szene.environmentIntensity = 0.55;
   kamera = new THREE.PerspectiveCamera(24, 1, 0.05, 20);
   const haupt = new THREE.DirectionalLight("#fff1e2", 2.4); haupt.position.set(-1.2, 2.6, 2.2); haupt.castShadow = true;
@@ -59,7 +60,7 @@ function aufbauen() {
   const blau = new THREE.DirectionalLight("#7f9cff", 0.9); blau.position.set(-2, 1.2, -1.5);
   const fuell = new THREE.HemisphereLight("#c9d6ff", "#2a1d18", 0.5);
   szene.add(haupt, rand, blau, fuell);
-  const boden = new THREE.Mesh(new THREE.CircleGeometry(1.4, 48), new THREE.MeshStandardMaterial({ color: "#0d1124", roughness: 0.85, metalness: 0.1 }));
+  boden = new THREE.Mesh(new THREE.CircleGeometry(1.4, 48), new THREE.MeshStandardMaterial({ color: "#0d1124", roughness: 0.85, metalness: 0.1 }));
   boden.rotation.x = -Math.PI / 2; boden.receiveShadow = true; szene.add(boden);
 }
 
@@ -138,6 +139,7 @@ function posieren(mund, t, f, L, opt) {
     let ober = D(0.18 * s, -1, 0.12), unter = D(0.05 * s, -0.35 - geste * 0.2, 0.9);
     if (f === "jubel") { const h = Math.abs(Math.sin(t * 6)); ober = D(0.55 * s, 0.85, 0.1); unter = D(0.25 * s, 1, 0.05 + h * 0.2); }
     else if (f === "schock") { ober = D(0.35 * s, -0.4, 0.6); unter = D(-0.1 * s, 0.9, 0.35); }
+    else if (opt && opt.winken && s === -1) { const w = Math.sin(t * 7); ober = D(-0.75, 0.55, 0.3); unter = D(-0.15 + w * 0.35, 1, 0.15); }
     else if (opt && opt.zeigen === s) { ober = D(0.95 * s, 0.05, 0.35); unter = D(1 * s, 0.12, 0.25); }
     else if (f === "trauer" || f === "grummel") { ober = D(0.12 * s, -1, 0.05); unter = D(0.02 * s, -0.8, 0.35); }
     richte("upperarm01." + S, "lowerarm01." + S, ober);
@@ -166,14 +168,18 @@ function bild(mund, t, gesicht, seit, opt) {
   posieren(mund || 0, t || 0, f, seit == null ? 9 : seit, opt || {});
   const kopf = K.head.getWorldPosition(v1);
   if (opt && opt.ganz) { kamera.fov = 30; kamera.position.set(0.25, 1.15, 4.3); kamera.lookAt(0, 0.98, 0); }
+  else if (opt && opt.halb) { kamera.fov = 30; kamera.position.set(0.18, kopf.y - 0.02, 1.5); kamera.lookAt(0, kopf.y - 0.2, 0); }
   else { kamera.fov = 22; kamera.position.set(0.16, kopf.y + 0.04, 1.25); kamera.lookAt(0, kopf.y - 0.06, 0); }
   kamera.updateProjectionMatrix();
+  const frei = !!(opt && opt.frei);
+  szene.background = frei ? null : hgBild; boden.visible = !frei; R.setClearColor(0x000000, 0);
   R.render(szene, kamera); return R.domElement;
 }
 
 // Malt Thorsten in eine 2D-Leinwand – gleiche Plakette wie der alte 2D-Thorsten
 function zeichne(g, x, y, s, mund, t, gesicht, seit, opt) {
   const c = bild(mund, t, gesicht, seit, opt); if (!c) return false;
+  if (opt && opt.frei) { g.drawImage(c, x, y, s, s); return true; }
   const f = gesicht === true ? "staunen" : gesicht || "normal", r = s * 0.22;
   const rahmen = { wut: "#ff3b3b", trauer: "#5b8cff", schock: "#ffffff", jubel: "#ffcf33", frech: "#3ef2a0" }[f] || "#ff8a3c";
   g.save(); g.beginPath(); g.roundRect ? g.roundRect(x, y, s, s, r) : g.rect(x, y, s, s); g.clip();

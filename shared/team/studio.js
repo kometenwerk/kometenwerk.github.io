@@ -30,6 +30,9 @@
     if (!alle.length) return null;
     var zuletzt = A.lade("omni-studio-apps", []), bald = alle.filter(function (a) { return a.status === "bald"; }), fertig = alle.filter(function (a) { return a.status !== "bald"; });
     var topf = bald.length && Math.random() < 0.3 ? bald : fertig.length ? fertig : bald;
+    // Schwerpunkt-Projekte (z. B. Notruf Südmarck, Kometen-Crew) kommen in jedem zweiten Werbe-Video dran
+    var schwer = alle.filter(function (a) { return a.schwerpunkt; });
+    if (schwer.length && Math.random() < 0.5) topf = schwer;
     var frei = topf.filter(function (a) { return zuletzt.indexOf(a.id) < 0; });
     if (!frei.length) { frei = topf; zuletzt = []; }
     var a = frei[Math.floor(Math.random() * frei.length)];
@@ -579,6 +582,14 @@
     var sz = gross * (1 + 0.75 * zoom);
     var ax = Z.format === "hoch" ? 60 : 24, ay = (Z.format === "hoch" ? 1290 + gross : H - 24) - sz;
     if (wb()) { if (Z.seg && t >= Z.seg[1].ab && t < Z.seg[Z.seg.length - 1].ab) avatar(g, 40, 40, 150, Z.mund, t, Z.staunen > 0.3); }
+    else if (Z.format !== "hoch" && window.Thorsten3D && window.Thorsten3D.ok) {
+      // 3D-Thorsten freigestellt vor dem Spiel (wie ein Moderator), bei großen Momenten größer und zeigt aufs Spiel
+      var ms = 330 * (1 + 0.45 * zoom), mx = -24, my = H - ms + 18;
+      var glow = g.createRadialGradient(mx + ms * 0.5, H, 10, mx + ms * 0.5, H, ms * 0.75); glow.addColorStop(0, "rgba(255,138,60,.30)"); glow.addColorStop(1, "rgba(255,138,60,0)");
+      g.fillStyle = glow; g.fillRect(mx - ms * 0.3, H - ms * 0.8, ms * 1.6, ms * 0.8);
+      avatar(g, mx, my, ms, Z.mund, t, gesicht, gf && t < gf.bis ? t - gf.ab : 9, { frei: true, halb: true, zeigen: zoom > 0.2 ? 1 : 0 });
+      if (zoom < 0.5) namensSchild(g, mx + ms * 0.78, H - 66, 1);
+    }
     else { avatar(g, ax, ay, sz, Z.mund, t, gesicht, gf && t < gf.bis ? t - gf.ab : 9); if (zoom < 0.5) namensSchild(g, ax + gross + 14, (Z.format === "hoch" ? 1290 : H - gross - 24) + gross * 0.35, Z.format === "hoch" ? 1.5 : 1); }
     if (Z.untertitel && t < Z.untertitel.bis) untertitel(g, W, H, Z.untertitel.text);
     // Titel-Einblendung nach der ersten Action (Leitfaden: erst Ergebnis, dann kurz das Intro)
@@ -691,6 +702,9 @@
         var s0 = satzVon(bald ? "app_start_bald" : "app_start"), s1 = satzVon("app_" + app.id, 1), s2 = satzVon("app_" + app.id, 2), s3 = satzVon("app_" + app.id, 3), s4 = satzVon(bald ? "app_ende_bald" : "app_ende");
         seg.push({ art: "hook", satz: s0, d: dauer(s0, 2.6) });
         seg.push({ art: "name", satz: s1, d: dauer(s1, 3.2) });
+        // Countdown bis zum Start (app.start = "JJJJ-MM-TT"), z. B. Notruf Südmarck
+        var tage = app.start ? Math.ceil((new Date(app.start + "T00:00:00") - new Date()) / 864e5) : -1;
+        if (tage > 0) { var sc = satzVon("countdown_" + app.id + "_" + tage) || satzVon("countdown_" + app.id); seg.push({ art: "countdown", tage: tage, satz: sc, d: dauer(sc, 3.4) }); }
         var punkte = app.punkte || [];
         if (z.bilder.length && !bald) {
           seg.push({ art: "bild", bild: 0, punkt: punkte[0], satz: s2, d: dauer(s2, 4) });
@@ -746,7 +760,8 @@
       if (bald) { g.font = "800 40px 'Space Grotesk', Arial, sans-serif"; var bw = g.measureText("BALD VERFÜGBAR").width + 60; g.fillStyle = "#ff8a3c"; rund(g, W / 2 - bw / 2, 300, bw, 64, 20); g.fill(); g.fillStyle = "#1a0d02"; g.fillText("BALD VERFÜGBAR", W / 2, 334); }
     }
     if (seg.art === "hook") {
-      var s = 420 * (0.7 + 0.3 * rein); avatar(g, W / 2 - s / 2, 520 - (1 - rein) * 200, s, z.mund || 0, t, true);
+      if (window.Thorsten3D && window.Thorsten3D.ok) { var s3 = 760 * (0.8 + 0.2 * rein); avatar(g, W / 2 - s3 / 2, 330 + (1 - rein) * 160, s3, z.mund || 0, t, true, lt, { frei: true, halb: true }); }
+      else { var s = 420 * (0.7 + 0.3 * rein); avatar(g, W / 2 - s / 2, 520 - (1 - rein) * 200, s, z.mund || 0, t, true); }
       g.font = "900 110px 'Space Grotesk', Arial, sans-serif"; g.save(); g.translate(W / 2, 1140); g.rotate(-0.05); g.scale(rein, rein); schrift(g, bald ? "PSST! 🤫" : "NEU? 👀", 0, 0, "#ffcf33", 16); g.restore();
       g.font = "700 56px 'Space Grotesk', Arial, sans-serif"; g.globalAlpha = rein; schrift(g, bald ? "Bald bei der OMNIVIA Group:" : "Kennst du schon …", W / 2, 1270, "#ffffff", 8); g.globalAlpha = 1;
     } else if (seg.art === "name") {
@@ -758,6 +773,14 @@
       g.restore();
       var p = app.punkte || []; g.font = "700 54px 'Space Grotesk', Arial, sans-serif";
       p.slice(0, 3).forEach(function (x, i) { var a = Math.max(0, Math.min(1, (lt - 0.4 - i * 0.35) / 0.3)); g.globalAlpha = a; schrift(g, "✓ " + x, W / 2, 1180 + i * 86, "#ffffff", 8); }); g.globalAlpha = 1;
+    } else if (seg.art === "countdown") {
+      var pu = 1 + 0.06 * Math.sin(lt * 6), datum = new Date(app.start + "T00:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
+      g.font = "800 64px 'Space Grotesk', Arial, sans-serif"; schrift(g, "NOCH", W / 2, 560, "#ffffff", 10);
+      g.save(); g.translate(W / 2, 800); g.scale(rein * pu, rein * pu); g.font = "900 360px 'Space Grotesk', Arial, sans-serif"; schrift(g, String(seg.tage), 0, 0, "#ffcf33", 22); g.restore();
+      g.font = "800 92px 'Space Grotesk', Arial, sans-serif"; schrift(g, seg.tage === 1 ? "TAG!" : "TAGE!", W / 2, 1040, "#ffffff", 12);
+      g.globalAlpha = Math.max(0, Math.min(1, (lt - 0.5) / 0.4)); g.fillStyle = hexA(farbe, 0.9); g.font = "800 52px 'Space Grotesk', Arial, sans-serif";
+      var txt = (app.startText || "Start") + ": " + datum, tw2 = g.measureText(txt).width + 80; rund(g, W / 2 - tw2 / 2, 1130, tw2, 100, 34); g.fill(); g.fillStyle = "#fff"; g.fillText(txt, W / 2, 1182); g.globalAlpha = 1;
+      if (window.Thorsten3D && window.Thorsten3D.ok) avatar(g, W / 2 - 330, 1250, 660, z.mund || 0, t, "jubel", lt, { frei: true, halb: true });
     } else if (seg.art === "bild") {
       var img = z.bilder[seg.bild]; var pw = 560, ph = 1120, px = W / 2 - pw / 2 + (1 - rein) * W, py = 460;
       var zoom = 1 + lt * 0.015;
@@ -774,7 +797,8 @@
         g.font = "800 70px 'Space Grotesk', Arial, sans-serif"; schrift(g, pp[n], W / 2, y + (1 - a) * 40, "#ffffff", 8); g.globalAlpha = 1; });
       g.font = "600 40px 'Space Grotesk', Arial, sans-serif"; g.fillStyle = "#9aa7bd"; g.fillText("In Entwicklung – noch keine Bilder", W / 2, 1460);
     } else if (seg.art === "ende") {
-      var s2 = 300; avatar(g, W / 2 - s2 / 2, 470, s2, z.mund || 0, t, false);
+      if (window.Thorsten3D && window.Thorsten3D.ok) avatar(g, W / 2 - 260, 330, 520, z.mund || 0, t, "froh", lt, { frei: true, halb: true, winken: true });
+      else { var s2 = 300; avatar(g, W / 2 - s2 / 2, 470, s2, z.mund || 0, t, false); }
       g.font = "900 " + (bald ? 96 : 104) + "px 'Space Grotesk', Arial, sans-serif"; g.save(); g.translate(W / 2, 960); g.scale(0.7 + 0.3 * rein, 0.7 + 0.3 * rein); schrift(g, bald ? "Bald da! 🚀" : "Kostenlos! ✨", 0, 0, "#ffcf33", 14); g.restore();
       g.font = "700 52px 'Space Grotesk', Arial, sans-serif"; schrift(g, bald ? "Abonnieren & nichts verpassen" : "Ohne Werbung · ohne Konto", W / 2, 1090, "#ffffff", 8);
       g.fillStyle = "rgba(255,255,255,.1)"; rund(g, 90, 1180, W - 180, 130, 40); g.fill();
@@ -790,8 +814,8 @@
   // Thorsten: freundlicher Roboter mit Kometen-Antenne (eigene Figur)
   // gesicht: normal | staunen | schock | wut | trauer | jubel | frech | grummel | froh  (true = staunen)
   // seit: Sekunden seit Beginn des Gefühls (für Sprung, Kopfschütteln …)
-  function avatar(g, x, y, s, mund, t, gesicht, seit) {
-    if (window.Thorsten3D && window.Thorsten3D.ok && window.Thorsten3D.zeichne(g, x, y, s, mund, t, gesicht, seit)) return;
+  function avatar(g, x, y, s, mund, t, gesicht, seit, opt) {
+    if (window.Thorsten3D && window.Thorsten3D.ok && window.Thorsten3D.zeichne(g, x, y, s, mund, t, gesicht, seit, opt)) return;
     var f = gesicht === true ? "staunen" : gesicht || "normal", L = seit == null ? 9 : seit;
     var k = s / 100, PI2 = Math.PI * 2;
     g.save(); g.translate(x, y); g.scale(k, k);
@@ -926,7 +950,7 @@
     var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "rgba(10,11,16,.92)"); gr.addColorStop(1, "rgba(28,14,48,.96)");
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     var hoch = Z.format === "hoch", s = hoch ? 330 : 210, cx = W / 2;
-    avatar(g, cx - s / 2, hoch ? 520 : 90, s, mund, t, Z.laune <= -1.5 ? "grummel" : "froh");
+    avatar(g, cx - s / 2, hoch ? 520 : 90, s, mund, t, Z.laune <= -1.5 ? "grummel" : "froh", 9, { winken: Z.laune > -1.5 });
     g.textAlign = "center"; g.textBaseline = "middle";
     g.font = "800 " + (hoch ? 96 : 64) + "px 'Space Grotesk', Arial, sans-serif"; schrift(g, hz() ? "Bis zum nächsten Mal! 👋" : "Bleibt krawallig! 👋", cx, hoch ? 1020 : 380, "#ffcf33", 10);
     g.font = "500 " + (hoch ? 46 : 30) + "px 'Space Grotesk', Arial, sans-serif"; g.fillStyle = "#e6eaf3"; g.fillText(Z.S.spiel + " kostenlos spielen:", cx, hoch ? 1150 : 460);
