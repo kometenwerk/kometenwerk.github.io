@@ -51,8 +51,14 @@
   /* ================================================================
      Oberfläche
      ================================================================ */
+  // 3D-Thorsten (shared/thorsten/figur.js) – wird beim Öffnen des Studios im Hintergrund geladen; bis dahin der 2D-Thorsten
+  var dreiLaden = null;
+  function dreiD() {
+    if (!dreiLaden) dreiLaden = import(wurzel + "shared/thorsten/figur.js").then(function () { return window.Thorsten3D.laden(); }).catch(function (e) { console.warn("3D-Thorsten:", e); return false; });
+    return dreiLaden;
+  }
   function zeigen(box, api) {
-    A = api; wurzel = api.wurzel || "../../";
+    A = api; wurzel = api.wurzel || "../../"; dreiD();
     var e = ein(), esc = A.esc;
     var laengen = LAENGEN[e.format] || LAENGEN.breit;
     box.innerHTML =
@@ -785,6 +791,7 @@
   // gesicht: normal | staunen | schock | wut | trauer | jubel | frech | grummel | froh  (true = staunen)
   // seit: Sekunden seit Beginn des Gefühls (für Sprung, Kopfschütteln …)
   function avatar(g, x, y, s, mund, t, gesicht, seit) {
+    if (window.Thorsten3D && window.Thorsten3D.ok && window.Thorsten3D.zeichne(g, x, y, s, mund, t, gesicht, seit)) return;
     var f = gesicht === true ? "staunen" : gesicht || "normal", L = seit == null ? 9 : seit;
     var k = s / 100, PI2 = Math.PI * 2;
     g.save(); g.translate(x, y); g.scale(k, k);
@@ -1071,7 +1078,7 @@
   function autoStarten(api) {
     A = api; wurzel = api.wurzel || "../../";
     if (autoTimer) return;
-    tonVorladen(); appsVorladen();
+    tonVorladen(); appsVorladen(); dreiD();
     autoTimer = setInterval(autoTakt, 20000); setTimeout(autoTakt, 4000);
   }
   function autoAnzeigen() {

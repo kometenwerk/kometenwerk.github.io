@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Thorsten 3D – Vorschau</title>
+<style>body{background:#0b0e1a;color:#fff;font:16px Arial;margin:0;display:flex;flex-wrap:wrap;gap:8px;padding:8px}figure{margin:0;text-align:center}canvas{display:block}</style>
+<script type="module">
+import "../figur.js";
+const T = window.Thorsten3D; await T.laden();
+const liste = [["normal",0,{}],["froh",0,{}],["normal",0.8,{}],["jubel",0.3,{}],["wut",0.2,{}],["trauer",0,{}],["schock",0.5,{}],["frech",0,{}],["froh",0.4,{ganz:true}],["normal",0.5,{ganz:true,zeigen:1}]];
+for (const [f,m,o] of liste) {
+  const c=document.createElement("canvas"); c.width=c.height=360; const g=c.getContext("2d");
+  for (let i=0;i<12;i++) T.bild(m, 1.3+i*0.05, f, 1.5, o);
+  T.zeichne(g,0,0,360,m,1.9,f,1.5,o);
+  const fig=document.createElement("figure"); fig.append(c, f+(o.ganz?" (ganz)":"")+(m?" spricht":"")); document.body.append(fig);
+}
+document.title="fertig";
+</script>
