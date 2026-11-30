@@ -3633,6 +3633,1300 @@
    "datei": "ton/countdown-notruf-60.mp3",
    "dauer": 2.86,
    "hash": "6ee36c19f853"
+  },
+  {
+   "id": "stand-1-0",
+   "gruppe": "stand_1_0",
+   "text": "Jawoll! Es steht 1 zu 0 für mich!",
+   "datei": "ton/stand-1-0.mp3",
+   "dauer": 2.11,
+   "hash": "3e6730bc4ee8"
+  },
+  {
+   "id": "stand-1-1",
+   "gruppe": "stand_1_1",
+   "text": "Ausgleich! 1 zu 1, jetzt geht's los!",
+   "datei": "ton/stand-1-1.mp3",
+   "dauer": 2.76,
+   "hash": "919cea8f1ee3"
+  },
+  {
+   "id": "stand-1-2",
+   "gruppe": "stand_1_2",
+   "text": "Tor! Nur noch 1 zu 2. Da geht noch was!",
+   "datei": "ton/stand-1-2.mp3",
+   "dauer": 2.86,
+   "hash": "1575ef835aa7"
+  },
+  {
+   "id": "stand-1-3",
+   "gruppe": "stand_1_3",
+   "text": "Tor! Nur noch 1 zu 3. Da geht noch was!",
+   "datei": "ton/stand-1-3.mp3",
+   "dauer": 2.52,
+   "hash": "ceaf6ebebba6"
+  },
+  {
+   "id": "stand-1-4",
+   "gruppe": "stand_1_4",
+   "text": "Tor! Nur noch 1 zu 4. Da geht noch was!",
+   "datei": "ton/stand-1-4.mp3",
+   "dauer": 2.52,
+   "hash": "2238bcf9e3db"
+  },
+  {
+   "id": "stand-1-5",
+   "gruppe": "stand_1_5",
+   "text": "Tor! Nur noch 1 zu 5. Da geht noch was!",
+   "datei": "ton/stand-1-5.mp3",
+   "dauer": 2.67,
+   "hash": "4528e95626a5"
+  },
+  {
+   "id": "stand-1-6",
+   "gruppe": "stand_1_6",
+   "text": "Tor! Nur noch 1 zu 6. Da geht noch was!",
+   "datei": "ton/stand-1-6.mp3",
+   "dauer": 2.62,
+   "hash": "7a6189161c7a"
+  },
+  {
+   "id": "stand-1-7",
+   "gruppe": "stand_1_7",
+   "text": "Tor! Nur noch 1 zu 7. Da geht noch was!",
+   "datei": "ton/stand-1-7.mp3",
+   "dauer": 2.79,
+   "hash": "9eaa10c020cc"
+  },
+  {
+   "id": "stand-1-8",
+   "gruppe": "stand_1_8",
+   "text": "Tor! Nur noch 1 zu 8. Da geht noch was!",
+   "datei": "ton/stand-1-8.mp3",
+   "dauer": 2.73,
+   "hash": "da895348d4a3"
+  },
+  {
+   "id": "stand-1-9",
+   "gruppe": "stand_1_9",
+   "text": "Tor! Nur noch 1 zu 9. Da geht noch was!",
+   "datei": "ton/stand-1-9.mp3",
+   "dauer": 2.67,
+   "hash": "8923c2edc690"
+  },
+  {
+   "id": "stand-2-0",
+   "gruppe": "stand_2_0",
+   "text": "Jawoll! Es steht 2 zu 0 für mich!",
+   "datei": "ton/stand-2-0.mp3",
+   "dauer": 2.21,
+   "hash": "cbf85c3143c4"
+  },
+  {
+   "id": "stand-2-1",
+   "gruppe": "stand_2_1",
+   "text": "Jawoll! Es steht 2 zu 1 für mich!",
+   "datei": "ton/stand-2-1.mp3",
+   "dauer": 2.16,
+   "hash": "389f3fb558f8"
+  },
+  {
+   "id": "stand-2-2",
+   "gruppe": "stand_2_2",
+   "text": "Ausgleich! 2 zu 2, jetzt geht's los!",
+   "datei": "ton/stand-2-2.mp3",
+   "dauer": 3.03,
+   "hash": "6cc6a71d5d65"
+  },
+  {
+   "id": "stand-2-3",
+   "gruppe": "stand_2_3",
+   "text": "Tor! Nur noch 2 zu 3. Da geht noch was!",
+   "datei": "ton/stand-2-3.mp3",
+   "dauer": 2.6,
+   "hash": "16e7f8151cc6"
+  },
+  {
+   "id": "stand-2-4",
+   "gruppe": "stand_2_4",
+   "text": "Tor! Nur noch 2 zu 4. Da geht noch was!",
+   "datei": "ton/stand-2-4.mp3",
+   "dauer": 2.81,
+   "hash": "8f1e5d9a8c90"
+  },
+  {
+   "id": "stand-2-5",
+   "gruppe": "stand_2_5",
+   "text": "Tor! Nur noch 2 zu 5. Da geht noch was!",
+   "datei": "ton/stand-2-5.mp3",
+   "dauer": 2.97,
+   "hash": "bff63374a409"
+  },
+  {
+   "id": "stand-2-6",
+   "gruppe": "stand_2_6",
+   "text": "Tor! Nur noch 2 zu 6. Da geht noch was!",
+   "datei": "ton/stand-2-6.mp3",
+   "dauer": 2.88,
+   "hash": "f4d9c4bcdf5d"
+  },
+  {
+   "id": "stand-2-7",
+   "gruppe": "stand_2_7",
+   "text": "Tor! Nur noch 2 zu 7. Da geht noch was!",
+   "datei": "ton/stand-2-7.mp3",
+   "dauer": 2.71,
+   "hash": "27c97356c65e"
+  },
+  {
+   "id": "stand-2-8",
+   "gruppe": "stand_2_8",
+   "text": "Tor! Nur noch 2 zu 8. Da geht noch was!",
+   "datei": "ton/stand-2-8.mp3",
+   "dauer": 2.83,
+   "hash": "a2e6048c1ae5"
+  },
+  {
+   "id": "stand-2-9",
+   "gruppe": "stand_2_9",
+   "text": "Tor! Nur noch 2 zu 9. Da geht noch was!",
+   "datei": "ton/stand-2-9.mp3",
+   "dauer": 2.68,
+   "hash": "bcc1aa1193ab"
+  },
+  {
+   "id": "stand-3-0",
+   "gruppe": "stand_3_0",
+   "text": "Jawoll! Es steht 3 zu 0 für mich!",
+   "datei": "ton/stand-3-0.mp3",
+   "dauer": 2.19,
+   "hash": "1246e4b7f63b"
+  },
+  {
+   "id": "stand-3-1",
+   "gruppe": "stand_3_1",
+   "text": "Jawoll! Es steht 3 zu 1 für mich!",
+   "datei": "ton/stand-3-1.mp3",
+   "dauer": 2.1,
+   "hash": "de6125fe4fcc"
+  },
+  {
+   "id": "stand-3-2",
+   "gruppe": "stand_3_2",
+   "text": "Jawoll! Es steht 3 zu 2 für mich!",
+   "datei": "ton/stand-3-2.mp3",
+   "dauer": 2.35,
+   "hash": "14b1de2274f1"
+  },
+  {
+   "id": "stand-3-3",
+   "gruppe": "stand_3_3",
+   "text": "Ausgleich! 3 zu 3, jetzt geht's los!",
+   "datei": "ton/stand-3-3.mp3",
+   "dauer": 2.67,
+   "hash": "b91e4f219fb9"
+  },
+  {
+   "id": "stand-3-4",
+   "gruppe": "stand_3_4",
+   "text": "Tor! Nur noch 3 zu 4. Da geht noch was!",
+   "datei": "ton/stand-3-4.mp3",
+   "dauer": 2.41,
+   "hash": "4f76d1a5f6b3"
+  },
+  {
+   "id": "stand-3-5",
+   "gruppe": "stand_3_5",
+   "text": "Tor! Nur noch 3 zu 5. Da geht noch was!",
+   "datei": "ton/stand-3-5.mp3",
+   "dauer": 2.51,
+   "hash": "232a4f77de61"
+  },
+  {
+   "id": "stand-3-6",
+   "gruppe": "stand_3_6",
+   "text": "Tor! Nur noch 3 zu 6. Da geht noch was!",
+   "datei": "ton/stand-3-6.mp3",
+   "dauer": 2.66,
+   "hash": "63bd0932861b"
+  },
+  {
+   "id": "stand-3-7",
+   "gruppe": "stand_3_7",
+   "text": "Tor! Nur noch 3 zu 7. Da geht noch was!",
+   "datei": "ton/stand-3-7.mp3",
+   "dauer": 2.85,
+   "hash": "9222cd2eecd0"
+  },
+  {
+   "id": "stand-3-8",
+   "gruppe": "stand_3_8",
+   "text": "Tor! Nur noch 3 zu 8. Da geht noch was!",
+   "datei": "ton/stand-3-8.mp3",
+   "dauer": 2.55,
+   "hash": "72def650e1e4"
+  },
+  {
+   "id": "stand-3-9",
+   "gruppe": "stand_3_9",
+   "text": "Tor! Nur noch 3 zu 9. Da geht noch was!",
+   "datei": "ton/stand-3-9.mp3",
+   "dauer": 2.48,
+   "hash": "cce6087bd04d"
+  },
+  {
+   "id": "stand-4-0",
+   "gruppe": "stand_4_0",
+   "text": "Jawoll! Es steht 4 zu 0 für mich!",
+   "datei": "ton/stand-4-0.mp3",
+   "dauer": 2.25,
+   "hash": "b8f4e99ebe07"
+  },
+  {
+   "id": "stand-4-1",
+   "gruppe": "stand_4_1",
+   "text": "Jawoll! Es steht 4 zu 1 für mich!",
+   "datei": "ton/stand-4-1.mp3",
+   "dauer": 1.98,
+   "hash": "d92ca45de5c0"
+  },
+  {
+   "id": "stand-4-2",
+   "gruppe": "stand_4_2",
+   "text": "Jawoll! Es steht 4 zu 2 für mich!",
+   "datei": "ton/stand-4-2.mp3",
+   "dauer": 2.33,
+   "hash": "7eac493e655e"
+  },
+  {
+   "id": "stand-4-3",
+   "gruppe": "stand_4_3",
+   "text": "Jawoll! Es steht 4 zu 3 für mich!",
+   "datei": "ton/stand-4-3.mp3",
+   "dauer": 2.18,
+   "hash": "b4b4faf54c74"
+  },
+  {
+   "id": "stand-4-4",
+   "gruppe": "stand_4_4",
+   "text": "Ausgleich! 4 zu 4, jetzt geht's los!",
+   "datei": "ton/stand-4-4.mp3",
+   "dauer": 2.62,
+   "hash": "aa33c37c4984"
+  },
+  {
+   "id": "stand-4-5",
+   "gruppe": "stand_4_5",
+   "text": "Tor! Nur noch 4 zu 5. Da geht noch was!",
+   "datei": "ton/stand-4-5.mp3",
+   "dauer": 3.03,
+   "hash": "92330920fcd4"
+  },
+  {
+   "id": "stand-4-6",
+   "gruppe": "stand_4_6",
+   "text": "Tor! Nur noch 4 zu 6. Da geht noch was!",
+   "datei": "ton/stand-4-6.mp3",
+   "dauer": 2.48,
+   "hash": "9584816eab51"
+  },
+  {
+   "id": "stand-4-7",
+   "gruppe": "stand_4_7",
+   "text": "Tor! Nur noch 4 zu 7. Da geht noch was!",
+   "datei": "ton/stand-4-7.mp3",
+   "dauer": 2.57,
+   "hash": "e1b65470cb9a"
+  },
+  {
+   "id": "stand-4-8",
+   "gruppe": "stand_4_8",
+   "text": "Tor! Nur noch 4 zu 8. Da geht noch was!",
+   "datei": "ton/stand-4-8.mp3",
+   "dauer": 2.66,
+   "hash": "2a377d2a66a7"
+  },
+  {
+   "id": "stand-4-9",
+   "gruppe": "stand_4_9",
+   "text": "Tor! Nur noch 4 zu 9. Da geht noch was!",
+   "datei": "ton/stand-4-9.mp3",
+   "dauer": 2.38,
+   "hash": "8de86edcd46b"
+  },
+  {
+   "id": "stand-5-0",
+   "gruppe": "stand_5_0",
+   "text": "Jawoll! Es steht 5 zu 0 für mich!",
+   "datei": "ton/stand-5-0.mp3",
+   "dauer": 2.06,
+   "hash": "e2a8786e17a1"
+  },
+  {
+   "id": "stand-5-1",
+   "gruppe": "stand_5_1",
+   "text": "Jawoll! Es steht 5 zu 1 für mich!",
+   "datei": "ton/stand-5-1.mp3",
+   "dauer": 2.1,
+   "hash": "56c2fefc8cd2"
+  },
+  {
+   "id": "stand-5-2",
+   "gruppe": "stand_5_2",
+   "text": "Jawoll! Es steht 5 zu 2 für mich!",
+   "datei": "ton/stand-5-2.mp3",
+   "dauer": 2.2,
+   "hash": "8a9ce5d96230"
+  },
+  {
+   "id": "stand-5-3",
+   "gruppe": "stand_5_3",
+   "text": "Jawoll! Es steht 5 zu 3 für mich!",
+   "datei": "ton/stand-5-3.mp3",
+   "dauer": 1.98,
+   "hash": "272fb9c5110c"
+  },
+  {
+   "id": "stand-5-4",
+   "gruppe": "stand_5_4",
+   "text": "Jawoll! Es steht 5 zu 4 für mich!",
+   "datei": "ton/stand-5-4.mp3",
+   "dauer": 2.16,
+   "hash": "562609e14341"
+  },
+  {
+   "id": "stand-5-5",
+   "gruppe": "stand_5_5",
+   "text": "Ausgleich! 5 zu 5, jetzt geht's los!",
+   "datei": "ton/stand-5-5.mp3",
+   "dauer": 2.76,
+   "hash": "632f4d0a078c"
+  },
+  {
+   "id": "stand-5-6",
+   "gruppe": "stand_5_6",
+   "text": "Tor! Nur noch 5 zu 6. Da geht noch was!",
+   "datei": "ton/stand-5-6.mp3",
+   "dauer": 2.5,
+   "hash": "ecb0159a0bd8"
+  },
+  {
+   "id": "stand-5-7",
+   "gruppe": "stand_5_7",
+   "text": "Tor! Nur noch 5 zu 7. Da geht noch was!",
+   "datei": "ton/stand-5-7.mp3",
+   "dauer": 2.67,
+   "hash": "a01323c23fe2"
+  },
+  {
+   "id": "stand-5-8",
+   "gruppe": "stand_5_8",
+   "text": "Tor! Nur noch 5 zu 8. Da geht noch was!",
+   "datei": "ton/stand-5-8.mp3",
+   "dauer": 3.01,
+   "hash": "2996a237cda4"
+  },
+  {
+   "id": "stand-5-9",
+   "gruppe": "stand_5_9",
+   "text": "Tor! Nur noch 5 zu 9. Da geht noch was!",
+   "datei": "ton/stand-5-9.mp3",
+   "dauer": 2.73,
+   "hash": "f6217b196a1e"
+  },
+  {
+   "id": "stand-6-0",
+   "gruppe": "stand_6_0",
+   "text": "Jawoll! Es steht 6 zu 0 für mich!",
+   "datei": "ton/stand-6-0.mp3",
+   "dauer": 2.16,
+   "hash": "98d8e09c79ae"
+  },
+  {
+   "id": "stand-6-1",
+   "gruppe": "stand_6_1",
+   "text": "Jawoll! Es steht 6 zu 1 für mich!",
+   "datei": "ton/stand-6-1.mp3",
+   "dauer": 2.17,
+   "hash": "dec8e037b130"
+  },
+  {
+   "id": "stand-6-2",
+   "gruppe": "stand_6_2",
+   "text": "Jawoll! Es steht 6 zu 2 für mich!",
+   "datei": "ton/stand-6-2.mp3",
+   "dauer": 2.19,
+   "hash": "5b2b8f918aa7"
+  },
+  {
+   "id": "stand-6-3",
+   "gruppe": "stand_6_3",
+   "text": "Jawoll! Es steht 6 zu 3 für mich!",
+   "datei": "ton/stand-6-3.mp3",
+   "dauer": 2.14,
+   "hash": "fc4a6fbf1a11"
+  },
+  {
+   "id": "stand-6-4",
+   "gruppe": "stand_6_4",
+   "text": "Jawoll! Es steht 6 zu 4 für mich!",
+   "datei": "ton/stand-6-4.mp3",
+   "dauer": 2.12,
+   "hash": "bfd70b3925f4"
+  },
+  {
+   "id": "stand-6-5",
+   "gruppe": "stand_6_5",
+   "text": "Jawoll! Es steht 6 zu 5 für mich!",
+   "datei": "ton/stand-6-5.mp3",
+   "dauer": 2.3,
+   "hash": "987f6ba513df"
+  },
+  {
+   "id": "stand-6-6",
+   "gruppe": "stand_6_6",
+   "text": "Ausgleich! 6 zu 6, jetzt geht's los!",
+   "datei": "ton/stand-6-6.mp3",
+   "dauer": 2.67,
+   "hash": "01654f49d665"
+  },
+  {
+   "id": "stand-6-7",
+   "gruppe": "stand_6_7",
+   "text": "Tor! Nur noch 6 zu 7. Da geht noch was!",
+   "datei": "ton/stand-6-7.mp3",
+   "dauer": 2.63,
+   "hash": "1e0199a84ad3"
+  },
+  {
+   "id": "stand-6-8",
+   "gruppe": "stand_6_8",
+   "text": "Tor! Nur noch 6 zu 8. Da geht noch was!",
+   "datei": "ton/stand-6-8.mp3",
+   "dauer": 2.69,
+   "hash": "cea80ad258d2"
+  },
+  {
+   "id": "stand-6-9",
+   "gruppe": "stand_6_9",
+   "text": "Tor! Nur noch 6 zu 9. Da geht noch was!",
+   "datei": "ton/stand-6-9.mp3",
+   "dauer": 2.44,
+   "hash": "9499127df993"
+  },
+  {
+   "id": "stand-7-0",
+   "gruppe": "stand_7_0",
+   "text": "Jawoll! Es steht 7 zu 0 für mich!",
+   "datei": "ton/stand-7-0.mp3",
+   "dauer": 2.1,
+   "hash": "cee9ca1debf2"
+  },
+  {
+   "id": "stand-7-1",
+   "gruppe": "stand_7_1",
+   "text": "Jawoll! Es steht 7 zu 1 für mich!",
+   "datei": "ton/stand-7-1.mp3",
+   "dauer": 2.24,
+   "hash": "2ad68de53c5d"
+  },
+  {
+   "id": "stand-7-2",
+   "gruppe": "stand_7_2",
+   "text": "Jawoll! Es steht 7 zu 2 für mich!",
+   "datei": "ton/stand-7-2.mp3",
+   "dauer": 2.43,
+   "hash": "38452b194418"
+  },
+  {
+   "id": "stand-7-3",
+   "gruppe": "stand_7_3",
+   "text": "Jawoll! Es steht 7 zu 3 für mich!",
+   "datei": "ton/stand-7-3.mp3",
+   "dauer": 2.16,
+   "hash": "28f1b53138b2"
+  },
+  {
+   "id": "stand-7-4",
+   "gruppe": "stand_7_4",
+   "text": "Jawoll! Es steht 7 zu 4 für mich!",
+   "datei": "ton/stand-7-4.mp3",
+   "dauer": 2.1,
+   "hash": "a36c4010c714"
+  },
+  {
+   "id": "stand-7-5",
+   "gruppe": "stand_7_5",
+   "text": "Jawoll! Es steht 7 zu 5 für mich!",
+   "datei": "ton/stand-7-5.mp3",
+   "dauer": 2.11,
+   "hash": "0692b799c52b"
+  },
+  {
+   "id": "stand-7-6",
+   "gruppe": "stand_7_6",
+   "text": "Jawoll! Es steht 7 zu 6 für mich!",
+   "datei": "ton/stand-7-6.mp3",
+   "dauer": 2.2,
+   "hash": "135d9829ce64"
+  },
+  {
+   "id": "stand-7-7",
+   "gruppe": "stand_7_7",
+   "text": "Ausgleich! 7 zu 7, jetzt geht's los!",
+   "datei": "ton/stand-7-7.mp3",
+   "dauer": 2.69,
+   "hash": "1e5484865e81"
+  },
+  {
+   "id": "stand-7-8",
+   "gruppe": "stand_7_8",
+   "text": "Tor! Nur noch 7 zu 8. Da geht noch was!",
+   "datei": "ton/stand-7-8.mp3",
+   "dauer": 2.57,
+   "hash": "373e9066a66f"
+  },
+  {
+   "id": "stand-7-9",
+   "gruppe": "stand_7_9",
+   "text": "Tor! Nur noch 7 zu 9. Da geht noch was!",
+   "datei": "ton/stand-7-9.mp3",
+   "dauer": 2.58,
+   "hash": "197bc840ceba"
+  },
+  {
+   "id": "stand-8-0",
+   "gruppe": "stand_8_0",
+   "text": "Jawoll! Es steht 8 zu 0 für mich!",
+   "datei": "ton/stand-8-0.mp3",
+   "dauer": 2.09,
+   "hash": "9ec959ca06a3"
+  },
+  {
+   "id": "stand-8-1",
+   "gruppe": "stand_8_1",
+   "text": "Jawoll! Es steht 8 zu 1 für mich!",
+   "datei": "ton/stand-8-1.mp3",
+   "dauer": 2.19,
+   "hash": "655a05234e85"
+  },
+  {
+   "id": "stand-8-2",
+   "gruppe": "stand_8_2",
+   "text": "Jawoll! Es steht 8 zu 2 für mich!",
+   "datei": "ton/stand-8-2.mp3",
+   "dauer": 2.23,
+   "hash": "e536e661106c"
+  },
+  {
+   "id": "stand-8-3",
+   "gruppe": "stand_8_3",
+   "text": "Jawoll! Es steht 8 zu 3 für mich!",
+   "datei": "ton/stand-8-3.mp3",
+   "dauer": 2.21,
+   "hash": "44717d005366"
+  },
+  {
+   "id": "stand-8-4",
+   "gruppe": "stand_8_4",
+   "text": "Jawoll! Es steht 8 zu 4 für mich!",
+   "datei": "ton/stand-8-4.mp3",
+   "dauer": 2.11,
+   "hash": "f96cff21ec83"
+  },
+  {
+   "id": "stand-8-5",
+   "gruppe": "stand_8_5",
+   "text": "Jawoll! Es steht 8 zu 5 für mich!",
+   "datei": "ton/stand-8-5.mp3",
+   "dauer": 2.07,
+   "hash": "ecd9daba5777"
+  },
+  {
+   "id": "stand-8-6",
+   "gruppe": "stand_8_6",
+   "text": "Jawoll! Es steht 8 zu 6 für mich!",
+   "datei": "ton/stand-8-6.mp3",
+   "dauer": 2.25,
+   "hash": "986c4d73aa21"
+  },
+  {
+   "id": "stand-8-7",
+   "gruppe": "stand_8_7",
+   "text": "Jawoll! Es steht 8 zu 7 für mich!",
+   "datei": "ton/stand-8-7.mp3",
+   "dauer": 2.18,
+   "hash": "bd5c267e92ab"
+  },
+  {
+   "id": "stand-8-8",
+   "gruppe": "stand_8_8",
+   "text": "Ausgleich! 8 zu 8, jetzt geht's los!",
+   "datei": "ton/stand-8-8.mp3",
+   "dauer": 2.81,
+   "hash": "90b8eb20f35a"
+  },
+  {
+   "id": "stand-8-9",
+   "gruppe": "stand_8_9",
+   "text": "Tor! Nur noch 8 zu 9. Da geht noch was!",
+   "datei": "ton/stand-8-9.mp3",
+   "dauer": 2.76,
+   "hash": "c0ce1e5d2168"
+  },
+  {
+   "id": "stand-9-0",
+   "gruppe": "stand_9_0",
+   "text": "Jawoll! Es steht 9 zu 0 für mich!",
+   "datei": "ton/stand-9-0.mp3",
+   "dauer": 2.09,
+   "hash": "3e237c86ca0e"
+  },
+  {
+   "id": "stand-9-1",
+   "gruppe": "stand_9_1",
+   "text": "Jawoll! Es steht 9 zu 1 für mich!",
+   "datei": "ton/stand-9-1.mp3",
+   "dauer": 2.04,
+   "hash": "36e9d6cd2794"
+  },
+  {
+   "id": "stand-9-2",
+   "gruppe": "stand_9_2",
+   "text": "Jawoll! Es steht 9 zu 2 für mich!",
+   "datei": "ton/stand-9-2.mp3",
+   "dauer": 2.21,
+   "hash": "4caee4a57694"
+  },
+  {
+   "id": "stand-9-3",
+   "gruppe": "stand_9_3",
+   "text": "Jawoll! Es steht 9 zu 3 für mich!",
+   "datei": "ton/stand-9-3.mp3",
+   "dauer": 2.38,
+   "hash": "51fdb6aee78b"
+  },
+  {
+   "id": "stand-9-4",
+   "gruppe": "stand_9_4",
+   "text": "Jawoll! Es steht 9 zu 4 für mich!",
+   "datei": "ton/stand-9-4.mp3",
+   "dauer": 2.39,
+   "hash": "bb9b977d6d07"
+  },
+  {
+   "id": "stand-9-5",
+   "gruppe": "stand_9_5",
+   "text": "Jawoll! Es steht 9 zu 5 für mich!",
+   "datei": "ton/stand-9-5.mp3",
+   "dauer": 2.5,
+   "hash": "bc52cff521e7"
+  },
+  {
+   "id": "stand-9-6",
+   "gruppe": "stand_9_6",
+   "text": "Jawoll! Es steht 9 zu 6 für mich!",
+   "datei": "ton/stand-9-6.mp3",
+   "dauer": 2.14,
+   "hash": "bdff109ec2dd"
+  },
+  {
+   "id": "stand-9-7",
+   "gruppe": "stand_9_7",
+   "text": "Jawoll! Es steht 9 zu 7 für mich!",
+   "datei": "ton/stand-9-7.mp3",
+   "dauer": 2.31,
+   "hash": "cdb3f38f021c"
+  },
+  {
+   "id": "stand-9-8",
+   "gruppe": "stand_9_8",
+   "text": "Jawoll! Es steht 9 zu 8 für mich!",
+   "datei": "ton/stand-9-8.mp3",
+   "dauer": 2.23,
+   "hash": "02baabc73256"
+  },
+  {
+   "id": "stand-9-9",
+   "gruppe": "stand_9_9",
+   "text": "Ausgleich! 9 zu 9, jetzt geht's los!",
+   "datei": "ton/stand-9-9.mp3",
+   "dauer": 2.71,
+   "hash": "e704013bbf25"
+  },
+  {
+   "id": "einw-100",
+   "gruppe": "einw_100",
+   "text": "Wow, jetzt wohnen schon 100 Leute hier!",
+   "datei": "ton/einw-100.mp3",
+   "dauer": 2.55,
+   "hash": "15b910306a1e"
+  },
+  {
+   "id": "einw-200",
+   "gruppe": "einw_200",
+   "text": "200 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-200.mp3",
+   "dauer": 2.85,
+   "hash": "c7ade7d73d5a"
+  },
+  {
+   "id": "einw-300",
+   "gruppe": "einw_300",
+   "text": "Schon 300 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-300.mp3",
+   "dauer": 2.2,
+   "hash": "a9f9f617438d"
+  },
+  {
+   "id": "einw-400",
+   "gruppe": "einw_400",
+   "text": "Wow, jetzt wohnen schon 400 Leute hier!",
+   "datei": "ton/einw-400.mp3",
+   "dauer": 2.66,
+   "hash": "802d5fd503d1"
+  },
+  {
+   "id": "einw-500",
+   "gruppe": "einw_500",
+   "text": "500 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-500.mp3",
+   "dauer": 2.63,
+   "hash": "520b9fbd6f29"
+  },
+  {
+   "id": "einw-600",
+   "gruppe": "einw_600",
+   "text": "Schon 600 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-600.mp3",
+   "dauer": 1.98,
+   "hash": "af51ba76a5f4"
+  },
+  {
+   "id": "einw-700",
+   "gruppe": "einw_700",
+   "text": "Wow, jetzt wohnen schon 700 Leute hier!",
+   "datei": "ton/einw-700.mp3",
+   "dauer": 2.44,
+   "hash": "f720f0d2a42e"
+  },
+  {
+   "id": "einw-800",
+   "gruppe": "einw_800",
+   "text": "800 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-800.mp3",
+   "dauer": 2.56,
+   "hash": "8a42fd3d98e2"
+  },
+  {
+   "id": "einw-900",
+   "gruppe": "einw_900",
+   "text": "Schon 900 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-900.mp3",
+   "dauer": 2.06,
+   "hash": "a25006fd21c4"
+  },
+  {
+   "id": "einw-1000",
+   "gruppe": "einw_1000",
+   "text": "Wow, jetzt wohnen schon 1000 Leute hier!",
+   "datei": "ton/einw-1000.mp3",
+   "dauer": 2.41,
+   "hash": "bf1a3f154ac7"
+  },
+  {
+   "id": "einw-1100",
+   "gruppe": "einw_1100",
+   "text": "1100 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-1100.mp3",
+   "dauer": 3.43,
+   "hash": "b35b37cb3ff8"
+  },
+  {
+   "id": "einw-1200",
+   "gruppe": "einw_1200",
+   "text": "Schon 1200 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-1200.mp3",
+   "dauer": 2.82,
+   "hash": "f3327c5ea4da"
+  },
+  {
+   "id": "einw-1300",
+   "gruppe": "einw_1300",
+   "text": "Wow, jetzt wohnen schon 1300 Leute hier!",
+   "datei": "ton/einw-1300.mp3",
+   "dauer": 3.29,
+   "hash": "8cdc23593597"
+  },
+  {
+   "id": "einw-1400",
+   "gruppe": "einw_1400",
+   "text": "1400 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-1400.mp3",
+   "dauer": 3.42,
+   "hash": "201ceaba5567"
+  },
+  {
+   "id": "einw-1500",
+   "gruppe": "einw_1500",
+   "text": "Schon 1500 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-1500.mp3",
+   "dauer": 2.74,
+   "hash": "9a95a5298437"
+  },
+  {
+   "id": "einw-1600",
+   "gruppe": "einw_1600",
+   "text": "Wow, jetzt wohnen schon 1600 Leute hier!",
+   "datei": "ton/einw-1600.mp3",
+   "dauer": 3.04,
+   "hash": "0a01cf84fa2a"
+  },
+  {
+   "id": "einw-1700",
+   "gruppe": "einw_1700",
+   "text": "1700 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-1700.mp3",
+   "dauer": 3.29,
+   "hash": "a1d6385ce830"
+  },
+  {
+   "id": "einw-1800",
+   "gruppe": "einw_1800",
+   "text": "Schon 1800 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-1800.mp3",
+   "dauer": 2.83,
+   "hash": "2f893c9d9be6"
+  },
+  {
+   "id": "einw-1900",
+   "gruppe": "einw_1900",
+   "text": "Wow, jetzt wohnen schon 1900 Leute hier!",
+   "datei": "ton/einw-1900.mp3",
+   "dauer": 3.21,
+   "hash": "035bd345100a"
+  },
+  {
+   "id": "einw-2000",
+   "gruppe": "einw_2000",
+   "text": "2000 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-2000.mp3",
+   "dauer": 2.66,
+   "hash": "439997ad6a52"
+  },
+  {
+   "id": "einw-2100",
+   "gruppe": "einw_2100",
+   "text": "Schon 2100 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-2100.mp3",
+   "dauer": 2.75,
+   "hash": "1dfe3f11b643"
+  },
+  {
+   "id": "einw-2200",
+   "gruppe": "einw_2200",
+   "text": "Wow, jetzt wohnen schon 2200 Leute hier!",
+   "datei": "ton/einw-2200.mp3",
+   "dauer": 3.14,
+   "hash": "8d02308b6bdf"
+  },
+  {
+   "id": "einw-2300",
+   "gruppe": "einw_2300",
+   "text": "2300 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-2300.mp3",
+   "dauer": 3.43,
+   "hash": "2f90e4a27188"
+  },
+  {
+   "id": "einw-2400",
+   "gruppe": "einw_2400",
+   "text": "Schon 2400 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-2400.mp3",
+   "dauer": 2.67,
+   "hash": "faacc2612129"
+  },
+  {
+   "id": "einw-2500",
+   "gruppe": "einw_2500",
+   "text": "Wow, jetzt wohnen schon 2500 Leute hier!",
+   "datei": "ton/einw-2500.mp3",
+   "dauer": 3.09,
+   "hash": "3ef35f05d9c6"
+  },
+  {
+   "id": "einw-2600",
+   "gruppe": "einw_2600",
+   "text": "2600 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-2600.mp3",
+   "dauer": 3.25,
+   "hash": "24b2d96290aa"
+  },
+  {
+   "id": "einw-2700",
+   "gruppe": "einw_2700",
+   "text": "Schon 2700 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-2700.mp3",
+   "dauer": 2.89,
+   "hash": "b91d60d1627a"
+  },
+  {
+   "id": "einw-2800",
+   "gruppe": "einw_2800",
+   "text": "Wow, jetzt wohnen schon 2800 Leute hier!",
+   "datei": "ton/einw-2800.mp3",
+   "dauer": 3.14,
+   "hash": "c56f4ba9b603"
+  },
+  {
+   "id": "einw-2900",
+   "gruppe": "einw_2900",
+   "text": "2900 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-2900.mp3",
+   "dauer": 3.34,
+   "hash": "49fda955bbdd"
+  },
+  {
+   "id": "einw-3000",
+   "gruppe": "einw_3000",
+   "text": "Schon 3000 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-3000.mp3",
+   "dauer": 2.07,
+   "hash": "cf325fc954ac"
+  },
+  {
+   "id": "einw-3100",
+   "gruppe": "einw_3100",
+   "text": "Wow, jetzt wohnen schon 3100 Leute hier!",
+   "datei": "ton/einw-3100.mp3",
+   "dauer": 3.15,
+   "hash": "b2fba645ce13"
+  },
+  {
+   "id": "einw-3200",
+   "gruppe": "einw_3200",
+   "text": "3200 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-3200.mp3",
+   "dauer": 3.31,
+   "hash": "994743f6929a"
+  },
+  {
+   "id": "einw-3300",
+   "gruppe": "einw_3300",
+   "text": "Schon 3300 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-3300.mp3",
+   "dauer": 2.82,
+   "hash": "2b7876ed2d33"
+  },
+  {
+   "id": "einw-3400",
+   "gruppe": "einw_3400",
+   "text": "Wow, jetzt wohnen schon 3400 Leute hier!",
+   "datei": "ton/einw-3400.mp3",
+   "dauer": 3.22,
+   "hash": "eadf460a3fdf"
+  },
+  {
+   "id": "einw-3500",
+   "gruppe": "einw_3500",
+   "text": "3500 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-3500.mp3",
+   "dauer": 3.28,
+   "hash": "81cc92fc1f7a"
+  },
+  {
+   "id": "einw-3600",
+   "gruppe": "einw_3600",
+   "text": "Schon 3600 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-3600.mp3",
+   "dauer": 2.61,
+   "hash": "33875721e6e8"
+  },
+  {
+   "id": "einw-3700",
+   "gruppe": "einw_3700",
+   "text": "Wow, jetzt wohnen schon 3700 Leute hier!",
+   "datei": "ton/einw-3700.mp3",
+   "dauer": 3.27,
+   "hash": "4f366e964243"
+  },
+  {
+   "id": "einw-3800",
+   "gruppe": "einw_3800",
+   "text": "3800 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-3800.mp3",
+   "dauer": 3.27,
+   "hash": "05537f660d9e"
+  },
+  {
+   "id": "einw-3900",
+   "gruppe": "einw_3900",
+   "text": "Schon 3900 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-3900.mp3",
+   "dauer": 2.85,
+   "hash": "bfdbfa29afc3"
+  },
+  {
+   "id": "einw-4000",
+   "gruppe": "einw_4000",
+   "text": "Wow, jetzt wohnen schon 4000 Leute hier!",
+   "datei": "ton/einw-4000.mp3",
+   "dauer": 2.63,
+   "hash": "5ce4e1108a00"
+  },
+  {
+   "id": "einw-4100",
+   "gruppe": "einw_4100",
+   "text": "4100 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-4100.mp3",
+   "dauer": 3.48,
+   "hash": "9e2ff0f09d4d"
+  },
+  {
+   "id": "einw-4200",
+   "gruppe": "einw_4200",
+   "text": "Schon 4200 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-4200.mp3",
+   "dauer": 2.92,
+   "hash": "44f180768a1d"
+  },
+  {
+   "id": "einw-4300",
+   "gruppe": "einw_4300",
+   "text": "Wow, jetzt wohnen schon 4300 Leute hier!",
+   "datei": "ton/einw-4300.mp3",
+   "dauer": 3.2,
+   "hash": "5151a7b9b10d"
+  },
+  {
+   "id": "einw-4400",
+   "gruppe": "einw_4400",
+   "text": "4400 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-4400.mp3",
+   "dauer": 3.27,
+   "hash": "850bf72d374a"
+  },
+  {
+   "id": "einw-4500",
+   "gruppe": "einw_4500",
+   "text": "Schon 4500 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-4500.mp3",
+   "dauer": 2.69,
+   "hash": "c87f58372aa2"
+  },
+  {
+   "id": "einw-4600",
+   "gruppe": "einw_4600",
+   "text": "Wow, jetzt wohnen schon 4600 Leute hier!",
+   "datei": "ton/einw-4600.mp3",
+   "dauer": 3.26,
+   "hash": "65c8e2c17550"
+  },
+  {
+   "id": "einw-4700",
+   "gruppe": "einw_4700",
+   "text": "4700 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-4700.mp3",
+   "dauer": 3.4,
+   "hash": "cd17103bb185"
+  },
+  {
+   "id": "einw-4800",
+   "gruppe": "einw_4800",
+   "text": "Schon 4800 Einwohner in meiner Stadt!",
+   "datei": "ton/einw-4800.mp3",
+   "dauer": 2.77,
+   "hash": "389491525267"
+  },
+  {
+   "id": "einw-4900",
+   "gruppe": "einw_4900",
+   "text": "Wow, jetzt wohnen schon 4900 Leute hier!",
+   "datei": "ton/einw-4900.mp3",
+   "dauer": 3.23,
+   "hash": "a3bddb8f45e8"
+  },
+  {
+   "id": "einw-5000",
+   "gruppe": "einw_5000",
+   "text": "5000 Einwohner! Meine Stadt wird richtig groß.",
+   "datei": "ton/einw-5000.mp3",
+   "dauer": 2.9,
+   "hash": "d12cf3635c0d"
+  },
+  {
+   "id": "erinnerung-1",
+   "gruppe": "erinnerung_kz_niederlage",
+   "text": "Letztes Mal lief's ja gar nicht für mich. Heute wird alles anders, versprochen!",
+   "datei": "ton/erinnerung-1.mp3",
+   "dauer": 3.94,
+   "hash": "d4ca8eec7e54"
+  },
+  {
+   "id": "erinnerung-2",
+   "gruppe": "erinnerung_kz_niederlage",
+   "text": "Nach der Klatsche vom letzten Mal hab ich trainiert. Also, so ein bisschen.",
+   "datei": "ton/erinnerung-2.mp3",
+   "dauer": 3.77,
+   "hash": "60efdc5b5fe7"
+  },
+  {
+   "id": "erinnerung-3",
+   "gruppe": "erinnerung_kz_sieg",
+   "text": "Letztes Mal hab ich gewonnen. Mal sehen, ob ich das wiederhole!",
+   "datei": "ton/erinnerung-3.mp3",
+   "dauer": 3.16,
+   "hash": "648288477d4a"
+  },
+  {
+   "id": "erinnerung-4",
+   "gruppe": "erinnerung_kz_sieg",
+   "text": "Ihr wisst ja, wie es letztes Mal ausging. Ich bin quasi Profi.",
+   "datei": "ton/erinnerung-4.mp3",
+   "dauer": 3.37,
+   "hash": "d58e841c18a3"
+  },
+  {
+   "id": "erinnerung-5",
+   "gruppe": "erinnerung_kz_gemischt",
+   "text": "Letztes Mal war ein Auf und Ab. Heute will ich mehr Siege!",
+   "datei": "ton/erinnerung-5.mp3",
+   "dauer": 2.85,
+   "hash": "837d9b0e81b4"
+  },
+  {
+   "id": "erinnerung-6",
+   "gruppe": "erinnerung_stadt",
+   "text": "Meine letzte Stadt war ganz okay. Heute will ich's noch besser machen.",
+   "datei": "ton/erinnerung-6.mp3",
+   "dauer": 3.49,
+   "hash": "2e69733fc820"
+  },
+  {
+   "id": "erinnerung-7",
+   "gruppe": "erinnerung_stadt_gross",
+   "text": "Letztes Mal hatte meine Stadt über tausend Einwohner. Das will ich heute knacken!",
+   "datei": "ton/erinnerung-7.mp3",
+   "dauer": 3.69,
+   "hash": "f62bdb7a16a0"
+  },
+  {
+   "id": "extra-1",
+   "gruppe": "tor_eigen",
+   "text": "Jaaa! Drin ist das Ding!",
+   "datei": "ton/extra-1.mp3",
+   "dauer": 1.83,
+   "hash": "70fdcbfbd1ff"
+  },
+  {
+   "id": "extra-2",
+   "gruppe": "tor_eigen",
+   "text": "Ohhh, wie schön war das denn?",
+   "datei": "ton/extra-2.mp3",
+   "dauer": 1.48,
+   "hash": "a122227e0507"
+  },
+  {
+   "id": "extra-3",
+   "gruppe": "tor_gegen",
+   "text": "Neeein! Das gibt's doch nicht!",
+   "datei": "ton/extra-3.mp3",
+   "dauer": 1.51,
+   "hash": "167ac261bffd"
+  },
+  {
+   "id": "extra-4",
+   "gruppe": "tor_gegen",
+   "text": "Waaas? Wo war denn da die Abwehr?",
+   "datei": "ton/extra-4.mp3",
+   "dauer": 1.88,
+   "hash": "770f4949c93f"
+  },
+  {
+   "id": "extra-5",
+   "gruppe": "ko_raus",
+   "text": "Autsch! Das hat wehgetan.",
+   "datei": "ton/extra-5.mp3",
+   "dauer": 1.37,
+   "hash": "d6daf42f203e",
+   "gefuehl": "wut"
+  },
+  {
+   "id": "extra-6",
+   "gruppe": "ko_raus",
+   "text": "Ey! Das war unfair!",
+   "datei": "ton/extra-6.mp3",
+   "dauer": 1.19,
+   "hash": "384ab7db0d16",
+   "gefuehl": "wut"
+  },
+  {
+   "id": "extra-7",
+   "gruppe": "sieg",
+   "text": "Jaaa! Gewonnen! Habt ihr das gesehen?",
+   "datei": "ton/extra-7.mp3",
+   "dauer": 1.84,
+   "hash": "938f9224f81b",
+   "gefuehl": "jubel"
+  },
+  {
+   "id": "extra-8",
+   "gruppe": "niederlage",
+   "text": "Oh Mann. Das war wohl nix.",
+   "datei": "ton/extra-8.mp3",
+   "dauer": 1.7,
+   "hash": "03b1c82b3662",
+   "gefuehl": "trauer"
+  },
+  {
+   "id": "extra-9",
+   "gruppe": "kz_knapp",
+   "text": "Uff! Das war knapp!",
+   "datei": "ton/extra-9.mp3",
+   "dauer": 1.06,
+   "hash": "217f0067c23e",
+   "gefuehl": "schock"
+  },
+  {
+   "id": "extra-10",
+   "gruppe": "hz_problem",
+   "text": "Oh oh. Da stimmt was nicht.",
+   "datei": "ton/extra-10.mp3",
+   "dauer": 1.36,
+   "hash": "05dd85973032",
+   "gefuehl": "schock"
+  },
+  {
+   "id": "extra-11",
+   "gruppe": "fuell",
+   "text": "Ich sag's euch, das Spiel macht süchtig.",
+   "datei": "ton/extra-11.mp3",
+   "dauer": 2.03,
+   "hash": "132f5dc815ad"
+  },
+  {
+   "id": "extra-12",
+   "gruppe": "fuell",
+   "text": "Schreibt mal in die Kommentare, welches Tier ihr nehmen würdet!",
+   "datei": "ton/extra-12.mp3",
+   "dauer": 2.9,
+   "hash": "9b7718b7a1f2"
+  },
+  {
+   "id": "extra-13",
+   "gruppe": "hz_fuell",
+   "text": "Ich liebe es, wenn so eine Stadt langsam lebendig wird.",
+   "datei": "ton/extra-13.mp3",
+   "dauer": 2.75,
+   "hash": "12b4e20e55fe"
+  },
+  {
+   "id": "extra-14",
+   "gruppe": "hz_fuell",
+   "text": "Schreibt mir, was ich als Nächstes bauen soll!",
+   "datei": "ton/extra-14.mp3",
+   "dauer": 2.36,
+   "hash": "f431e0b931a9"
   }
  ]
 }
