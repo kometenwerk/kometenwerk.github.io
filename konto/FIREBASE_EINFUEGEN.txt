@@ -1,0 +1,8 @@
+OMNIVIA-Konto – Firebase-Regeln
+================================
+1. https://console.firebase.google.com → Projekt „krawallzoo“ → Realtime Database → Regeln
+2. Den Block "konto" aus FIREBASE_REGEL_KONTO.json innerhalb von "rules" einfügen
+   (neben "fchat", "fnotiz" usw.) – oder die komplette Datei firebase-regeln-komplett.json
+   aus dem Chat mit Claude einfügen.
+3. „Veröffentlichen“ klicken.
+Ohne diese Regeln kann man keine OMNIVIA-ID nehmen und nichts abgleichen.

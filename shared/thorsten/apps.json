@@ -258,16 +258,16 @@
     },
     {
       "id": "konto",
-      "name": "Ein Konto für alles",
+      "name": "OMNIVIA-Konto",
       "marke": "omnivia",
-      "farbe": "#b08a2e",
-      "status": "bald",
-      "pfad": "apps/",
+      "farbe": "#312e81",
+      "status": "fertig",
+      "pfad": "konto/",
       "bilder": [],
       "punkte": [
-        "Einmal anmelden",
-        "Alle OMNIVIA-Apps",
-        "Sicher & werbefrei"
+        "Eine OMNIVIA-ID für alle Apps",
+        "Keine echte E-Mail, nur dein Name",
+        "Verschlüsselter Abgleich"
       ]
     },
     {

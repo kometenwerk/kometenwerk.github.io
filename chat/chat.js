@@ -1749,6 +1749,7 @@
     oeffne('<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">' + ava(ich) + '<div><b style="font-size:1.1rem">' + esc(ich.name) + '</b><br><small class="muted">Dein Profil</small></div></div>' +
       '<div class="menue">' +
       '<button class="btn" type="button" data-e="profil">✏️ Name, Bild und Farbe ändern</button>' +
+      '<a class="btn" style="text-decoration:none" href="../konto/' + (FC.DEMO ? "?demo=" + FC.DEMO : "") + '">🆔 OMNIVIA-Konto: ID und Abgleich</a>' +
       '<label class="btn" style="cursor:pointer"><input type="checkbox" id="eLesen"' + (ich.lesen !== false ? " checked" : "") + ' style="width:20px;height:20px;accent-color:var(--app);margin:0 6px 0 0"> Lesebestätigungen senden</label>' +
       '<label class="btn" style="cursor:pointer"><input type="checkbox" id="eBen"' + (ich.benachr ? " checked" : "") + ' style="width:20px;height:20px;accent-color:var(--app);margin:0 6px 0 0"> Benachrichtigungen, wenn die App im Hintergrund ist</label>' +
       '<label class="btn" style="cursor:pointer"><input type="checkbox" id="eTon"' + (ich.ton !== false ? " checked" : "") + ' style="width:20px;height:20px;accent-color:var(--app);margin:0 6px 0 0"> Ton bei neuen Nachrichten</label>' +

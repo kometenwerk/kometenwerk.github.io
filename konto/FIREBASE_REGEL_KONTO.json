@@ -1,0 +1,47 @@
+{
+  "konto": {
+    "ids": {
+      "$name": {
+        ".read": "auth != null",
+        ".write": "auth != null && (newData.exists() ? (root.child('fchat/geraete/' + newData.val() + '/' + auth.uid).exists() && root.child('konto/profil/' + newData.val() + '/id').val() === $name && (!data.exists() || data.val() === newData.val() || root.child('konto/profil/' + data.val() + '/id').val() !== $name)) : (data.exists() && root.child('fchat/geraete/' + data.val() + '/' + auth.uid).exists()))",
+        ".validate": "$name.matches(/^[a-z0-9][a-z0-9_-]{1,18}[a-z0-9]$/) && $name !== 'omnivia' && $name !== 'admin' && $name !== 'administrator' && $name !== 'support' && $name !== 'hilfe' && $name !== 'team' && $name !== 'chef' && $name !== 'kometenwerk' && $name !== 'fidelia' && $name !== 'flaressa' && $name !== 'aoris' && $name !== 'system' && $name !== 'root' && $name !== 'info' && $name !== 'kontakt' && $name !== 'offiziell' && $name !== 'official' && $name !== 'moderator' && $name !== 'mod' && $name !== 'sofie' && $name !== 'thorsten' && newData.isString() && newData.val().matches(/^[a-f0-9]{24}$/)"
+      }
+    },
+    "profil": {
+      "$cid": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('fchat/geraete/' + $cid + '/' + auth.uid).exists()",
+        "id": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9][a-z0-9_-]{1,18}[a-z0-9]$/) && (!root.child('konto/ids/' + newData.val()).exists() || root.child('konto/ids/' + newData.val()).val() === $cid || root.child('konto/profil/' + root.child('konto/ids/' + newData.val()).val() + '/id').val() !== newData.val())"
+        },
+        "$sonst": {
+          ".validate": false
+        }
+      }
+    },
+    "sync": {
+      "$cid": {
+        ".read": "auth != null && root.child('fchat/geraete/' + $cid + '/' + auth.uid).exists()",
+        ".write": "auth != null && root.child('fchat/geraete/' + $cid + '/' + auth.uid).exists()",
+        "$app": {
+          ".validate": "$app.matches(/^[a-z0-9-]{2,24}$/) && newData.hasChildren(['v', 'iv', 'ct', 'zeit'])",
+          "v": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{24}$/)"
+          },
+          "iv": {
+            ".validate": "newData.isString() && newData.val().length === 16"
+          },
+          "ct": {
+            ".validate": "newData.isString() && newData.val().length <= 4000000"
+          },
+          "zeit": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "$sonst": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}

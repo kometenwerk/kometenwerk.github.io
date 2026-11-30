@@ -175,5 +175,34 @@
     l.title = "Altersempfehlung: ab " + a + " Jahren"; l.setAttribute("aria-label", "Empfohlen ab " + a + " Jahren");
     bar.insertAdjacentElement("afterend", l);
   }
-  document.addEventListener("DOMContentLoaded", function () { setupInstall(); setupSW(); setupAlter(); });
+
+  /* OMNIVIA-Konto: Knopf oben rechts in jeder App + Abgleich, wenn eingeschaltet (shared/konto.js) */
+  var KW_SRC = (document.currentScript && document.currentScript.src) || "";
+  var SYNC = { planer: "kw-planer", einkauf: "kw-einkauf", sprachen: "kw-sprachen", klasse: "kw-klasse", mathe: "kw-mathe", quiz: "kw-quiz", fokus: "kw-fokus", taschengeld: "kw-geld", abo: "kw-abo", ausleihe: "kw-ausleihe", kueche: "kw-kueche", pet: "kw-pet" };
+  function setupKonto() {
+    if (!KW_SRC) return;
+    var teil = location.pathname.split("/").filter(Boolean), ordner = teil[teil.length - 1] === "index.html" ? teil[teil.length - 2] : teil[teil.length - 1];
+    if (ordner === "konto") return;
+    var demo = (location.search.match(/[?&]demo=([a-z0-9]{1,12})/) || [])[1] || null, suffix = demo ? "-demo-" + demo : "";
+    var bar = document.querySelector(".kw-bar");
+    if (bar && !bar.querySelector(".kw-konto")) {
+      var c = KW.load("omnivia-konto" + suffix, null), a = document.createElement("a");
+      a.className = "kw-konto";
+      a.href = new URL("../konto/" + (demo ? "?demo=" + demo : ""), KW_SRC).href;
+      a.setAttribute("aria-label", c && c.id ? "OMNIVIA-Konto: " + c.id + "@omnivia" : "OMNIVIA-Konto");
+      a.title = c && c.id ? c.id + "@omnivia" : "OMNIVIA-Konto";
+      a.textContent = c && c.em ? c.em : "👤";
+      if (c && /^#[0-9a-f]{6}$/i.test(c.farbe || "")) a.style.background = c.farbe;
+      var inst = bar.querySelector(".kw-install");
+      if (inst) bar.insertBefore(a, inst); else bar.appendChild(a);
+    }
+    var key = SYNC[ordner], an = KW.load("omnivia-konto" + suffix + "-abgleich-an", {});
+    if (key && an && an[key]) {
+      var s = document.createElement("script");
+      s.src = new URL("konto.js", KW_SRC).href;
+      s.onload = function () { if (window.OKONTO) OKONTO.auto(key); };
+      document.head.appendChild(s);
+    }
+  }
+  document.addEventListener("DOMContentLoaded", function () { setupInstall(); setupSW(); setupAlter(); try { setupKonto(); } catch (e) {} });
 })();
