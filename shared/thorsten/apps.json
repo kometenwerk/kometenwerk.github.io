@@ -295,9 +295,11 @@
       "name": "FIDELIA Chat",
       "marke": "fidelia",
       "farbe": "#a21caf",
-      "status": "bald",
+      "status": "fertig",
       "pfad": "chat/",
-      "bilder": [],
+      "bilder": [
+        "apps/bilder/chat-1.webp"
+      ],
       "punkte": [
         "Ohne Telefonnummer",
         "Ende-zu-Ende verschlüsselt",
@@ -665,6 +667,38 @@
         "Raumschiffe selbst bauen",
         "Missionen auf Planeten"
       ]
+    },
+    {
+      "id": "karten",
+      "name": "OMNIVIA Karten",
+      "marke": "omnivia",
+      "farbe": "#4338ca",
+      "status": "fertig",
+      "pfad": "karten/",
+      "bilder": [
+        "apps/bilder/karten-1.webp"
+      ],
+      "punkte": [
+        "Navi für Südbaden",
+        "Fahrrad",
+        "Zu Fuß"
+      ],
+      "entdeckt": "2026-12-01"
+    },
+    {
+      "id": "inselstadt",
+      "name": "Horizonte · FLARESSA Gaming",
+      "marke": "flaressa",
+      "farbe": "#0b1020",
+      "status": "fertig",
+      "pfad": "spiele/inselstadt/",
+      "bilder": [
+        "apps/bilder/inselstadt-1.webp"
+      ],
+      "punkte": [
+        "Neu bei OMNIVIA"
+      ],
+      "entdeckt": "2026-12-01"
     }
   ]
 }

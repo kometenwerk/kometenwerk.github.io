@@ -3172,6 +3172,42 @@
       "id": "extra-14",
       "gruppe": "hz_fuell",
       "text": "Schreibt mir, was ich als Nächstes bauen soll!"
+    },
+    {
+      "id": "app-karten-1",
+      "gruppe": "app_karten",
+      "nr": 1,
+      "text": "Neu bei OMNIVIA: OMNIVIA Karten!"
+    },
+    {
+      "id": "app-karten-2",
+      "gruppe": "app_karten",
+      "nr": 2,
+      "text": "Karte und Navi für Südbaden: eigener Routenplaner für Auto, Fahrrad und zu Fuß, Suche bis zur Hausnummer, Baustellen und Staus auf der Autobahn."
+    },
+    {
+      "id": "app-karten-3",
+      "gruppe": "app_karten",
+      "nr": 3,
+      "text": "Schaut vorbei auf unserer Website und probiert es aus!"
+    },
+    {
+      "id": "app-inselstadt-1",
+      "gruppe": "app_inselstadt",
+      "nr": 1,
+      "text": "Neu bei OMNIVIA: Horizonte · FLARESSA Gaming!"
+    },
+    {
+      "id": "app-inselstadt-2",
+      "gruppe": "app_inselstadt",
+      "nr": 2,
+      "text": "Horizonte · FLARESSA Gaming gibt es jetzt bei der OMNIVIA Group."
+    },
+    {
+      "id": "app-inselstadt-3",
+      "gruppe": "app_inselstadt",
+      "nr": 3,
+      "text": "Schaut vorbei auf unserer Website und probiert es aus!"
     }
   ]
 }

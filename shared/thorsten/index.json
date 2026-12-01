@@ -4927,6 +4927,60 @@
    "datei": "ton/extra-14.mp3",
    "dauer": 2.36,
    "hash": "f431e0b931a9"
+  },
+  {
+   "id": "app-karten-1",
+   "gruppe": "app_karten",
+   "text": "Neu bei OMNIVIA: OMNIVIA Karten!",
+   "datei": "ton/app-karten-1.mp3",
+   "dauer": 2.25,
+   "hash": "dbce2c4d1f50",
+   "nr": 1
+  },
+  {
+   "id": "app-karten-2",
+   "gruppe": "app_karten",
+   "text": "Karte und Navi für Südbaden: eigener Routenplaner für Auto, Fahrrad und zu Fuß, Suche bis zur Hausnummer, Baustellen und Staus auf der Autobahn.",
+   "datei": "ton/app-karten-2.mp3",
+   "dauer": 8.63,
+   "hash": "b49ccd707d30",
+   "nr": 2
+  },
+  {
+   "id": "app-karten-3",
+   "gruppe": "app_karten",
+   "text": "Schaut vorbei auf unserer Website und probiert es aus!",
+   "datei": "ton/app-karten-3.mp3",
+   "dauer": 2.81,
+   "hash": "216c911ba0c7",
+   "nr": 3
+  },
+  {
+   "id": "app-inselstadt-1",
+   "gruppe": "app_inselstadt",
+   "text": "Neu bei OMNIVIA: Horizonte · FLARESSA Gaming!",
+   "datei": "ton/app-inselstadt-1.mp3",
+   "dauer": 2.64,
+   "hash": "460e7617f12a",
+   "nr": 1
+  },
+  {
+   "id": "app-inselstadt-2",
+   "gruppe": "app_inselstadt",
+   "text": "Horizonte · FLARESSA Gaming gibt es jetzt bei der OMNIVIA Group.",
+   "datei": "ton/app-inselstadt-2.mp3",
+   "dauer": 3.46,
+   "hash": "ccfa2a1b5c5f",
+   "nr": 2
+  },
+  {
+   "id": "app-inselstadt-3",
+   "gruppe": "app_inselstadt",
+   "text": "Schaut vorbei auf unserer Website und probiert es aus!",
+   "datei": "ton/app-inselstadt-3.mp3",
+   "dauer": 3.0,
+   "hash": "216c911ba0c7",
+   "nr": 3
   }
  ]
 }
