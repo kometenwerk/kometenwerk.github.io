@@ -660,12 +660,16 @@
       "farbe": "#0ea5e9",
       "status": "bald",
       "pfad": "spiele/",
-      "bilder": [],
+      "bilder": [
+        "apps/bilder/kometencrew-1.webp",
+        "apps/bilder/kometencrew-2.webp",
+        "apps/bilder/kometencrew-3.webp"
+      ],
       "schwerpunkt": true,
       "punkte": [
-        "Koop mit Freunden",
-        "Raumschiffe selbst bauen",
-        "Missionen auf Planeten"
+        "Du bist der Captain",
+        "Eigene Crew anwerben",
+        "Hypersprung & Piraten"
       ]
     },
     {
