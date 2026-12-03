@@ -3122,28 +3122,28 @@
   {
    "id": "app-kometencrew-1",
    "gruppe": "app_kometencrew",
-   "text": "Ihr wollt mit euren Freunden ins All? Dann aufgepasst!",
+   "text": "Ihr wollt euer eigenes Raumschiff? Dann schaut mal her!",
    "datei": "ton/app-kometencrew-1.mp3",
-   "dauer": 2.88,
-   "hash": "fe8c07ddec1f",
+   "dauer": 2.85,
+   "hash": "0a42d7fb1427",
    "nr": 1
   },
   {
    "id": "app-kometencrew-2",
    "gruppe": "app_kometencrew",
-   "text": "In Kometen-Crew baut ihr eure eigenen Raumschiffe und fliegt zusammen auf Mission.",
+   "text": "In Kometen-Crew seid ihr der Captain: Ihr werbt eure eigene Crew an, macht euer Schiff startklar und springt durch den Hyperraum.",
    "datei": "ton/app-kometencrew-2.mp3",
-   "dauer": 4.54,
-   "hash": "b08f7d6e9849",
+   "dauer": 7.41,
+   "hash": "f074f186d1a0",
    "nr": 2
   },
   {
    "id": "app-kometencrew-3",
    "gruppe": "app_kometencrew",
-   "text": "Das Spiel ist noch in Arbeit. Ich zeige es euch, sobald es spielbar ist!",
+   "text": "Unterwegs lauern Piraten. Das Spiel ist noch in Arbeit, aber das hier sind schon echte Szenen!",
    "datei": "ton/app-kometencrew-3.mp3",
-   "dauer": 3.74,
-   "hash": "bc9ec99f8fe9",
+   "dauer": 4.95,
+   "hash": "6dc5bee47e22",
    "nr": 3
   },
   {
