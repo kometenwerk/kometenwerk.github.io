@@ -3208,6 +3208,101 @@
       "gruppe": "app_inselstadt",
       "nr": 3,
       "text": "Schaut vorbei auf unserer Website und probiert es aus!"
+    },
+    {
+      "id": "tr-hook-flaressa-1",
+      "gruppe": "tr_hook_flaressa",
+      "text": "Bereit? Dann los!"
+    },
+    {
+      "id": "tr-hook-flaressa-2",
+      "gruppe": "tr_hook_flaressa",
+      "text": "Achtung. Jetzt wird es laut!"
+    },
+    {
+      "id": "tr-hook-flaressa-3",
+      "gruppe": "tr_hook_flaressa",
+      "text": "Spielzeit!"
+    },
+    {
+      "id": "tr-hook-fidelia-1",
+      "gruppe": "tr_hook_fidelia",
+      "text": "Schluss mit Chaos!"
+    },
+    {
+      "id": "tr-hook-fidelia-2",
+      "gruppe": "tr_hook_fidelia",
+      "text": "Endlich einfach."
+    },
+    {
+      "id": "tr-hook-fidelia-3",
+      "gruppe": "tr_hook_fidelia",
+      "text": "Kennst du das?"
+    },
+    {
+      "id": "tr-hook-aoris-1",
+      "gruppe": "tr_hook_aoris",
+      "text": "Stell dir vor ..."
+    },
+    {
+      "id": "tr-hook-aoris-2",
+      "gruppe": "tr_hook_aoris",
+      "text": "Künstliche Intelligenz. Ganz bei dir."
+    },
+    {
+      "id": "tr-hook-kometenwerk-1",
+      "gruppe": "tr_hook_kometenwerk",
+      "text": "Für alle, die gern tüfteln!"
+    },
+    {
+      "id": "tr-hook-kometenwerk-2",
+      "gruppe": "tr_hook_kometenwerk",
+      "text": "Bau dir was!"
+    },
+    {
+      "id": "tr-hook-omnivia-1",
+      "gruppe": "tr_hook_omnivia",
+      "text": "Alles an einem Ort."
+    },
+    {
+      "id": "tr-hook-omnivia-2",
+      "gruppe": "tr_hook_omnivia",
+      "text": "Schau mal her!"
+    },
+    {
+      "id": "tr-ende-fertig-1",
+      "gruppe": "tr_ende_fertig",
+      "text": "Jetzt kostenlos ausprobieren. Auf kometenwerk punkt github punkt io."
+    },
+    {
+      "id": "tr-ende-fertig-2",
+      "gruppe": "tr_ende_fertig",
+      "text": "Kostenlos. Ohne Werbung. Probier es aus!"
+    },
+    {
+      "id": "tr-ende-fertig-3",
+      "gruppe": "tr_ende_fertig",
+      "text": "Worauf wartest du? Kometenwerk punkt github punkt io."
+    },
+    {
+      "id": "tr-ende-bald-1",
+      "gruppe": "tr_ende_bald",
+      "text": "Bald spielbar. Bleibt dran!"
+    },
+    {
+      "id": "tr-ende-bald-2",
+      "gruppe": "tr_ende_bald",
+      "text": "Kommt bald. Ihr werdet es lieben!"
+    },
+    {
+      "id": "tr-ende-bald-3",
+      "gruppe": "tr_ende_bald",
+      "text": "Noch in Arbeit. Aber schon jetzt richtig gut!"
+    },
+    {
+      "id": "tr-ki-1",
+      "gruppe": "tr_ki",
+      "text": "Gesprochen von Thorsten, eurer KI-Stimme."
     }
   ]
 }

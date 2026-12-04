@@ -17,7 +17,15 @@
         "Vokabeln & Lernkarten",
         "Buchseite einscannen",
         "Mit Aussprache"
-      ]
+      ],
+      "trailer": {
+        "hook": "LERNEN? EASY!",
+        "woerter": [
+          "VOKABELN",
+          "LERNKARTEN",
+          "MIT AUSSPRACHE"
+        ]
+      }
     },
     {
       "id": "planer",
@@ -35,7 +43,15 @@
         "Hausaufgaben & Tests",
         "Stundenplan",
         "Alles an einem Ort"
-      ]
+      ],
+      "trailer": {
+        "hook": "ENDLICH ORDNUNG!",
+        "woerter": [
+          "ALLE TERMINE",
+          "ALLE AUFGABEN",
+          "EIN PLANER"
+        ]
+      }
     },
     {
       "id": "notizen",
@@ -207,7 +223,16 @@
         "Tier-Arena",
         "6 Spielmodi",
         "Mit Freunden"
-      ]
+      ],
+      "trailer": {
+        "hook": "KRAWALL!",
+        "woerter": [
+          "WÄHL DEIN TIER",
+          "HAU DRAUF!",
+          "GEWINN DEN ZOO"
+        ],
+        "hoehepunkt": "JETZT SPIELEN!"
+      }
     },
     {
       "id": "horizonte",
@@ -226,7 +251,16 @@
         "Städtebau im Browser",
         "Züge, Häfen, Flughafen",
         "Kostenlos"
-      ]
+      ],
+      "trailer": {
+        "hook": "DEINE STADT!",
+        "woerter": [
+          "BAU STRASSEN",
+          "LASS SIE WACHSEN",
+          "RETTE SIE"
+        ],
+        "hoehepunkt": "JETZT BAUEN!"
+      }
     },
     {
       "id": "notruf",
@@ -288,7 +322,16 @@
         "3D-Grusel im Browser",
         "66 Etagen Flucht",
         "Ohne Werbung"
-      ]
+      ],
+      "trailer": {
+        "hook": "GRUSELIG?",
+        "woerter": [
+          "EIN HOTEL",
+          "ZU FREUNDLICH",
+          "RAUM 67 …"
+        ],
+        "hoehepunkt": "TRAUST DU DICH?"
+      }
     },
     {
       "id": "chat",
@@ -670,7 +713,16 @@
         "Du bist der Captain",
         "Eigene Crew anwerben",
         "Hypersprung & Piraten"
-      ]
+      ],
+      "trailer": {
+        "hook": "PIRATEN!",
+        "woerter": [
+          "DEIN SCHIFF.",
+          "DEINE CREW.",
+          "DEINE REGELN."
+        ],
+        "hoehepunkt": "BALD STARTKLAR!"
+      }
     },
     {
       "id": "karten",

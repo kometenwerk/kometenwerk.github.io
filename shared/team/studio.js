@@ -17,8 +17,25 @@
     krawallzoo: { name: "🎮 Krawallzoo – Thorsten zockt", titel: "THORSTEN ZOCKT", spiel: "Krawallzoo", marke: "FLARESSA", url: "Krawallzoo/?zuschauer=1&modus=" },
     zeigen: { name: "🏙️ Horizonte – Thorsten zeigt seine Stadt", titel: "THORSTEN ZEIGT", spiel: "Horizonte", marke: "FLARESSA", url: "spiele/inselstadt/?zuschauer=1&art=zeigen" },
     bauen: { name: "🏗️ Horizonte – Thorsten baut eine Stadt", titel: "THORSTEN BAUT", spiel: "Horizonte", marke: "FLARESSA", url: "spiele/inselstadt/?zuschauer=1&art=bauen" },
-    werbung: { name: "📣 Werbe-Short – Thorsten stellt eine App vor", titel: "THORSTEN STELLT VOR", spiel: "OMNIVIA", marke: "OMNIVIA", url: null }
+    trailer: { name: "🎞️ Trailer – animierte Werbung (nur Thorstens Stimme)", titel: "TRAILER", spiel: "OMNIVIA", marke: "OMNIVIA", url: null },
+    werbung: { name: "📣 Werbe-Short (alt, mit Thorsten-Figur)", titel: "THORSTEN STELLT VOR", spiel: "OMNIVIA", marke: "OMNIVIA", url: null, versteckt: true }
   };
+  var TRARTEN = [["h15", "⚡ Short 15 Sekunden (hochkant)", "hoch"], ["h30", "📱 Short 30 Sekunden (hochkant)", "hoch"], ["q30", "📺 Werbung 30 Sekunden (quer)", "breit"], ["q60", "🎬 Trailer 60 Sekunden (quer)", "breit"]];
+  function trFormat(art) { var a = TRARTEN.filter(function (x) { return x[0] === art; })[0]; return a ? a[2] : "hoch"; }
+  var trLaden = null;
+  function trailerMotor() {
+    if (window.KTrailer) return Promise.resolve(window.KTrailer);
+    if (!trLaden) trLaden = new Promise(function (ok, nein) { var sc = document.createElement("script"); sc.src = wurzel + "shared/team/trailer.js?v=1"; sc.onload = function () { ok(window.KTrailer); }; sc.onerror = function () { trLaden = null; nein(new Error("trailer.js fehlt")); }; document.head.appendChild(sc); });
+    return trLaden;
+  }
+  // Welche App bekommt als Nächstes einen Trailer? Jede App mindestens 3 (15 s, 30 s, 60 s), Schwerpunkte zuerst
+  function trailerNaechster() {
+    var fertig = A.lade("omni-trailer-fertig", {}), alle = (APPS || []).slice();
+    alle.sort(function (a, b) { var pa = (a.schwerpunkt ? 0 : 2) + ((a.bilder || []).length ? 0 : 1), pb = (b.schwerpunkt ? 0 : 2) + ((b.bilder || []).length ? 0 : 1); return pa - pb; });
+    var pflicht = ["h15", "h30", "q60"];
+    for (var i = 0; i < alle.length; i++) { var f = fertig[alle[i].id] || []; for (var k = 0; k < pflicht.length; k++) if (f.indexOf(pflicht[k]) < 0) return { app: alle[i].id, art: pflicht[k] }; }
+    var a = alle[Math.floor(Math.random() * alle.length)]; return a ? { app: a.id, art: TRARTEN[Math.floor(Math.random() * TRARTEN.length)][0] } : null;
+  }
   var APPS = null, appsLaden = null;
   function appsVorladen() {
     if (!appsLaden) appsLaden = fetch(wurzel + "shared/thorsten/apps.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { APPS = j.apps || []; return APPS; }).catch(function () { appsLaden = null; APPS = []; return APPS; });
@@ -42,6 +59,7 @@
   function ein() { var e = A.lade("omni-studio", { spiel: "krawallzoo", format: "breit", laenge: 180, modus: "ffa", stimme: true, spielton: true, hoeren: true }); if (!SPIELE[e.spiel]) e.spiel = "krawallzoo"; return e; }
   function hz() { return Z && (Z.spiel === "zeigen" || Z.spiel === "bauen"); }
   function wb() { return Z && Z.spiel === "werbung"; }
+  function trl() { return Z && Z.spiel === "trailer"; }
 
   /* ---------------- Zustand ---------------- */
   var Z = null; // läuft gerade: { aufnahme, start, dauer, ... }
@@ -72,9 +90,10 @@
       '<div class="st-leer" id="stLeer"><div class="gross">🎬</div><b>Noch nichts zu sehen</b><span>Tipp auf „Vorschau“, um zu testen, oder direkt auf „Aufnahme starten“.</span></div></div>' +
       '<div class="st-leiste"><span class="st-rec" id="stRec" hidden>● REC</span><span id="stZeit">–</span><span id="stInfo" class="st-info"></span></div>' +
       '<form class="st-einst" id="stForm">' +
-      '<div class="feld st-voll"><label for="stSpielWahl">Was macht Thorsten?</label><select id="stSpielWahl">' + Object.keys(SPIELE).map(function (k) { return '<option value="' + k + '"' + (e.spiel === k ? " selected" : "") + ">" + SPIELE[k].name + "</option>"; }).join("") + "</select></div>" +
+      '<div class="feld st-voll"><label for="stSpielWahl">Was macht Thorsten?</label><select id="stSpielWahl">' + Object.keys(SPIELE).filter(function (k) { return !SPIELE[k].versteckt || e.spiel === k; }).map(function (k) { return '<option value="' + k + '"' + (e.spiel === k ? " selected" : "") + ">" + SPIELE[k].name + "</option>"; }).join("") + "</select></div>" +
       '<div class="feld"><label for="stFormat">Format</label><select id="stFormat">' + Object.keys(FORMATE).map(function (k) { return '<option value="' + k + '"' + (e.format === k ? " selected" : "") + ">" + FORMATE[k].name + "</option>"; }).join("") + "</select></div>" +
       '<div class="feld"><label for="stLaenge">Länge</label><select id="stLaenge">' + laengen.map(function (l) { return '<option value="' + l[0] + '"' + (+e.laenge === l[0] ? " selected" : "") + ">" + l[1] + "</option>"; }).join("") + "</select></div>" +
+      '<div class="feld" id="stTrArtFeld" hidden><label for="stTrArt">Trailer-Art</label><select id="stTrArt">' + TRARTEN.map(function (a) { return '<option value="' + a[0] + '"' + ((e.trArt || "h15") === a[0] ? " selected" : "") + ">" + a[1] + "</option>"; }).join("") + "</select></div>" +
       '<div class="feld" id="stAppFeld" hidden><label for="stApp">Welche App?</label><select id="stApp"><option value="">🎲 Thorsten sucht aus</option></select></div>' +
       '<div class="feld" id="stModusFeld"><label for="stModus">Spielmodus</label><select id="stModus">' + MODI.map(function (m) { return '<option value="' + m[0] + '"' + (e.modus === m[0] ? " selected" : "") + ">" + m[1] + "</option>"; }).join("") + "</select></div>" +
       '<div class="st-haken"><label><input type="checkbox" id="stStimme"' + (e.stimme ? " checked" : "") + "> Thorsten spricht</label>" +
@@ -85,7 +104,7 @@
       '<p class="hinweis" id="stTonHinweis" hidden></p>' +
       '<div id="stErgebnis"></div>' +
       '<div class="st-auto"><label class="st-schalter"><input type="checkbox" id="stAuto"' + (A.lade("omni-studio-auto", false) ? " checked" : "") + '> <b>🤖 Thorsten arbeitet allein</b></label><p class="hinweis" id="stAutoInfo"></p>' +
-      '<p class="hinweis">Jeden Tag 3 Videos, sobald der PC an und der Team-Chat offen ist: 🎮 Krawallzoo, 🏙️ Horizonte und ein 📣 Werbe-Short. Das Fenster darf nicht minimiert sein. Nichts geht von allein auf YouTube – du gibst jedes Video unten frei.</p></div>' +
+      '<p class="hinweis">Jeden Tag 5 Videos, sobald der PC an und der Team-Chat offen ist: 🎮 Krawallzoo, 🏙️ Horizonte und 3 🎞️ animierte Trailer (jede App bekommt mindestens 3: 15 s, 30 s und 60 s). Das Fenster darf nicht minimiert sein. Nichts geht von allein auf YouTube – du gibst jedes Video unten frei.</p></div>' +
       '<div id="stFreigabe" class="st-freigabe"></div>' +
       '<p class="hinweis">💡 Die Aufnahme dauert so lange wie das Video. Lass diesen Tab <b>vorne und offen</b> (am besten am PC) – sonst ruckelt das Video. Thorsten ist eine KI-Figur: Im Video steht immer „KI-Stimme“, und in der Beschreibung steht, dass es Computer-Gegner sind.</p>' +
       "</div>";
@@ -94,7 +113,7 @@
       s.innerHTML = l.map(function (x, i) { return '<option value="' + x[0] + '"' + (i === (f === "hoch" ? 2 : 1) ? " selected" : "") + ">" + x[1] + "</option>"; }).join("");
       merken();
     };
-    ["stLaenge", "stModus", "stStimme", "stSpielton", "stHoeren"].forEach(function (id) { $(id).onchange = merken; });
+    ["stLaenge", "stModus", "stStimme", "stSpielton", "stHoeren", "stTrArt"].forEach(function (id) { $(id).onchange = merken; });
     $("stSpielWahl").onchange = function () { merken(); spielAnzeige(); };
     $("stWuerfel").onclick = entscheiden;
     spielAnzeige();
@@ -114,13 +133,16 @@
   function spielAnzeige() {
     var k = $("stSpielWahl").value;
     $("stModusFeld").hidden = k !== "krawallzoo";
-    $("stAppFeld").hidden = k !== "werbung";
+    $("stAppFeld").hidden = k !== "werbung" && k !== "trailer";
+    $("stTrArtFeld").hidden = k !== "trailer";
     if (k === "werbung" && $("stFormat").value !== "hoch") { $("stFormat").value = "hoch"; $("stFormat").onchange(); }
-    $("stFormat").disabled = k === "werbung" || !!Z;
+    $("stFormat").disabled = k === "werbung" || k === "trailer" || !!Z;
+    $("stLaenge").disabled = k === "trailer" || !!Z;
     $("stErklaer").innerHTML = {
       krawallzoo: "🎮 <b>Thorsten zockt Krawallzoo.</b> Die Tiere spielen als Bots, eins davon ist Thorstens Tier. Thorsten kommentiert, was passiert.",
       zeigen: "🏙️ <b>Thorsten zeigt seine Stadt.</b> Kameraflug durch Horizonte: Häuser, Bahnhof, Hafen, Verkehr und Nacht. Hast du auf diesem Gerät einen Horizonte-Spielstand, zeigt er <b>deine</b> Stadt.",
       bauen: "🏗️ <b>Thorsten baut eine Stadt.</b> Er denkt sich jedes Mal eine eigene Idee aus (Stadtform, Schwerpunkt, vorsichtig oder chaotisch), baut im Zeitraffer und repariert, was schiefgeht.",
+      trailer: "🎞️ <b>Animierter Trailer – nur mit Thorstens Stimme.</b> Echte Bilder aus der App, große Wörter knallen rein, Übergänge, Funken, Kamerawackeln und eigene Musik im Takt. Jede Marke hat ihren eigenen Stil (FLARESSA wild, FIDELIA sauber, AORIS futuristisch). Apps ohne Bilder bekommen eine Icon-Animation – keine erfundenen Bildschirme.",
       werbung: "📣 <b>Thorsten stellt eine App vor.</b> Ein Short (hochkant) mit echten Bildern aus der App – oder ein Teaser für eine App, die bald kommt. Thorsten sucht sich die App selbst aus."
     }[k] + " Du schaust zu – am Ende bekommst du das fertige Video.";
   }
@@ -145,7 +167,7 @@
     w.innerHTML = "🤖 <b>Thorsten:</b> „Heute mache ich " + (format === "hoch" ? "ein Short" : "ein Video") + ": <b>" + SPIELE[spiel].name.replace(/^\S+\s/, "") + "</b>" + (spiel === "krawallzoo" ? " im Modus " + MODI.filter(function (m) { return m[0] === modus; })[0][1] : "") + ", " + zeitText(laenge) + " lang. Warum? " + grund.join(", ") + ".“ <br><small>Passt es? Dann tipp auf „Aufnahme starten“ – oder stell selbst etwas anderes ein.</small>";
   }
   function merken() {
-    A.merke("omni-studio", { spiel: $("stSpielWahl").value, format: $("stFormat").value, laenge: +$("stLaenge").value, modus: $("stModus").value, stimme: $("stStimme").checked, spielton: $("stSpielton").checked, hoeren: $("stHoeren").checked, app: $("stApp") ? $("stApp").value : "" });
+    A.merke("omni-studio", { spiel: $("stSpielWahl").value, format: $("stFormat").value, laenge: +$("stLaenge").value, modus: $("stModus").value, stimme: $("stStimme").checked, spielton: $("stSpielton").checked, hoeren: $("stHoeren").checked, app: $("stApp") ? $("stApp").value : "", trArt: $("stTrArt") ? $("stTrArt").value : "h15" });
   }
   function verlassen() { if (Z && !Z.aufnahme) stoppen(false); }
   function info(t) { var el = $("stInfo"); if (el) el.textContent = t || ""; }
@@ -184,6 +206,7 @@
     if (!vorgabe) merken();
     var e = vorgabe || ein();
     if (e.spiel === "werbung") e.format = "hoch";
+    if (e.spiel === "trailer") e.format = trFormat(e.trArt || "h15");
     var F = FORMATE[e.format] || FORMATE.breit;
     if (aufnahme && typeof MediaRecorder === "undefined") { A.toast("Dieser Browser kann keine Videos aufnehmen. Nimm Chrome oder Edge am PC."); return; }
     var lw = $("stLeinwand"); lw.width = F.w; lw.height = F.h;
@@ -200,7 +223,7 @@
     var musikGain = ctx.createGain(); musikGain.gain.value = 0.3; musikGain.connect(spielGain); musikGain.connect(mithoeren);
     var sfxGain = ctx.createGain(); sfxGain.gain.value = 0.55; sfxGain.connect(ziel); sfxGain.connect(mithoeren);
 
-    Z = { auto: !!(vorgabe && vorgabe.auto), musikGain: musikGain, intro: e.format === "hoch" ? 1.6 : 3.4, aufnahme: aufnahme, spiel: e.spiel, S: SPIELE[e.spiel], format: e.format, F: F, dauer: aufnahme ? +e.laenge : 1e9, modus: e.modus, stimme: e.stimme, ctx: ctx, ziel: ziel, spielGain: spielGain, spielGainZiel: spielGain.gain.value,
+    Z = { auto: !!(vorgabe && vorgabe.auto), musikGain: musikGain, intro: e.spiel === "trailer" ? 0 : e.format === "hoch" ? 1.6 : 3.4, trArt: e.trArt || "h15", aufnahme: aufnahme, spiel: e.spiel, S: SPIELE[e.spiel], format: e.format, F: F, dauer: aufnahme ? +e.laenge : 1e9, modus: e.modus, stimme: e.stimme, ctx: ctx, ziel: ziel, spielGain: spielGain, spielGainZiel: spielGain.gain.value,
       stimmeGain: stimmeGain, analyser: analyser, mithoeren: mithoeren, lw: lw, g: lw.getContext("2d"), start: 0, t: 0, bereit: false,
       spricht: null, letzterSatz: -99, benutzt: {}, warteschlange: [], untertitel: null, outro: false,
       stats: { runden: 0, siege: 0, kos: 0, raus: 0, tiere: [], highlight: null, letzterSieger: null, einwohner: 0, momente: [], probleme: [], geloest: [], serie: 0, wechsel: 0 }, tier: "", modusName: "", vorschauBild: null, vorschauGrund: 0,
@@ -209,6 +232,7 @@
     // Spiel laden
     var fr = $("stSpiel");
     if (e.spiel === "werbung") { fr.src = "about:blank"; Z.app = e.app || null; werbungVorbereiten(); }
+    else if (e.spiel === "trailer") { fr.src = "about:blank"; Z.app = e.app || null; Z.musikGain.gain.value = 0.42; trailerVorbereiten(); }
     else fr.src = wurzel + Z.S.url + (e.spiel === "krawallzoo" ? encodeURIComponent(e.modus) : "&dauer=" + (aufnahme ? +e.laenge : 180)) + "&v=" + Date.now();
     knoepfe();
     info(aufnahme ? "Spiel wird geladen …" : "Vorschau – es wird nichts aufgenommen.");
@@ -236,6 +260,7 @@
     info(Z.aufnahme ? "Aufnahme läuft …" : "Vorschau läuft.");
     // Begrüßung – nach dem Kanal-Intro
     var z = Z;
+    if (trl()) return;
     if (Z.format !== "hoch") setTimeout(function () { if (Z === z) sag("kanal_intro", 10); }, 1300);
     if (!wb()) setTimeout(function () { if (Z !== z) return; z.letzterSatz = -99; sag(Z.spiel === "krawallzoo" ? (Z.format === "hoch" ? "short_intro" : "intro") : (Z.format === "hoch" ? "hz_short_intro" : "hz_intro_" + Z.spiel), 9);
       if (Z.spiel === "bauen") { var warte = function () { if (Z !== z) return; if (z.spricht) return setTimeout(warte, 300); ideeSagen(); }; setTimeout(warte, 800); }
@@ -264,6 +289,7 @@
       // fertigstellen läuft im onstop – Z wird dort aufgeräumt
       try { z.kz && z.kz.stopp(); } catch (e) { /* egal */ }
       if (z.musik) clearInterval(z.musik);
+      if (z.tr && window.KTrailer) window.KTrailer.stoppen(z);
       info("Video wird fertiggestellt …");
       z.rec.stop();
       return;
@@ -275,6 +301,7 @@
     if (!Z) return;
     removeEventListener("message", nachricht);
     cancelAnimationFrame(Z.raf); clearTimeout(Z.ladeTimer); if (Z.musik) clearInterval(Z.musik);
+    if (Z.tr && window.KTrailer) window.KTrailer.stoppen(Z);
     try { if (Z.spricht) Z.spricht.quelle.stop(); } catch (e) { /* egal */ }
     try { Z.ctx.close(); } catch (e) { /* egal */ }
     var fr = $("stSpiel"); if (fr) fr.src = "about:blank";
@@ -291,7 +318,7 @@
     if ($("stAutoInfo")) autoAnzeigen();
     $("stVorschau").hidden = an; $("stAufnahme").hidden = an; $("stStopp").hidden = !an;
     $("stStopp").textContent = Z && Z.aufnahme ? "■ Aufnahme beenden" : "■ Vorschau beenden";
-    ["stSpielWahl", "stFormat", "stLaenge", "stModus", "stStimme", "stSpielton", "stWuerfel"].forEach(function (id) { if ($(id)) $(id).disabled = an || (id === "stFormat" && $("stSpielWahl").value === "werbung"); });
+    ["stSpielWahl", "stFormat", "stLaenge", "stModus", "stStimme", "stSpielton", "stWuerfel", "stTrArt", "stApp"].forEach(function (id) { if ($(id)) $(id).disabled = an || ((id === "stFormat" || id === "stLaenge") && $("stSpielWahl").value === "trailer") || (id === "stFormat" && $("stSpielWahl").value === "werbung"); });
   }
 
   /* ================================================================
@@ -580,6 +607,16 @@
     if (Z.bereit) Z.t = (jetzt - Z.start) / 1000;
     var t = Z.t, dt = Math.max(0, Math.min(0.1, t - tAlt));
     g.fillStyle = "#07090f"; g.fillRect(0, 0, W, H);
+    if (trl()) {
+      // Animierter Trailer: eigener Motor, keine Figur – nur Thorstens Stimme
+      if (Z.bereit && Z.tr && window.KTrailer) window.KTrailer.zeichnen(Z, g, W, H, t, dt, function (satz) { if (!Z) return; Z.spricht = null; Z.letzterSatz = -99; sprich(satz, 9); });
+      if (Z.untertitel && t < Z.untertitel.bis) untertitel(g, W, H, Z.untertitel.text);
+      if (Z.bereit && Z.tr) {
+        if (Z.aufnahme) { var elT = $("stZeit"); if (elT) elT.textContent = zeitText(t) + " / " + zeitText(Z.dauer); if (t >= Z.dauer) { stoppen(true); return; } }
+        else { var elV = $("stZeit"); if (elV) elV.textContent = "Vorschau · " + zeitText(t) + " / " + zeitText(Z.tr.dauer); if (t > Z.tr.dauer + 0.8) { stoppen(false); return; } }
+      }
+      return;
+    }
     // Bildschirm wackelt bei großen Gefühlen
     Z.wackeln = Math.max(0, Z.wackeln - dt * 1.6);
     var wa = Z.wackeln > 0.01 ? Math.min(1, Z.wackeln) * (Z.format === "hoch" ? 26 : 16) : 0;
@@ -746,6 +783,26 @@
         bereit(true);
       });
     }).catch(function (e) { console.warn(e); if (Z === z) { A.toast("Werbevideo konnte nicht vorbereitet werden."); stoppen(false); } });
+  }
+  function trailerVorbereiten() {
+    var z = Z;
+    Promise.all([appsVorladen(), tonVorladen(), trailerMotor()]).then(function () {
+      if (Z !== z) return;
+      var app = z.app ? (APPS || []).filter(function (a) { return a.id === z.app; })[0] : null;
+      if (!app) { var nx = trailerNaechster(); app = nx ? (APPS || []).filter(function (a) { return a.id === nx.app; })[0] : null; }
+      if (!app) { A.toast("Keine App für den Trailer gefunden."); stoppen(false); return; }
+      z.appDaten = app; z.tier = app.name; z.modusName = app.name;
+      var pfad = app.pfad || "";
+      var iconUrl = /\/$/.test(pfad) && pfad.length > 1 ? pfad + "icons/icon-512.png" : "icons/icon-512.png";
+      var logoUrl = "shared/marken/" + (app.marke || "omnivia") + "-zeichen.webp";
+      return Promise.all([Promise.all((app.bilder || []).slice(0, 4).map(bildLaden)), bildLaden(iconUrl), bildLaden(logoUrl)]).then(function (r) {
+        if (Z !== z) return;
+        var T = window.KTrailer.vorbereiten(z, app, z.trArt || "h15", r[0].filter(Boolean), r[1], r[2], satzVon);
+        z.dauer = T.dauer;
+        window.KTrailer.musik(z);
+        bereit(true);
+      });
+    }).catch(function (e) { console.warn(e); if (Z === z) { A.toast("Trailer konnte nicht vorbereitet werden."); stoppen(false); } });
   }
   // Leichte, eigene Hintergrundmusik (synthetisch erzeugt – keine fremde Musik)
   function musikStarten(z) {
@@ -996,7 +1053,19 @@
     var datum = new Date().toISOString().slice(0, 10);
     var tier = st.tiere[0] || "Zufallstier";
     var titel, beschreibung, tags, dateiName = "thorsten-zockt-";
-    if (z.spiel === "werbung") {
+    if (z.spiel === "trailer") {
+      var ta = z.appDaten || { name: "OMNIVIA Group", pfad: "", punkte: [] }, tb = ta.status === "bald", tl = "https://kometenwerk.github.io/" + (ta.pfad || "");
+      var sek = { h15: 15, h30: 30, q30: 30, q60: 60 }[z.trArt] || Math.round(z.dauer);
+      dateiName = "trailer-" + (ta.id || "app") + "-" + z.trArt + "-";
+      titel = z.trArt === "q60" ? ta.name + " – " + (tb ? "Teaser-Trailer 🚀" : "Offizieller Trailer 🎬") + " | OMNIVIA Group"
+        : kurz ? ta.name + " in " + sek + " Sekunden ⚡ #Shorts" : ta.name + " – " + (tb ? "bald da" : "jetzt kostenlos") + " (Werbung, " + sek + " Sek.)";
+      beschreibung = (tb ? ta.name + " ist bei der OMNIVIA Group in Arbeit. Alle Bilder im Trailer sind echte Aufnahmen – nichts ist erfunden.\n" : ta.name + " – kostenlos, ohne Werbung, direkt im Browser.\n") +
+        (ta.punkte && ta.punkte.length ? "• " + ta.punkte.join("\n• ") + "\n" : "") +
+        "\n" + (tb ? "🌐 Mehr von der OMNIVIA Group: https://kometenwerk.github.io" : "👉 Ausprobieren: " + tl + "\n🌐 Mehr von der OMNIVIA Group: https://kometenwerk.github.io") + "\n\n" +
+        "ℹ️ Werbung in eigener Sache. Die Stimme ist eine KI-Computerstimme (Piper „Thorsten“, CC0). Musik und Animationen selbst erzeugt.";
+      tags = ta.name + ", OMNIVIA Group, Trailer, " + (tb ? "bald" : "kostenlos, werbefrei") + (kurz ? ", Shorts" : "");
+      var tf = A.lade("omni-trailer-fertig", {}); tf[ta.id] = tf[ta.id] || []; if (tf[ta.id].indexOf(z.trArt) < 0) tf[ta.id].push(z.trArt); A.merke("omni-trailer-fertig", tf);
+    } else if (z.spiel === "werbung") {
       var ap = z.appDaten || { name: "OMNIVIA Group", pfad: "", punkte: [] }, bald = ap.status === "bald", link = "https://kometenwerk.github.io/" + (ap.pfad || "");
       dateiName = "thorsten-werbung-" + (ap.id || "app") + "-";
       titel = bald ? ap.name + " – bald verfügbar! 🚀 #Shorts" : ap.name + ": kostenlos & ohne Werbung ✨ #Shorts";
@@ -1047,6 +1116,17 @@
   }
   function vorschaubild(z) {
     if (z.spiel === "werbung") return Promise.resolve(null);
+    if (z.spiel === "trailer") {
+      if (z.format === "hoch" || !z.vorschauBild) return Promise.resolve(null);
+      var ct = document.createElement("canvas"); ct.width = 1280; ct.height = 720; var gt = ct.getContext("2d");
+      gt.drawImage(z.vorschauBild, 0, 0, 1280, 720);
+      var gv = gt.createLinearGradient(0, 0, 1280, 0); gv.addColorStop(0, "rgba(0,0,0,.65)"); gv.addColorStop(.6, "rgba(0,0,0,.1)"); gt.fillStyle = gv; gt.fillRect(0, 0, 1280, 720);
+      gt.textAlign = "left"; gt.textBaseline = "alphabetic"; gt.save(); gt.translate(60, 330); gt.rotate(-0.05);
+      gt.font = "900 140px 'Space Grotesk', Arial, sans-serif"; schrift(gt, (z.tr && z.tr.hook) || "NEU!", 0, 0, "#ffcf33", 22); gt.restore();
+      gt.font = "800 76px 'Space Grotesk', Arial, sans-serif"; schrift(gt, (z.appDaten && z.appDaten.name) || "", 70, 500, "#ffffff", 14);
+      gt.font = "800 28px 'Space Grotesk', Arial, sans-serif"; var et = z.trArt === "q60" ? "TRAILER" : "WERBUNG", ew2 = gt.measureText(et).width + 28; gt.fillStyle = "#ff8a3c"; rund(gt, 70, 560, ew2, 48, 12); gt.fill(); gt.fillStyle = "#1a0d02"; gt.fillText(et, 84, 594);
+      return new Promise(function (ok) { ct.toBlob(function (b) { ok(b); }, "image/png"); });
+    }
     var c = document.createElement("canvas"); c.width = 1280; c.height = 720; var g = c.getContext("2d");
     var quelle = z.vorschauBild;
     if (quelle) g.drawImage(quelle, 0, 0); else { try { g.drawImage(z.kz.canvas, 0, 0, 1280, 720); } catch (e) { g.fillStyle = "#14321b"; g.fillRect(0, 0, 1280, 720); } }
@@ -1086,7 +1166,7 @@
      Automatik: Thorsten macht jeden Tag 3 Videos, sobald der PC an ist
      (Krawallzoo, Horizonte, Werbe-Short) – fertige Videos warten auf deine Freigabe
      ================================================================ */
-  var JOBS = ["krawallzoo", "horizonte", "werbung"], autoTimer = null, autoPause = 0, aktivHinweis = false;
+  var JOBS = ["krawallzoo", "horizonte", "trailer1", "trailer2", "trailer3"], autoTimer = null, autoPause = 0, aktivHinweis = false;
   function heute() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function autoStand() { var s = A.lade("omni-studio-auto-tag", null); if (!s || s.datum !== heute()) s = { datum: heute(), fertig: [], versuche: {} }; return s; }
   function autoAn() { return !!A.lade("omni-studio-auto", false); }
@@ -1095,6 +1175,7 @@
     var r = Math.random, e = ein(), vl = A.lade("omni-studio-verlauf", []), letzt = vl.filter(function (v) { return v.spiel === job || (job === "horizonte" && (v.spiel === "zeigen" || v.spiel === "bauen")); }).pop();
     var v = { auto: true, job: job, stimme: true, spielton: true, hoeren: e.hoeren, modus: "ffa" };
     if (job === "werbung") { v.spiel = "werbung"; v.format = "hoch"; v.laenge = 58; return v; }
+    if (/^trailer/.test(job)) { var nx = trailerNaechster() || { app: "", art: "h15" }; v.spiel = "trailer"; v.app = nx.app; v.trArt = nx.art; v.format = trFormat(nx.art); v.laenge = 60; return v; }
     v.format = letzt && letzt.format === "hoch" ? (r() < 0.7 ? "breit" : "hoch") : (r() < 0.55 ? "hoch" : "breit");
     if (job === "krawallzoo") {
       v.spiel = "krawallzoo";
@@ -1120,20 +1201,20 @@
     // Ins Studio wechseln und loslegen
     if (!$("stAufnahme")) { if (A.studioOeffnen) A.studioOeffnen(); setTimeout(autoTakt, 1500); return; }
     var v = autoVorgabe(job);
-    A.toast("🤖 Thorsten startet: " + (job === "werbung" ? "Werbe-Short" : SPIELE[v.spiel].name.replace(/^\S+\s/, "")) + " (" + (v.format === "hoch" ? "Short" : zeitText(v.laenge)) + ")");
+    A.toast("🤖 Thorsten startet: " + (v.spiel === "trailer" ? "Trailer" + (v.app ? " für " + v.app : "") : job === "werbung" ? "Werbe-Short" : SPIELE[v.spiel].name.replace(/^\S+\s/, "")) + " (" + (v.spiel === "trailer" ? v.trArt : v.format === "hoch" ? "Short" : zeitText(v.laenge)) + ")");
     starten(true, v);
     if (Z) { Z.job = job; var z = Z; setTimeout(function () { if (Z === z && !Z.bereit) { stoppen(false); autoErledigt(job, false); } else if (Z === z && Z.ctx.state !== "running") { stoppen(false); autoErledigt(job, false); A.toast("🤖 Ton war blockiert – Thorsten versucht es gleich nochmal."); } }, 40000); }
   }
   function autoStarten(api) {
     A = api; wurzel = api.wurzel || "../../";
     if (autoTimer) return;
-    tonVorladen(); appsVorladen(); dreiD();
+    tonVorladen(); appsVorladen(); dreiD(); trailerMotor().catch(function () {});
     autoTimer = setInterval(autoTakt, 20000); setTimeout(autoTakt, 4000);
   }
   function autoAnzeigen() {
     var el = $("stAutoInfo"); if (!el) return;
     var s = autoStand(), an = autoAn();
-    var name = { krawallzoo: "🎮 Krawallzoo", horizonte: "🏙️ Horizonte", werbung: "📣 Werbe-Short" };
+    var name = { krawallzoo: "🎮 Krawallzoo", horizonte: "🏙️ Horizonte", werbung: "📣 Werbe-Short", trailer1: "🎞️ Trailer", trailer2: "🎞️ Trailer", trailer3: "🎞️ Trailer" };
     el.innerHTML = an ? "Heute: " + JOBS.map(function (j) { return name[j] + " " + (s.fertig.indexOf(j) >= 0 ? "✅" : (s.versuche[j] || 0) >= 2 ? "⚠️" : Z && Z.job === j ? "⏺" : "⏳"); }).join(" · ") : "Aus – Thorsten macht nur Videos, wenn du auf „Aufnahme starten“ tippst.";
   }
 
