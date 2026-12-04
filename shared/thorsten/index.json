@@ -4981,6 +4981,158 @@
    "dauer": 3.0,
    "hash": "216c911ba0c7",
    "nr": 3
+  },
+  {
+   "id": "tr-hook-flaressa-1",
+   "gruppe": "tr_hook_flaressa",
+   "text": "Bereit? Dann los!",
+   "datei": "ton/tr-hook-flaressa-1.mp3",
+   "dauer": 1.35,
+   "hash": "edf38a15b25f"
+  },
+  {
+   "id": "tr-hook-flaressa-2",
+   "gruppe": "tr_hook_flaressa",
+   "text": "Achtung. Jetzt wird es laut!",
+   "datei": "ton/tr-hook-flaressa-2.mp3",
+   "dauer": 1.49,
+   "hash": "1ac87a0f1af7"
+  },
+  {
+   "id": "tr-hook-flaressa-3",
+   "gruppe": "tr_hook_flaressa",
+   "text": "Spielzeit!",
+   "datei": "ton/tr-hook-flaressa-3.mp3",
+   "dauer": 0.83,
+   "hash": "bf38c8a2f170"
+  },
+  {
+   "id": "tr-hook-fidelia-1",
+   "gruppe": "tr_hook_fidelia",
+   "text": "Schluss mit Chaos!",
+   "datei": "ton/tr-hook-fidelia-1.mp3",
+   "dauer": 1.04,
+   "hash": "3e69b41c8c19"
+  },
+  {
+   "id": "tr-hook-fidelia-2",
+   "gruppe": "tr_hook_fidelia",
+   "text": "Endlich einfach.",
+   "datei": "ton/tr-hook-fidelia-2.mp3",
+   "dauer": 1.0,
+   "hash": "7b62997f9cbc"
+  },
+  {
+   "id": "tr-hook-fidelia-3",
+   "gruppe": "tr_hook_fidelia",
+   "text": "Kennst du das?",
+   "datei": "ton/tr-hook-fidelia-3.mp3",
+   "dauer": 0.76,
+   "hash": "d301ecab5155"
+  },
+  {
+   "id": "tr-hook-aoris-1",
+   "gruppe": "tr_hook_aoris",
+   "text": "Stell dir vor ...",
+   "datei": "ton/tr-hook-aoris-1.mp3",
+   "dauer": 0.76,
+   "hash": "a0cb313a7cf3"
+  },
+  {
+   "id": "tr-hook-aoris-2",
+   "gruppe": "tr_hook_aoris",
+   "text": "Künstliche Intelligenz. Ganz bei dir.",
+   "datei": "ton/tr-hook-aoris-2.mp3",
+   "dauer": 2.11,
+   "hash": "d5628d665795"
+  },
+  {
+   "id": "tr-hook-kometenwerk-1",
+   "gruppe": "tr_hook_kometenwerk",
+   "text": "Für alle, die gern tüfteln!",
+   "datei": "ton/tr-hook-kometenwerk-1.mp3",
+   "dauer": 1.62,
+   "hash": "4ce3a5327cec"
+  },
+  {
+   "id": "tr-hook-kometenwerk-2",
+   "gruppe": "tr_hook_kometenwerk",
+   "text": "Bau dir was!",
+   "datei": "ton/tr-hook-kometenwerk-2.mp3",
+   "dauer": 0.8,
+   "hash": "ea381e368b52"
+  },
+  {
+   "id": "tr-hook-omnivia-1",
+   "gruppe": "tr_hook_omnivia",
+   "text": "Alles an einem Ort.",
+   "datei": "ton/tr-hook-omnivia-1.mp3",
+   "dauer": 1.17,
+   "hash": "2321877a346a"
+  },
+  {
+   "id": "tr-hook-omnivia-2",
+   "gruppe": "tr_hook_omnivia",
+   "text": "Schau mal her!",
+   "datei": "ton/tr-hook-omnivia-2.mp3",
+   "dauer": 0.92,
+   "hash": "b54dafb6779e"
+  },
+  {
+   "id": "tr-ende-fertig-1",
+   "gruppe": "tr_ende_fertig",
+   "text": "Jetzt kostenlos ausprobieren. Auf kometenwerk punkt github punkt io.",
+   "datei": "ton/tr-ende-fertig-1.mp3",
+   "dauer": 3.86,
+   "hash": "5a22544893c2"
+  },
+  {
+   "id": "tr-ende-fertig-2",
+   "gruppe": "tr_ende_fertig",
+   "text": "Kostenlos. Ohne Werbung. Probier es aus!",
+   "datei": "ton/tr-ende-fertig-2.mp3",
+   "dauer": 2.69,
+   "hash": "f0612000f3c1"
+  },
+  {
+   "id": "tr-ende-fertig-3",
+   "gruppe": "tr_ende_fertig",
+   "text": "Worauf wartest du? Kometenwerk punkt github punkt io.",
+   "datei": "ton/tr-ende-fertig-3.mp3",
+   "dauer": 3.04,
+   "hash": "ce1e846420df"
+  },
+  {
+   "id": "tr-ende-bald-1",
+   "gruppe": "tr_ende_bald",
+   "text": "Bald spielbar. Bleibt dran!",
+   "datei": "ton/tr-ende-bald-1.mp3",
+   "dauer": 1.69,
+   "hash": "a45635b915ba"
+  },
+  {
+   "id": "tr-ende-bald-2",
+   "gruppe": "tr_ende_bald",
+   "text": "Kommt bald. Ihr werdet es lieben!",
+   "datei": "ton/tr-ende-bald-2.mp3",
+   "dauer": 1.8,
+   "hash": "404647ca72fe"
+  },
+  {
+   "id": "tr-ende-bald-3",
+   "gruppe": "tr_ende_bald",
+   "text": "Noch in Arbeit. Aber schon jetzt richtig gut!",
+   "datei": "ton/tr-ende-bald-3.mp3",
+   "dauer": 2.15,
+   "hash": "57bd057983ea"
+  },
+  {
+   "id": "tr-ki-1",
+   "gruppe": "tr_ki",
+   "text": "Gesprochen von Thorsten, eurer KI-Stimme.",
+   "datei": "ton/tr-ki-1.mp3",
+   "dauer": 2.38,
+   "hash": "300697103fae"
   }
  ]
 }
