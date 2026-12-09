@@ -33,7 +33,7 @@
 </header>
 <main id="inhalt"><section class="sec"><div class="wrap text">
   <p class="kicker">Rechtliches</p><h1 class="h2">Datenschutz</h1>
-  <p class="hinweis"><strong>Kurz gesagt:</strong> Keine Werbung, keine Tracker, keine Cookies. Was du in unseren Apps speicherst, bleibt auf deinem Gerät.</p>
+  <p class="hinweis"><strong>Kurz gesagt:</strong> Keine Werbung, keine Tracker, keine Cookies. Was du in unseren Apps speicherst, bleibt auf deinem Gerät. Wir zählen nur anonym, wie oft unsere Seiten benutzt werden (<a href="#zaehler">mehr dazu</a>).</p>
 
   <h2>Wer ist verantwortlich?</h2>
   <p>Verantwortlich ist die Person, die im <a href="../impressum/">Impressum</a> steht.</p>
@@ -43,6 +43,11 @@
 
   <h2>Deine Daten in den Apps</h2>
   <p>Notizen, Hausaufgaben, Lernkarten, Beats, Timer und Taschengeld speichern unsere Apps nur im Speicher deines Browsers („localStorage“). Wir bekommen sie nicht zu sehen. Unten in jeder App kannst du eine Sicherung als Datei speichern und wieder laden.</p>
+
+  <h2 id="zaehler">Besucher-Zähler</h2>
+  <p>Damit wir sehen, welche Seiten, Apps und Spiele benutzt werden, zählen wir anonym mit. Beim ersten Öffnen einer Seite am Tag schickt dein Browser an unsere Datenbank bei Google Firebase (Google Ireland Ltd., Server in Europa) nur: das Datum, welche Seite oder App es war, eine <strong>Zufalls-Nummer, die jeden Tag neu gewürfelt wird</strong>, und grob, woher du kamst (zum Beispiel „über Google“, „direkt“ oder „von einer anderen Website“ – ohne die genaue Adresse und ohne deine Suchwörter). Dabei wird technisch deine IP-Adresse übertragen, wir speichern sie aber nicht.</p>
+  <p>Wir speichern <strong>keine Cookies, keinen Namen und kein Konto</strong>. Weil die Zufalls-Nummer jeden Tag neu ist, können wir nicht erkennen, ob du schon einmal da warst. Die Nummer und die Liste der heute gezählten Seiten liegen im Speicher deines Browsers. Die Zahlen sieht nur unser Team. Wir löschen sie nach 90 Tagen.</p>
+  <p id="zaehlerSchalter" class="hinweis" hidden><span id="zaehlerText"></span> <button type="button" class="btn" id="zaehlerKnopf"></button></p>
 
   <h2>Mission Control auf der Startseite</h2>
   <p>Die Startseite zeigt den aktuellen Status und unsere Neuigkeiten. Dafür holt dein Browser eine kurze Liste aus unserer Datenbank bei Google Firebase (Google Ireland Ltd.). Dabei wird technisch deine IP-Adresse übertragen. Wir speichern dabei nichts über dich und es wird kein Konto angelegt.</p>
@@ -109,5 +114,18 @@
 <script src="../shared/site.js" defer></script>
 
 
+<script>
+(function () {
+  var box = document.getElementById("zaehlerSchalter"), t = document.getElementById("zaehlerText"), b = document.getElementById("zaehlerKnopf");
+  function aus() { try { return localStorage.getItem("omni-zaehler-aus") === "1"; } catch (e) { return false; } }
+  function zeigen() {
+    t.textContent = aus() ? "Dieses Gerät wird nicht mitgezählt." : "Dieses Gerät wird anonym mitgezählt.";
+    b.textContent = aus() ? "Wieder mitzählen" : "Nicht mitzählen";
+  }
+  try { localStorage.getItem("x"); } catch (e) { return; }
+  box.hidden = false; zeigen();
+  b.onclick = function () { try { if (aus()) localStorage.removeItem("omni-zaehler-aus"); else localStorage.setItem("omni-zaehler-aus", "1"); } catch (e) {} zeigen(); };
+})();
+</script>
 </body>
 </html>

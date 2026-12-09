@@ -4,5 +4,6 @@ Disallow: /team/
 Disallow: /code-pc/
 Disallow: /kunden/baukasten/
 Disallow: /mitmachen/
+Disallow: /statistik/
 
 Sitemap: https://kometenwerk.github.io/sitemap.xml

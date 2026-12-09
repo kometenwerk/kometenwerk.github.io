@@ -1,0 +1,16 @@
+{
+  "zaehler": {
+    ".read": "auth != null && root.child('team/members/' + auth.uid + '/rolle').val() === 'admin'",
+    "tage": {
+      "$tag": {
+        ".write": "auth != null && root.child('team/members/' + auth.uid + '/rolle').val() === 'admin' && !newData.exists()",
+        "$app": {
+          "$geraet": {
+            ".write": "!data.exists() && newData.exists()",
+            ".validate": "$tag.matches(/^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/) && $app.matches(/^[a-z0-9-]{1,40}$/) && $geraet.matches(/^[a-z0-9]{12}$/) && newData.isString() && newData.val().matches(/^(google|bing|duckduckgo|ecosia|yahoo|suche|direkt|app|intern|link)$/)"
+          }
+        }
+      }
+    }
+  }
+}

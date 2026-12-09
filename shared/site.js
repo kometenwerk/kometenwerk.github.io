@@ -3,6 +3,12 @@
   "use strict";
   document.documentElement.classList.add("js");
 
+  // Anonymer Besucher-Zähler (shared/zaehler.js)
+  try {
+    var zs = document.currentScript || document.querySelector('script[src*="shared/site.js"]');
+    if (zs && !window.__omniZaehler) { var z = document.createElement("script"); z.src = new URL("zaehler.js", zs.src).href; z.defer = true; document.head.appendChild(z); }
+  } catch (e) {}
+
   // Menü auf dem Handy
   var nav = document.querySelector(".nav"), burger = document.querySelector(".burger");
   if (nav && burger) {

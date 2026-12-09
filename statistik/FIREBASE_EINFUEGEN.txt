@@ -1,0 +1,13 @@
+Besucher-Zähler – Firebase-Regeln
+=================================
+1. https://console.firebase.google.com → Projekt „krawallzoo“ → Realtime Database → Regeln
+2. Den Block "zaehler" aus FIREBASE_REGEL_ZAEHLER.json innerhalb von "rules" einfügen
+   (neben "fchat", "konto", "anfragen" usw.).
+3. „Veröffentlichen“ klicken.
+
+Ohne diese Regeln wird nichts gezählt (die Apps funktionieren trotzdem ganz normal).
+
+Wer darf was?
+- Jeder Besucher darf genau EINEN Eintrag pro Tag/App/Gerät anlegen – nichts ändern, nichts lesen.
+- Lesen und alte Tage löschen darf nur ein Team-Mitglied mit der Rolle „admin“ (der Chef im Team-Chat).
+- Die Statistik-Seite (/statistik/) löscht beim Öffnen automatisch Tage, die älter als 90 Tage sind.

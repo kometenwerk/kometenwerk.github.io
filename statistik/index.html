@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Statistik – OMNIVIA Group (intern)</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b111c">
+<link rel="icon" href="../shared/marken/omnivia-zeichen.webp" type="image/webp">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<link rel="stylesheet" href="../shared/nav.css">
+<link rel="stylesheet" href="../shared/site.css">
+<link rel="stylesheet" href="../shared/omnivia.css">
+<style>
+  .st-wrap{max-width:980px;margin:0 auto;padding:24px 18px 60px}
+  .st-kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .st-kopf h1{margin:0;font-size:1.7rem}
+  .st-tag{display:flex;align-items:center;gap:6px}
+  .st-tag button{min-width:48px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:1.1rem;cursor:pointer}
+  .st-tag button:disabled{opacity:.35;cursor:default}
+  .st-tag strong{min-width:170px;text-align:center;font-weight:600}
+  .st-karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+  .st-karte{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+  .st-karte .z{font-size:2.6rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+  .st-karte .l{color:var(--muted);font-size:.95rem}
+  .st-karte .v{color:var(--muted);font-size:.88rem;margin-top:4px}
+  .st-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+  .st-box h2{font-size:1.15rem;margin:0 0 12px}
+  .st-box p.leise{color:var(--muted);margin:.2rem 0 0;font-size:.92rem}
+  .reihe{display:grid;grid-template-columns:minmax(120px,38%) 1fr 48px;align-items:center;gap:10px;padding:5px 0}
+  .reihe .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .reihe .b{height:14px;border-radius:0 4px 4px 0;background:#ff8a3c;min-width:2px}
+  .reihe .w{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .reihe.leer .b{background:var(--line)}
+  .verlauf{position:relative}
+  .verlauf svg{width:100%;height:auto;display:block}
+  .verlauf .bar{fill:#ff8a3c;opacity:.55;cursor:pointer}
+  .verlauf .bar.an{opacity:1}
+  .verlauf .bar:hover{opacity:.85}
+  .verlauf text{fill:var(--muted);font-size:11px;font-family:inherit}
+  .verlauf .tip{position:absolute;pointer-events:none;background:#101826;color:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.88rem;white-space:nowrap;transform:translate(-50%,-110%)}
+  .st-meldung{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}
+  .st-meldung code{background:rgba(255,255,255,.08);padding:2px 8px;border-radius:8px}
+  .schalter{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .demo{display:inline-block;background:#ff8a3c;color:#101826;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600;margin-left:8px;vertical-align:middle}
+  .tabelle-knopf{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;padding:8px 0}
+  table.st{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+  table.st th,table.st td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+  table.st td:not(:first-child),table.st th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="../" aria-label="OMNIVIA Group – zur Startseite"><img src="../shared/marken/omnivia-zeichen.webp" alt="" width="64" height="34"><span class="omni">OMNIVIA<small>GROUP</small></span></a>
+  </div>
+</header>
+<main class="st-wrap" id="inhalt">
+  <div class="st-kopf">
+    <h1>Statistik <span class="demo" id="demoMarke" hidden>Demo</span></h1>
+    <div class="st-tag" id="tagWahl" hidden>
+      <button type="button" id="zurueck" aria-label="Einen Tag zurück">‹</button>
+      <strong id="tagText" aria-live="polite"></strong>
+      <button type="button" id="vor" aria-label="Einen Tag weiter">›</button>
+    </div>
+  </div>
+
+  <div id="meldung" class="st-meldung">Lade Statistik …</div>
+
+  <div id="inhaltBox" hidden>
+    <div class="st-karten">
+      <div class="st-karte"><div class="z" id="kNutzer">–</div><div class="l">Nutzer (Geräte)</div><div class="v" id="kNutzerV"></div></div>
+      <div class="st-karte"><div class="z" id="kOeffnungen">–</div><div class="l">App-Öffnungen</div><div class="v" id="kOeffnungenV"></div></div>
+      <div class="st-karte"><div class="z" id="kGoogle">–</div><div class="l">kamen über Google</div><div class="v" id="kGoogleV"></div></div>
+    </div>
+
+    <section class="st-box">
+      <h2>Woher kamen die Leute?</h2>
+      <div id="herkunft"></div>
+      <p class="leise">Pro Gerät zählt, wie es von außen zu dir kam. „Nur innerhalb der Website“ heißt: Das Gerät war schon auf deiner Seite und hat dann weitergeklickt (zum Beispiel kurz nach Mitternacht).</p>
+    </section>
+
+    <section class="st-box">
+      <h2>Apps, Spiele und Seiten</h2>
+      <div id="apps"></div>
+    </section>
+
+    <section class="st-box">
+      <h2>Die letzten 14 Tage</h2>
+      <div class="verlauf" id="verlauf"></div>
+      <p class="leise">Nutzer pro Tag. Tippe auf einen Balken, um den Tag oben anzuzeigen.</p>
+      <button type="button" class="tabelle-knopf" id="tabKnopf" aria-expanded="false">Als Tabelle zeigen</button>
+      <div id="tabelle" hidden></div>
+    </section>
+
+    <section class="st-box">
+      <div class="schalter">
+        <div><h2 style="margin:0">Dieses Gerät mitzählen?</h2><p class="leise" id="mitText"></p></div>
+        <button type="button" class="btn" id="mitKnopf"></button>
+      </div>
+    </section>
+
+    <section class="st-box">
+      <h2>Was wurde bei Google gesucht?</h2>
+      <p style="margin:0">Google verrät die Suchwörter nicht an Websites. Die siehst du in der <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a>: mit welchen Wörtern deine Seite gefunden wurde, wie oft sie angezeigt und wie oft angeklickt wurde.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var CFG = { apiKey: "AIzaSyBaCkktmwGDgr6v_8p85aa2Fl6NsjODFMQ", authDomain: "krawallzoo.firebaseapp.com", databaseURL: "https://krawallzoo-default-rtdb.europe-west1.firebasedatabase.app", projectId: "krawallzoo" };
+  var FB = "https://cdn.jsdelivr.net/npm/firebase@10.12.2/";
+  var DEMO = /[?&]demo\b/.test(location.search);
+  var TAGE = 14, BEHALTEN = 90;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+
+  var NAMEN = {
+    start: "Startseite", apps: "Alle Apps", "ueber-uns": "Über uns", spiele: "Spiele-Übersicht", lab: "AORIS Lab", robotics: "Robotics", kunden: "Kunden", suche: "OMNIVIA Suche",
+    hilfe: "Hilfe & Kontakt", impressum: "Impressum", datenschutz: "Datenschutz", alter: "Altersempfehlungen", mitmachen: "Mitmachen",
+    krawallzoo: "Krawallzoo", "spiele-arcade": "FLARESSA Arcade", "spiele-horizonte": "Horizonte", "spiele-inselstadt": "Horizonte (Inselstadt)", "spiele-hotel-freundlich": "Hotel Freundlich",
+    "spiele-party": "FLARESSA Party", "spiele-quizduell": "Quiz-Duell", buzzer: "FLARESSA Buzzer", fotobox: "FLARESSA Fotobox", ride: "FLARESSA Ride",
+    abo: "FIDELIA Abo-Check", ausleihe: "FIDELIA Ausleihe", beats: "FIDELIA Beats", chat: "FIDELIA Chat", einfach: "FIDELIA Einfach", einkauf: "FIDELIA Einkauf",
+    events: "OMNIVIA Events", feed: "FIDELIA Feed", fokus: "FIDELIA Fokus", form: "FIDELIA Form", health: "FIDELIA Health", karten: "OMNIVIA Karten", kasse: "FIDELIA Kasse",
+    ki: "AORIS KI", klasse: "FIDELIA Klasse", konto: "OMNIVIA-Konto", kueche: "FIDELIA Küche", lernen: "FIDELIA Lernen", mathe: "FIDELIA Mathe", notizen: "FIDELIA Notizen",
+    pet: "FIDELIA Pet", planer: "FIDELIA Planer", quiz: "FIDELIA Quiz", schaltplan: "Kometenwerk Schaltplan", speisekarte: "FIDELIA Speisekarte", sprachen: "FIDELIA Sprachen",
+    taschengeld: "FIDELIA Taschengeld", turnier: "FIDELIA Turnier", vorleser: "AORIS Vorleser", werkstatt: "Kometenwerk Werkstatt", code: "Kometenwerk Code"
+  };
+  function name(k) { return NAMEN[k] || k.replace(/-/g, " ").replace(/^./, function (c) { return c.toUpperCase(); }); }
+
+  var HERKUNFT = [
+    { k: "google", n: "Google" },
+    { k: "andere", n: "Andere Suchmaschinen", aus: ["bing", "duckduckgo", "ecosia", "yahoo", "suche"] },
+    { k: "link", n: "Link auf einer anderen Website" },
+    { k: "direkt", n: "Direkt (Adresse oder Lesezeichen)" },
+    { k: "app", n: "Als installierte App" },
+    { k: "intern", n: "Nur innerhalb der Website" }
+  ];
+  var RANG = ["google", "bing", "duckduckgo", "ecosia", "yahoo", "suche", "link", "app", "direkt", "intern"];
+
+  /* ---------- Datum (Berlin) ---------- */
+  function iso(d) { try { return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(d); } catch (e) { return d.toISOString().slice(0, 10); } }
+  function plusTage(tag, n) { var d = new Date(tag + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  var HEUTE = iso(new Date());
+  function schoen(tag) {
+    if (tag === HEUTE) return "Heute";
+    if (tag === plusTage(HEUTE, -1)) return "Gestern";
+    var d = new Date(tag + "T12:00:00Z");
+    return d.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" });
+  }
+  function kurz(tag) { var d = new Date(tag + "T12:00:00Z"); return d.getUTCDate() + "." + (d.getUTCMonth() + 1) + "."; }
+
+  /* ---------- Auswerten ---------- */
+  var daten = {}, gewaehlt = HEUTE;
+  function auswerten(tag) {
+    var t = daten[tag] || {}, geraete = {}, apps = [], oeffnungen = 0;
+    Object.keys(t).forEach(function (app) {
+      var g = t[app] || {}, ids = Object.keys(g);
+      oeffnungen += ids.length;
+      apps.push({ k: app, n: ids.length });
+      ids.forEach(function (id) {
+        var h = g[id], alt = geraete[id];
+        if (!alt || RANG.indexOf(h) < RANG.indexOf(alt)) geraete[id] = h;
+      });
+    });
+    var her = {}; HERKUNFT.forEach(function (x) { her[x.k] = 0; });
+    var ids = Object.keys(geraete);
+    ids.forEach(function (id) {
+      var h = geraete[id];
+      var grp = HERKUNFT.filter(function (x) { return x.k === h || (x.aus && x.aus.indexOf(h) >= 0); })[0];
+      her[grp ? grp.k : "direkt"]++;
+    });
+    apps.sort(function (a, b) { return b.n - a.n || name(a.k).localeCompare(name(b.k)); });
+    return { nutzer: ids.length, oeffnungen: oeffnungen, apps: apps, her: her };
+  }
+
+  function vergleich(jetzt, vorher, tag) {
+    var wort = tag === HEUTE ? "gestern" : "Vortag";
+    if (!vorher && !jetzt) return "";
+    var d = jetzt - vorher;
+    return (d > 0 ? "▲ " + d + " mehr" : d < 0 ? "▼ " + (-d) + " weniger" : "gleich viele") + " als " + wort + " (" + vorher + ")";
+  }
+
+  function balken(liste, ziel) {
+    var max = Math.max.apply(null, liste.map(function (x) { return x.w; }).concat([1]));
+    ziel.innerHTML = liste.map(function (x) {
+      return '<div class="reihe' + (x.w ? "" : " leer") + '"><span class="n" title="' + esc(x.n) + '">' + esc(x.n) + '</span>' +
+        '<span class="b" style="width:' + (x.w ? Math.max(2, x.w / max * 100) : 2) + '%" aria-hidden="true"></span><span class="w">' + x.w + "</span></div>";
+    }).join("") || '<p class="leise">An diesem Tag wurde noch nichts gezählt.</p>';
+  }
+
+  function zeichnen() {
+    var a = auswerten(gewaehlt), v = auswerten(plusTage(gewaehlt, -1));
+    $("tagText").textContent = schoen(gewaehlt);
+    $("vor").disabled = gewaehlt >= HEUTE;
+    $("zurueck").disabled = gewaehlt <= plusTage(HEUTE, -(TAGE - 1));
+    $("kNutzer").textContent = a.nutzer; $("kNutzerV").textContent = vergleich(a.nutzer, v.nutzer, gewaehlt);
+    $("kOeffnungen").textContent = a.oeffnungen; $("kOeffnungenV").textContent = vergleich(a.oeffnungen, v.oeffnungen, gewaehlt);
+    $("kGoogle").textContent = a.her.google; $("kGoogleV").textContent = vergleich(a.her.google, v.her.google, gewaehlt);
+    balken(HERKUNFT.map(function (x) { return { n: x.n, w: a.her[x.k] }; }), $("herkunft"));
+    balken(a.apps.map(function (x) { return { n: name(x.k), w: x.n }; }), $("apps"));
+    verlauf();
+  }
+
+  function verlauf() {
+    var tage = []; for (var i = TAGE - 1; i >= 0; i--) tage.push(plusTage(HEUTE, -i));
+    var werte = tage.map(function (t) { return { t: t, a: auswerten(t) }; });
+    var max = Math.max.apply(null, werte.map(function (x) { return x.a.nutzer; }).concat([1]));
+    var W = 700, H = 200, unten = 24, oben = 18, schritt = W / TAGE, breit = schritt - 6;
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Nutzer pro Tag in den letzten 14 Tagen">';
+    s += '<line x1="0" x2="' + W + '" y1="' + (H - unten) + '" y2="' + (H - unten) + '" stroke="currentColor" stroke-opacity=".2"/>';
+    werte.forEach(function (x, i) {
+      var h = x.a.nutzer ? Math.max(3, x.a.nutzer / max * (H - unten - oben)) : 0, X = i * schritt + 3, Y = H - unten - h;
+      if (h) s += '<path class="bar' + (x.t === gewaehlt ? " an" : "") + '" data-t="' + x.t + '" data-n="' + x.a.nutzer + '" d="M' + X + " " + (H - unten) + "V" + (Y + 4) + "q0 -4 4 -4h" + (breit - 8) + "q4 0 4 4V" + (H - unten) + 'Z"/>';
+      s += '<rect data-t="' + x.t + '" data-n="' + x.a.nutzer + '" x="' + (i * schritt) + '" y="0" width="' + schritt + '" height="' + H + '" fill="transparent" style="cursor:pointer"/>';
+      if (x.t === gewaehlt || i % 2 === 1 || TAGE <= 7) s += '<text x="' + (X + breit / 2) + '" y="' + (H - 6) + '" text-anchor="middle"' + (x.t === gewaehlt ? ' style="fill:var(--ink);font-weight:600"' : "") + ">" + (x.t === HEUTE ? "heute" : kurz(x.t)) + "</text>";
+      if (x.t === gewaehlt && x.a.nutzer) s += '<text x="' + (X + breit / 2) + '" y="' + (Y - 5) + '" text-anchor="middle" style="fill:var(--ink);font-weight:600">' + x.a.nutzer + "</text>";
+    });
+    s += "</svg>";
+    var box = $("verlauf"); box.innerHTML = s + '<div class="tip" hidden></div>';
+    var tip = box.querySelector(".tip");
+    box.querySelectorAll("rect[data-t]").forEach(function (r) {
+      r.addEventListener("mousemove", function (e) {
+        var b = box.getBoundingClientRect(); tip.hidden = false;
+        tip.textContent = schoen(r.dataset.t) + ": " + r.dataset.n + " Nutzer";
+        tip.style.left = (e.clientX - b.left) + "px"; tip.style.top = (e.clientY - b.top) + "px";
+      });
+      r.addEventListener("mouseleave", function () { tip.hidden = true; });
+      r.addEventListener("click", function () { gewaehlt = r.dataset.t; zeichnen(); });
+    });
+    $("tabelle").innerHTML = '<table class="st"><thead><tr><th>Tag</th><th>Nutzer</th><th>Öffnungen</th><th>über Google</th></tr></thead><tbody>' +
+      werte.slice().reverse().map(function (x) { return "<tr><td>" + esc(schoen(x.t)) + "</td><td>" + x.a.nutzer + "</td><td>" + x.a.oeffnungen + "</td><td>" + x.a.her.google + "</td></tr>"; }).join("") + "</tbody></table>";
+  }
+
+  /* ---------- Bedienung ---------- */
+  $("zurueck").onclick = function () { gewaehlt = plusTage(gewaehlt, -1); zeichnen(); };
+  $("vor").onclick = function () { if (gewaehlt < HEUTE) { gewaehlt = plusTage(gewaehlt, 1); zeichnen(); } };
+  $("tabKnopf").onclick = function () { var t = $("tabelle"); t.hidden = !t.hidden; this.setAttribute("aria-expanded", String(!t.hidden)); this.textContent = t.hidden ? "Als Tabelle zeigen" : "Tabelle ausblenden"; };
+  function mitAus() { try { return localStorage.getItem("omni-zaehler-aus") === "1"; } catch (e) { return false; } }
+  function mitZeigen() {
+    $("mitText").textContent = mitAus() ? "Deine eigenen Besuche auf diesem Gerät werden nicht gezählt." : "Deine eigenen Besuche auf diesem Gerät werden mitgezählt.";
+    $("mitKnopf").textContent = mitAus() ? "Wieder mitzählen" : "Nicht mehr mitzählen";
+  }
+  $("mitKnopf").onclick = function () { try { if (mitAus()) localStorage.removeItem("omni-zaehler-aus"); else localStorage.setItem("omni-zaehler-aus", "1"); } catch (e) {} mitZeigen(); };
+
+  function bereit() {
+    $("meldung").hidden = true; $("inhaltBox").hidden = false; $("tagWahl").hidden = false;
+    // Beim ersten Öffnen: das Chef-Gerät zählt sich selbst nicht mit
+    try { if (!DEMO && !localStorage.getItem("omni-zaehler-chef")) { localStorage.setItem("omni-zaehler-chef", "1"); localStorage.setItem("omni-zaehler-aus", "1"); } } catch (e) {}
+    mitZeigen(); zeichnen();
+  }
+  function fehler(html) { $("meldung").hidden = false; $("meldung").innerHTML = html; }
+
+  /* ---------- Demo ---------- */
+  function demo() {
+    $("demoMarke").hidden = false;
+    var apps = ["start", "apps", "quiz", "planer", "notizen", "krawallzoo", "lernen", "spiele-arcade", "kueche", "chat", "suche", "kunden"];
+    var her = ["google", "google", "google", "direkt", "direkt", "app", "link", "duckduckgo", "bing", "intern"];
+    for (var i = 0; i < TAGE; i++) {
+      var tag = plusTage(HEUTE, -i), t = {}, n = 8 + Math.round(Math.random() * 30) + (i < 5 ? 10 : 0);
+      for (var g = 0; g < n; g++) {
+        var id = "d" + i + "x" + g, h = her[Math.floor(Math.random() * her.length)];
+        var k = 1 + Math.floor(Math.random() * 3);
+        for (var j = 0; j < k; j++) { var a = j === 0 && Math.random() < .5 ? "start" : apps[Math.floor(Math.random() * apps.length)]; (t[a] = t[a] || {})[id] = j === 0 ? h : "intern"; }
+      }
+      daten[tag] = t;
+    }
+    bereit();
+  }
+
+  /* ---------- Firebase ---------- */
+  function skript(src) { return new Promise(function (ok, nein) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = nein; document.head.appendChild(s); }); }
+  function echt() {
+    skript(FB + "firebase-app-compat.js").then(function () { return skript(FB + "firebase-auth-compat.js"); }).then(function () { return skript(FB + "firebase-database-compat.js"); }).then(function () {
+      if (!firebase.apps.length) firebase.initializeApp(CFG);
+      var auth = firebase.auth(), db = firebase.database();
+      return new Promise(function (r) { var un = auth.onAuthStateChanged(function () { un(); r(); }); })
+        .then(function () { return auth.currentUser || auth.signInAnonymously(); })
+        .then(function () {
+          var uid = auth.currentUser.uid;
+          return db.ref("team/members/" + uid + "/rolle").once("value").then(function (s) {
+            if (s.val() !== "admin") {
+              fehler("<h2>Nur für den Chef</h2><p>Dieses Gerät ist nicht als Chef angemeldet. Öffne auf diesem Gerät zuerst einmal den <a href=\"../team/\">Team-Chat</a> – dort bist du als Chef eingetragen. Danach klappt es hier im selben Browser.</p><p class=\"leise\">Geräte-Kennung: <code>" + esc(uid.slice(0, 8)) + "</code></p>");
+              return;
+            }
+            var ab = plusTage(HEUTE, -TAGE);
+            db.ref("zaehler/tage").orderByKey().startAt(ab).on("value", function (snap) {
+              daten = snap.val() || {}; bereit();
+            }, function () {
+              fehler("<h2>Keine Berechtigung</h2><p>Die Firebase-Regeln für den Zähler fehlen noch. Füge den Block <code>zaehler</code> aus <code>statistik/FIREBASE_REGEL_ZAEHLER.json</code> in der Firebase-Konsole ein (Anleitung in <code>statistik/FIREBASE_EINFUEGEN.txt</code>).</p>");
+            });
+            // Aufräumen: Tage älter als 90 Tage löschen
+            var grenze = plusTage(HEUTE, -BEHALTEN);
+            db.ref("zaehler/tage").orderByKey().endAt(grenze).limitToFirst(30).once("value").then(function (alt) {
+              alt.forEach(function (c) { if (c.key < grenze) c.ref.remove().catch(function () {}); });
+            }).catch(function () {});
+          });
+        });
+    }).catch(function () { fehler("<h2>Keine Verbindung</h2><p>Die Statistik konnte nicht geladen werden. Prüfe das Internet und lade die Seite neu.</p>"); });
+  }
+
+  if (DEMO) demo(); else echt();
+})();
+</script>
+</body>
+</html>

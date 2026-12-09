@@ -15,6 +15,12 @@
   if (window.__omniZu) return;
   window.__omniZu = true;
 
+  // Anonymer Besucher-Zähler (shared/zaehler.js) – damit jede App und jedes Spiel mitzählt
+  try {
+    var zs = document.currentScript || document.querySelector('script[src*="zurueck.js"]');
+    if (zs && !window.__omniZaehler) { var z = document.createElement("script"); z.src = new URL("zaehler.js", zs.src).href; z.defer = true; document.head.appendChild(z); }
+  } catch (e) {}
+
   // Im Video-Studio werden Spiele in einem Rahmen gezeigt – dort keinen Knopf.
   try { if (window.self !== window.top) return; } catch (e) { return; }
 
