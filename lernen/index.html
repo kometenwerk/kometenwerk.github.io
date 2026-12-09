@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de" data-marke="fidelia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FIDELIA Lernen – Sprachen, alle Schulfächer, Spiele und Kompi in einer App</title>
+<meta name="description" content="Die große Lern-App von OMNIVIA: Sprachen mit Lernpfad und Karteikasten, alle Schulfächer mit Erklärungen und Übungen, Mathe, Schach, Musik und Lernspiele – mit Roboter Kompi, ohne Werbung und ohne Tracker.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lernen">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<link rel="stylesheet" href="../shared/kw.css">
+<style>:root{--app:#4f46e5;--app-ink:#ffffff;--app-soft:rgba(79,70,229,.14)}</style>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="kw-bar">
+  <a class="kw-home" href="../" aria-label="Zurück zur Startseite der OMNIVIA Group"><img src="../shared/marken/omnivia-zeichen.webp" alt="" width="40" height="21" style="width:40px;height:auto;display:block"></a>
+  <h1>FIDELIA Lernen</h1>
+  <span class="l-bar-stat" id="barStat" aria-live="polite"></span>
+  <button class="kw-install" id="kwInstall" type="button" hidden>Als App installieren</button>
+</header>
+<main class="kw-main l-main" id="app" tabindex="-1"></main>
+<nav class="l-nav" id="nav" aria-label="Bereiche">
+  <a href="#start" data-n="start"><span aria-hidden="true">🏠</span>Start</a>
+  <a href="#sprachen" data-n="sprachen"><span aria-hidden="true">🗣️</span>Sprachen</a>
+  <a href="#faecher" data-n="faecher"><span aria-hidden="true">📚</span>Fächer</a>
+  <a href="#spiele" data-n="spiele"><span aria-hidden="true">🎮</span>Spiele</a>
+  <a href="#profil" data-n="profil"><span aria-hidden="true">🤖</span>Profil</a>
+</nav>
+<script src="../shared/kw.js"></script>
+<script src="app.js"></script>
+<script src="sprachen.js"></script>
+<script src="faecher.js"></script>
+<script src="mathe.js"></script>
+<script src="schach.js"></script>
+<script src="musik.js"></script>
+<script src="spiele.js"></script>
+<script>L.los();</script>
+</body>
+</html>

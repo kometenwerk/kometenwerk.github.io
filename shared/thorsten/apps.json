@@ -613,6 +613,20 @@
       ]
     },
     {
+      "id": "lernen",
+      "name": "FIDELIA Lernen",
+      "marke": "fidelia",
+      "farbe": "#4f46e5",
+      "status": "fertig",
+      "pfad": "lernen/",
+      "bilder": [],
+      "punkte": [
+        "7 Sprachen mit Lernpfad",
+        "Alle Schulfächer",
+        "Roboter Kompi"
+      ]
+    },
+    {
       "id": "sprachen",
       "name": "FIDELIA Sprachen",
       "marke": "fidelia",

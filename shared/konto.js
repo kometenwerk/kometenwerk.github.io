@@ -18,6 +18,7 @@
   KO.APPS = [
     { key: "kw-planer", ordner: "planer", name: "FIDELIA Planer", sym: "📅" },
     { key: "kw-einkauf", ordner: "einkauf", name: "FIDELIA Einkauf", sym: "🛒" },
+    { key: "kw-lernen", ordner: "lernen", name: "FIDELIA Lernen", sym: "🤖" },
     { key: "kw-sprachen", ordner: "sprachen", name: "FIDELIA Sprachen", sym: "🗣️" },
     { key: "kw-klasse", ordner: "klasse", name: "FIDELIA Klasse", sym: "🏫" },
     { key: "kw-mathe", ordner: "mathe", name: "FIDELIA Mathe-Trainer", sym: "➗" },

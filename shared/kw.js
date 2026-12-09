@@ -165,7 +165,7 @@
 
 
   /* Altersempfehlung in der Kopfleiste */
-  var ALTER = { karten: 8, planer: 8, notizen: 8, quiz: 8, fokus: 8, taschengeld: 8, beats: 6, werkstatt: 10, kueche: 10, ki: 12, chat: 12, arcade: 6, pet: 8, events: 10, form: 10, health: 10, ride: 8, feed: 12, speisekarte: 10, turnier: 8, buzzer: 8, fotobox: 8, kasse: 8, einkauf: 8, ausleihe: 8, abo: 12, mathe: 8, sprachen: 8, klasse: 10, vorleser: 8, schaltplan: 10, quizduell: 8, party: 8 };
+  var ALTER = { karten: 8, planer: 8, notizen: 8, quiz: 8, fokus: 8, taschengeld: 8, beats: 6, werkstatt: 10, kueche: 10, ki: 12, chat: 12, arcade: 6, pet: 8, events: 10, form: 10, health: 10, ride: 8, feed: 12, speisekarte: 10, turnier: 8, buzzer: 8, fotobox: 8, kasse: 8, einkauf: 8, ausleihe: 8, abo: 12, mathe: 8, sprachen: 8, lernen: 8, klasse: 10, vorleser: 8, schaltplan: 10, quizduell: 8, party: 8 };
   function setupAlter() {
     var teil = location.pathname.split("/").filter(Boolean), ordner = teil[teil.length - 1] === "index.html" ? teil[teil.length - 2] : teil[teil.length - 1];
     var a = ALTER[ordner], bar = document.querySelector(".kw-bar h1");
@@ -178,7 +178,7 @@
 
   /* OMNIVIA-Konto: Knopf oben rechts in jeder App + Abgleich, wenn eingeschaltet (shared/konto.js) */
   var KW_SRC = (document.currentScript && document.currentScript.src) || "";
-  var SYNC = { planer: "kw-planer", einkauf: "kw-einkauf", sprachen: "kw-sprachen", klasse: "kw-klasse", mathe: "kw-mathe", quiz: "kw-quiz", fokus: "kw-fokus", taschengeld: "kw-geld", abo: "kw-abo", ausleihe: "kw-ausleihe", kueche: "kw-kueche", pet: "kw-pet" };
+  var SYNC = { planer: "kw-planer", einkauf: "kw-einkauf", sprachen: "kw-sprachen", lernen: "kw-lernen", klasse: "kw-klasse", mathe: "kw-mathe", quiz: "kw-quiz", fokus: "kw-fokus", taschengeld: "kw-geld", abo: "kw-abo", ausleihe: "kw-ausleihe", kueche: "kw-kueche", pet: "kw-pet" };
   function setupKonto() {
     if (!KW_SRC) return;
     var teil = location.pathname.split("/").filter(Boolean), ordner = teil[teil.length - 1] === "index.html" ? teil[teil.length - 2] : teil[teil.length - 1];
