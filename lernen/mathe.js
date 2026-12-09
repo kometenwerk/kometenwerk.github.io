@@ -57,6 +57,34 @@
     }
   };
   function rechteck(a, b) { var s = 160 / Math.max(a, b); return '<svg viewBox="0 0 ' + (a * s + 20) + " " + (b * s + 20) + '" width="' + (a * s + 20) + '" style="display:block;margin:0 auto 12px;max-width:100%" aria-hidden="true"><rect x="10" y="10" width="' + a * s + '" height="' + b * s + '" fill="#16a34a33" stroke="#16a34a" stroke-width="3" rx="3"/></svg>'; }
+
+  GEN.negativ = function () {
+    var a = L.ganz(-15, 15), b = L.ganz(-15, 15), art = L.ganz(0, 2), z = function (x) { return x < 0 ? "(" + x + ")" : String(x); };
+    if (art === 0) return num(a + b, ["Plus eine negative Zahl heißt: nach links auf dem Zahlenstrahl.", z(a) + " + " + z(b) + " = " + (a + b)], "Rechne mit negativen Zahlen:", z(a) + " + " + z(b) + " = ?");
+    if (art === 1) return num(a - b, ["Minus eine negative Zahl ist dasselbe wie Plus: −(−3) = +3", z(a) + " − " + z(b) + " = " + (a - b)], "Rechne mit negativen Zahlen:", z(a) + " − " + z(b) + " = ?");
+    a = L.ganz(-9, 9) || 2; b = L.ganz(-9, 9) || -3; return num(a * b, ["Gleiche Vorzeichen → Ergebnis positiv, verschiedene → negativ.", z(a) + " · " + z(b) + " = " + a * b], "Rechne mit negativen Zahlen:", z(a) + " · " + z(b) + " = ?");
+  };
+  GEN.dezimal = function () {
+    var art = L.ganz(0, 2), a = L.ganz(11, 99) / 10, b = L.ganz(11, 99) / 10, k = function (x) { return String(x).replace(".", ","); }, r = function (x) { return Math.round(x * 100) / 100; };
+    if (art === 0) return num(r(a + b), ["Komma unter Komma schreiben und addieren.", k(a) + " + " + k(b) + " = " + k(r(a + b))], "Dezimalzahlen:", k(a) + " + " + k(b) + " = ?");
+    if (art === 1) { var g = Math.max(a, b), kl = Math.min(a, b); return num(r(g - kl), ["Komma unter Komma schreiben und subtrahieren.", k(g) + " − " + k(kl) + " = " + k(r(g - kl))], "Dezimalzahlen:", k(g) + " − " + k(kl) + " = ?"); }
+    var f = L.zufall([10, 100]); return num(r(a * f), ["Mal " + f + ": Das Komma rutscht " + (f === 10 ? "eine Stelle" : "zwei Stellen") + " nach rechts.", k(a) + " · " + f + " = " + k(r(a * f))], "Dezimalzahlen:", k(a) + " · " + f + " = ?");
+  };
+  GEN.dreisatz = function () {
+    var dinge = L.zufall([["Hefte", "€", 2], ["Brötchen", "€", 1], ["Kinokarten", "€", 8], ["Liter Saft", "€", 2]]), n = L.ganz(2, 6), m = L.ganz(3, 12), preis = dinge[2] * L.ganz(1, 3) * 0.5 + (dinge[2] === 1 ? 0 : 0);
+    preis = Math.round(preis * 2) / 2 || 1; var gesamt = Math.round(n * preis * 100) / 100, loes = Math.round(m * preis * 100) / 100, k = function (x) { return String(x).replace(".", ","); };
+    return num(loes, [n + " " + dinge[0] + " kosten " + k(gesamt) + " €", "1 " + dinge[0].replace(/e$/, "") + " kostet " + k(gesamt) + " : " + n + " = " + k(preis) + " €", m + " kosten " + m + " · " + k(preis) + " = " + k(loes) + " €"], "Dreisatz:", n + " " + dinge[0] + " kosten " + k(gesamt) + " €.<br>Wie viel kosten " + m + "?", { platz: "Ergebnis in €" });
+  };
+  GEN.winkel = function () {
+    var art = L.ganz(0, 1);
+    if (art === 0) { var a = L.ganz(30, 90), b = L.ganz(20, 150 - a); return num(180 - a - b, ["Im Dreieck sind alle Winkel zusammen 180°.", "180° − " + a + "° − " + b + "° = " + (180 - a - b) + "°"], "Winkel im Dreieck:", "α = " + a + "°, β = " + b + "°<br><small class=\"muted\">γ = ? (in Grad)</small>"); }
+    var w = L.ganz(20, 160); return num(180 - w, ["Nebenwinkel ergänzen sich zu 180° (gestreckter Winkel).", "180° − " + w + "° = " + (180 - w) + "°"], "Nebenwinkel:", "Ein Winkel ist " + w + "°. Wie groß ist sein Nebenwinkel?");
+  };
+  GEN.terme = function () {
+    var art = L.ganz(0, 1);
+    if (art === 0) { var a = L.ganz(2, 9), b = L.ganz(2, 9), c = L.ganz(1, Math.min(5, a + b - 2)); return { art: "tippen", frage: "Fasse zusammen (schreib z. B. 7x):", gross: a + "x + " + b + "x − " + c + "x", loesung: (a + b - c) + "x", platz: "z. B. 7x", weg: ["Gleiche Variablen zusammenfassen: " + a + " + " + b + " − " + c + " = " + (a + b - c), "Ergebnis: " + (a + b - c) + "x"], pruefe: function (t) { return String(t).replace(/\s/g, "").toLowerCase() === (a + b - c) + "x" ? "ok" : "no"; } }; }
+    var x = L.ganz(2, 9), m = L.ganz(2, 6), n = L.ganz(1, 12); return num(m * x + n, ["x = " + x + " einsetzen: " + m + " · " + x + " + " + n, "= " + m * x + " + " + n + " = " + (m * x + n)], "Setze ein:", m + "x + " + n + " für x = " + x);
+  };
   L.MATHE = {};
   Object.keys(GEN).forEach(function (k) { L.MATHE[k] = function (n) { var a = []; for (var i = 0; i < n; i++) a.push(GEN[k]()); return a; }; });
   L.MATHE_GEN = GEN;
@@ -65,6 +93,11 @@
     ["brueche", "Brüche", ["<h3>Was ist ein Bruch? 🍕</h3><p>Der <b>Nenner</b> (unten) sagt, in wie viele gleiche Teile das Ganze geteilt ist. Der <b>Zähler</b> (oben) sagt, wie viele Teile du hast.</p>", "<h3>Kürzen ✂️</h3><p>Zähler und Nenner durch dieselbe Zahl teilen: 6/8 = 3/4 (beide durch 2). Der Wert bleibt gleich!</p>", "<h3>Addieren</h3><p>Bei gleichem Nenner addierst du nur die Zähler: 2/7 + 3/7 = <b>5/7</b>.</p>"], "brueche"],
     ["prozent", "Prozente", ["<h3>Prozent = von Hundert 💯</h3><p>25 % heißt 25 von 100, also ein Viertel.</p>", "<h3>Der Trick</h3><p>Erst 1 % ausrechnen (durch 100 teilen), dann mal die Prozentzahl: 30 % von 200 → 1 % = 2 → 30 · 2 = <b>60</b>.</p>"], "prozent"],
     ["gleich", "Gleichungen", ["<h3>Die Waage ⚖️</h3><p>Eine Gleichung ist wie eine Waage: Was du links machst, musst du auch rechts machen.</p>", "<h3>Schritt für Schritt</h3><p>3x + 5 = 20 → minus 5 auf beiden Seiten → 3x = 15 → durch 3 → <b>x = 5</b>.</p>"], "gleich"],
+    ["negativ", "Negative Zahlen", ["<h3>Unter null 🌡️</h3><p>Auf dem Zahlenstrahl liegen negative Zahlen <b>links von 0</b>: −3 ist kleiner als −1.</p>", "<h3>Plus und Minus</h3><p>5 + (−3) = 2. Minus mal Minus: 4 − (−2) = 4 + 2 = <b>6</b>.</p>", "<h3>Malnehmen</h3><p>Gleiche Vorzeichen → <b>plus</b>, verschiedene → <b>minus</b>: (−3) · (−4) = 12, (−3) · 4 = −12.</p>"], "negativ"],
+    ["dezimal", "Dezimalzahlen", ["<h3>Das Komma</h3><p>Hinter dem Komma kommen Zehntel, Hundertstel … 2,5 heißt 2 Ganze und 5 Zehntel.</p>", "<h3>Addieren</h3><p>Komma unter Komma schreiben: 3,4 + 1,25 = <b>4,65</b>.</p>", "<h3>Mal 10, mal 100</h3><p>Das Komma rutscht nach rechts: 3,7 · 10 = 37 · 3,7 · 100 = 370.</p>"], "dezimal"],
+    ["dreisatz", "Dreisatz", ["<h3>Von vielen auf eins</h3><p>3 Hefte kosten 6 €. Erst ausrechnen, was <b>eins</b> kostet: 6 : 3 = 2 €.</p>", "<h3>Von eins auf viele</h3><p>Dann malnehmen: 5 Hefte kosten 5 · 2 = <b>10 €</b>.</p>"], "dreisatz"],
+    ["winkel", "Winkel", ["<h3>Grad 📐</h3><p>Ein rechter Winkel hat <b>90°</b>, ein gestreckter <b>180°</b>, ein Vollwinkel <b>360°</b>.</p>", "<h3>Im Dreieck</h3><p>Die drei Winkel eines Dreiecks ergeben zusammen immer <b>180°</b>.</p>", "<h3>Nebenwinkel</h3><p>Zwei Nebenwinkel an einer Geraden ergänzen sich zu <b>180°</b>.</p>"], "winkel"],
+    ["terme", "Terme", ["<h3>Buchstaben statt Zahlen</h3><p>In einem <b>Term</b> steht x für eine Zahl, die wir einsetzen können.</p>", "<h3>Zusammenfassen</h3><p>Gleiche Variablen kann man addieren: 3x + 4x = <b>7x</b>.</p>", "<h3>Einsetzen</h3><p>2x + 5 für x = 3: 2 · 3 + 5 = <b>11</b>.</p>"], "terme"],
     ["geo", "Flächen & Körper", ["<h3>Rechteck ▭</h3><p>Fläche = Länge · Breite. Umfang = 2 · (Länge + Breite).</p>", "<h3>Dreieck △</h3><p>Fläche = Grundseite · Höhe : 2 – ein Dreieck ist ein halbes Rechteck.</p>", "<h3>Würfel 🧊</h3><p>Volumen = a · a · a. Ein Würfel mit 3 cm Kantenlänge hat 27 cm³.</p>"], "geo"]
   ];
 })();

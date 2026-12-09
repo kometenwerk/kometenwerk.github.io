@@ -124,7 +124,7 @@
     if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) {}
     var h = (location.hash || "#start").slice(1).split("/").map(decodeURIComponent), name = h[0] || "start";
     var fn = SEITEN[name] || SEITEN.start;
-    var haupt = { start: "start", sprachen: "sprachen", sprache: "sprachen", kasten: "sprachen", faecher: "faecher", fach: "faecher", thema: "faecher", spiele: "spiele", spiel: "spiele", profil: "profil", fokus: "start" }[name] || "start";
+    var haupt = { start: "start", sprachen: "sprachen", sprache: "sprachen", kasten: "sprachen", faecher: "faecher", fach: "faecher", thema: "faecher", spiele: "spiele", spiel: "spiele", schach: "spiele", freunde: "spiele", duell: "spiele", profil: "profil", fokus: "start" }[name] || "start";
     $$("#nav a").forEach(function (a) { if (a.getAttribute("data-n") === haupt) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     fn.apply(null, h.slice(1)); L.leiste();
   }
@@ -248,7 +248,8 @@
     html += '<a class="l-tile" style="--c:#16a34a" href="#fach/mathe"><span class="s">🔢</span><b>Mathe</b><small>Aufgaben gehen nie aus</small></a>';
     html += '<a class="l-tile" style="--c:#0369a1" href="#fokus"><span class="s">⏱️</span><b>Fokus-Timer</b><small>' + D.fokusMin + " Minuten konzentriert lernen</small></a>";
     html += '<a class="l-tile" style="--c:#7c3aed" href="#spiele"><span class="s">🎮</span><b>Lern-Spiele</b><small>Vokabel-Rennen, Memory & mehr</small></a>';
-    html += '<a class="l-tile" style="--c:#b45309" href="#spiel/schach"><span class="s">♟️</span><b>Schach-Rätsel</b><small>Finde das Matt!</small></a>';
+    html += '<a class="l-tile" style="--c:#b45309" href="#spiel/schach"><span class="s">♟️</span><b>Schach</b><small>Gegen Kompi oder Rätsel</small></a>';
+    html += '<a class="l-tile" style="--c:#e11d48" href="#freunde"><span class="s">👥</span><b>Freund-Modus</b><small>Zusammen spielen und lernen</small></a>';
     html += "</div>";
     L.zeige(html);
   });

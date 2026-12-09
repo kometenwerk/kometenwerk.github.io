@@ -1,0 +1,30 @@
+FIDELIA Lernen – Firebase-Regel für den Freund-Modus (online)
+==============================================================
+
+Ohne diese Regel funktioniert alles in der App – nur „Online mit Code“
+zeigt dann „Der Online-Raum ist noch nicht freigeschaltet“.
+
+So fügst du sie ein (einmalig):
+1. Firebase-Konsole öffnen → Projekt „krawallzoo“ → Realtime Database → Regeln.
+2. Den bestehenden Text NICHT löschen.
+3. Suche die Zeile mit   "fchat": {   – direkt DAVOR diesen Block einfügen
+   (mit dem Komma am Ende!):
+
+"lduell": {
+  "$code": {
+    ".read": "auth != null",
+    ".write": "auth != null && (!data.exists() ? newData.child('a/uid').val() === auth.uid : (data.child('a/uid').val() === auth.uid || data.child('b/uid').val() === auth.uid || (!data.child('b').exists() && newData.child('b/uid').val() === auth.uid && newData.child('a/uid').val() === data.child('a/uid').val())))",
+    ".validate": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && (!newData.exists() || (newData.hasChildren(['spiel', 'a', 'zeit']) && newData.child('spiel').isString() && newData.child('spiel').val().length <= 10))",
+    "a": { "name": { ".validate": "newData.isString() && newData.val().length <= 16" } },
+    "b": { "name": { ".validate": "newData.isString() && newData.val().length <= 16" } }
+  }
+},
+
+4. Oben auf „Veröffentlichen“ klicken. Fertig!
+
+Was die Regel macht:
+- Nur angemeldete Geräte (anonym, ohne Konto) dürfen lesen/schreiben.
+- Einen Raum darf nur anlegen, wer sich selbst als Spieler A einträgt.
+- Beitreten kann nur EIN zweiter Spieler (B), solange der Platz frei ist.
+- Danach dürfen nur A und B im Raum schreiben. Fremde können nichts ändern.
+- Spitznamen höchstens 16 Zeichen. Kein Chat, keine Liste aller Räume.

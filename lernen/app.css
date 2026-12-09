@@ -222,3 +222,69 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .l-mem.weg{background:var(--okbg);color:var(--ok);border:2px solid var(--ok);box-shadow:none}
 .l-kopf-stern{font-size:2rem;line-height:1}
 @media (max-width:420px){.l-einheit:nth-child(4n+2){transform:translateX(-48px)}.l-einheit:nth-child(4n+4){transform:translateX(48px)}}
+
+/* ===== Schach (neu) ===== */
+.sb{--h:#e9e6ff;--d:#7c6fe0;--rand:#2a1f7a;position:relative;width:min(100%,460px);aspect-ratio:1;margin:10px auto;border-radius:14px;overflow:hidden;box-shadow:0 0 0 4px var(--rand),0 14px 30px rgba(30,20,90,.3);user-select:none;touch-action:manipulation}
+.sb.thema-holz{--h:#f0d9b5;--d:#b58863;--rand:#5b3a1e}
+.sb.thema-gruen{--h:#eeeed2;--d:#769656;--rand:#3d5a2a}
+.sb-felder{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%}
+.sb-feld{position:relative;border:0;padding:0;margin:0;cursor:pointer;background:var(--h)}
+.sb-feld.d{background:var(--d)}
+.sb-feld.letzter::before{content:"";position:absolute;inset:0;background:rgba(255,200,40,.45)}
+.sb-feld.sel::before{content:"";position:absolute;inset:0;background:rgba(255,138,60,.6)}
+.sb-feld.tipp::before{content:"";position:absolute;inset:0;background:rgba(14,165,233,.5)}
+.sb-feld.ziel::after{content:"";position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:rgba(20,15,60,.32)}
+.sb-feld.fang::after{content:"";position:absolute;inset:4%;border-radius:50%;border:5px solid rgba(20,15,60,.32)}
+.sb-feld.schach{background:radial-gradient(circle,#ff3b3b 0%,#ff3b3b88 40%,transparent 75%),var(--h)}
+.sb-feld.d.schach{background:radial-gradient(circle,#ff3b3b 0%,#ff3b3b88 40%,transparent 75%),var(--d)}
+.sb-feld.gut::before{content:"";position:absolute;inset:0;background:rgba(22,163,74,.6)}
+.sb-feld.schlecht::before{content:"";position:absolute;inset:0;background:rgba(220,38,38,.6)}
+.sb-feld.fehlt::before{content:"";position:absolute;inset:0;background:rgba(249,115,22,.6)}
+.sb-feld:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;z-index:3}
+.sb-k{position:absolute;font-size:10px;font-weight:700;opacity:.75;pointer-events:none;z-index:1}
+.sb-k.r{left:3px;top:2px}.sb-k.f{right:3px;bottom:1px}
+.sb-feld.h .sb-k{color:var(--d)}.sb-feld.d .sb-k{color:var(--h)}
+.sb-figuren{position:absolute;inset:0;pointer-events:none}
+.sb-fig{position:absolute;width:12.5%;height:12.5%;transition:left .22s ease,top .22s ease,opacity .25s,transform .25s;z-index:2}
+.sb-fig.weg{opacity:0;transform:scale(.4)}
+.sb-fig svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.sb-fig .fw path,.sb-fig .fw rect,.sb-fig .fw circle{fill:url(#gW);stroke:#1b1650;stroke-width:3.2;stroke-linejoin:round}
+.sb-fig .fb path,.sb-fig .fb rect,.sb-fig .fb circle{fill:url(#gB);stroke:#05030f;stroke-width:3.2;stroke-linejoin:round}
+.sb-fig .fw .glanz,.sb-fig .fw .schnitt{fill:none;stroke:#1b1650;stroke-width:2.6;stroke-linecap:round}
+.sb-fig .fb .glanz,.sb-fig .fb .schnitt{fill:none;stroke:#9c93d8;stroke-width:2.6;stroke-linecap:round}
+.sb-fig .fw .auge{fill:#1b1650}.sb-fig .fb .auge{fill:#e9e6ff;stroke:none}
+.sb-wahl{position:absolute;inset:0;background:rgba(10,8,30,.55);display:grid;place-items:center;z-index:5}
+.sb-wahl-in{background:var(--card);border-radius:16px;padding:12px;text-align:center}
+.sb-wahl-in div{display:flex;gap:6px;margin-top:8px}
+.sb-wahl-in button{width:64px;height:64px;border:2px solid var(--line);border-radius:12px;background:var(--soft);cursor:pointer;padding:4px}
+.sb-wahl-in svg{width:100%;height:100%}
+.sb-wahl-in .fw path,.sb-wahl-in .fw rect,.sb-wahl-in .fw circle{fill:url(#gW);stroke:#1b1650;stroke-width:3.2}
+.sb-wahl-in .fb path,.sb-wahl-in .fb rect,.sb-wahl-in .fb circle{fill:url(#gB);stroke:#05030f;stroke-width:3.2}
+.sb-spieler{display:flex;gap:10px;align-items:flex-end;margin:6px 0}
+.sb-spieler .kompi{width:64px;flex:none}
+.sb-spieler .l-blase{font-size:.95rem}
+.sb-zuege{display:flex;gap:10px;overflow-x:auto;padding:6px 2px;font-size:.85rem;color:var(--muted);white-space:nowrap;scrollbar-width:thin}
+.sb-zuege b{color:var(--ink)}
+.sb-raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.sb-r{aspect-ratio:1;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);font-weight:700;font-size:1.05rem;cursor:pointer}
+.sb-r.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.sb-r:hover{border-color:var(--app)}
+/* Freund-Modus */
+.fr-code{font-size:2.6rem;font-weight:700;letter-spacing:.25em;padding:14px 10px 14px 22px;border:3px dashed var(--app);border-radius:18px;display:inline-block;margin:6px 0 16px;background:var(--app-soft);font-family:ui-monospace,Menlo,Consolas,monospace}
+.fr-kopf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.fr-sp{flex:1;text-align:center;padding:8px;border-radius:12px;background:var(--soft);font-weight:600;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-sp.ich{background:var(--app);color:#fff}
+/* Wörter-Rakete */
+.rk-start{display:flex;justify-content:center;align-items:flex-end;gap:16px;height:150px;margin:6px 0}
+.rk-rakete{font-size:4.5rem;transform:rotate(-45deg);transition:transform 1.6s ease-in}
+.rk-start.los .rk-rakete{transform:rotate(-45deg) translate(160px,-160px) scale(.6)}
+.rk-tank{width:26px;height:120px;border:3px solid var(--line);border-radius:12px;display:flex;align-items:flex-end;overflow:hidden;background:var(--soft)}
+.rk-tank i{display:block;width:100%;background:linear-gradient(180deg,#ffb36b,#ff8a3c);transition:height .4s}
+.rk-wort{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:12px 0 18px}
+.rk-wort span{min-width:30px;border-bottom:3px solid var(--app);text-align:center;font-size:1.6rem;font-weight:700;padding:0 2px}
+.rk-tasten{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px}
+.rk-tasten button{height:46px;border-radius:10px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);font-size:1.1rem;font-weight:700;cursor:pointer;text-transform:uppercase}
+.rk-tasten button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.rk-tasten button.no{background:var(--nobg);border-color:var(--no);color:var(--no);opacity:.6}
+.sl-b{font-size:1.3rem;font-weight:700;min-width:44px}
+.rh{display:inline-block;width:2.4rem;text-align:center;font-size:1.7rem;line-height:1}

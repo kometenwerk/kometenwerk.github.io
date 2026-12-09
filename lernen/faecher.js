@@ -161,7 +161,7 @@
         [["Welches Passwort ist am sichersten?", "Mond!Rad7_Kiste+Blau", ["123456", "passwort", "Anna2014"]],
          ["Soll man ein Passwort für alle Konten benutzen?", "Nein, besser für jedes Konto ein eigenes.", ["Ja, dann vergisst man es nicht.", "Ja, wenn es lang ist."]],
          ["Ein Fremder fragt im Chat nach deiner Adresse. Was tust du?", "Nicht antworten und einem Erwachsenen Bescheid geben.", ["Die Adresse schicken.", "Nur die Straße schicken.", "Ein Foto vom Haus schicken."]]]]] },
-    musik: { name: "Musik", sym: "🎵", farbe: "#db2777", deko: "musik", extra: [["Noten lesen", "🎼", "#spiel/noten"], ["Gehörtraining", "👂", "#spiel/gehoer"], ["Klaviatur", "🎹", "#spiel/klavier"]], themen: [
+    musik: { name: "Musik", sym: "🎵", farbe: "#db2777", deko: "musik", extra: [["Noten lesen", "🎼", "#spiel/noten"], ["Bassschlüssel", "𝄢", "#spiel/bass"], ["Gehörtraining", "👂", "#spiel/gehoer"], ["Rhythmus-Ohr", "🥁", "#spiel/rhythmus"], ["Klaviatur", "🎹", "#spiel/klavier"]], themen: [
       ["werte", "Notenwerte", [
         "<h3>Wie lang dauert eine Note? ⏱️</h3><p>Im 4/4-Takt dauert eine <b>ganze Note</b> 4 Schläge, eine <b>halbe</b> 2, eine <b>Viertel</b> 1 und eine <b>Achtel</b> einen halben Schlag.</p>",
         "<h3>Die Tonleiter 🎹</h3><p>In Deutschland heißen die Stammtöne <b>c – d – e – f – g – a – h – c</b>. Statt „B“ sagt man bei uns <b>H</b>!</p>",
@@ -204,7 +204,7 @@
         [["Wie lautet die Goldene Regel?", "Behandle andere so, wie du selbst behandelt werden möchtest.", ["Wer zuerst kommt, mahlt zuerst.", "Der Stärkere hat immer recht.", "Jeder denkt nur an sich."]],
          ["Was bedeutet Toleranz?", "andere Meinungen respektieren, auch wenn man sie nicht teilt", ["immer derselben Meinung sein", "andere Meinungen verbieten", "nie seine Meinung sagen"]],
          ["Was ist ein Dilemma?", "eine Lage, in der jede Entscheidung einen Nachteil hat", ["eine einfache Rechenaufgabe", "ein Fest", "ein Gesetz"]]]]] },
-    schach: { name: "Schach", sym: "♟️", farbe: "#78350f", deko: "schach", extra: [["Matt-Rätsel", "🧩", "#spiel/schach"], ["Figuren lernen", "♞", "#spiel/figuren"]], themen: [
+    schach: { name: "Schach", sym: "♟️", farbe: "#78350f", deko: "schach", extra: [["Gegen Kompi", "🤖", "#schach/kompi"], ["Rätsel", "🧩", "#schach/raetsel"], ["Zu zweit", "👥", "#schach/zuzweit"], ["Figuren lernen", "♞", "#spiel/figuren"]], themen: [
       ["regeln", "Regeln & Werte", [
         "<h3>Die Figuren ♔♕♖♗♘♙</h3><p>Ungefährer Wert: Bauer <b>1</b>, Springer <b>3</b>, Läufer <b>3</b>, Turm <b>5</b>, Dame <b>9</b>. Der König ist unbezahlbar – verlierst du ihn, ist das Spiel vorbei.</p>",
         "<h3>Schach und Matt</h3><p><b>Schach</b>: Der König wird angegriffen. <b>Matt</b>: Er kann nicht mehr entkommen – Spiel gewonnen. <b>Patt</b>: Wer am Zug ist, hat keinen erlaubten Zug, steht aber nicht im Schach – unentschieden.</p>",

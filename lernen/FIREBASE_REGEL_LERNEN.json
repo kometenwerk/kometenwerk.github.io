@@ -1,0 +1,11 @@
+{
+  "lduell": {
+    "$code": {
+      ".read": "auth != null",
+      ".write": "auth != null && (!data.exists() ? newData.child('a/uid').val() === auth.uid : (data.child('a/uid').val() === auth.uid || data.child('b/uid').val() === auth.uid || (!data.child('b').exists() && newData.child('b/uid').val() === auth.uid && newData.child('a/uid').val() === data.child('a/uid').val())))",
+      ".validate": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && (!newData.exists() || (newData.hasChildren(['spiel', 'a', 'zeit']) && newData.child('spiel').isString() && newData.child('spiel').val().length <= 10))",
+      "a": { "name": { ".validate": "newData.isString() && newData.val().length <= 16" } },
+      "b": { "name": { ".validate": "newData.isString() && newData.val().length <= 16" } }
+    }
+  }
+}

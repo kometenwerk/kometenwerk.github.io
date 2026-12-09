@@ -55,6 +55,69 @@
           ["schola", "liber", "magister", "stilus", "discere", "legere", "Librum lego.", "Schola magna est."],
           ["unus", "duo", "tres", "quattuor", "quinque", "decem", "Duo mala habeo.", "Tres libros habeo."]] }
   };
+
+  /* ---------- Einheiten 6–12 ---------- */
+  [
+    { name: "Farben", sym: "🎨", farbe: "#db2777", w: ["rot", "blau", "grün", "gelb", "schwarz", "weiß"], s: ["Der Apfel ist rot.", "Die Katze ist schwarz."] },
+    { name: "Tiere", sym: "🐶", farbe: "#a16207", w: ["der Hund", "die Katze", "das Pferd", "der Vogel", "die Maus", "die Kuh"], s: ["Ich habe einen Hund.", "Die Katze schläft."] },
+    { name: "Natur", sym: "🌳", farbe: "#15803d", w: ["die Sonne", "der Mond", "der Baum", "die Blume", "das Meer", "der Berg"], s: ["Die Sonne scheint.", "Der Baum ist groß."] },
+    { name: "Körper", sym: "🖐️", farbe: "#ea580c", w: ["der Kopf", "die Hand", "der Fuß", "das Auge", "der Mund", "das Herz"], s: ["Ich habe zwei Augen.", "Mein Kopf tut weh."] },
+    { name: "Freizeit", sym: "⚽", farbe: "#0891b2", w: ["spielen", "singen", "laufen", "schwimmen", "tanzen", "malen"], s: ["Ich spiele Fußball.", "Wir singen zusammen."] },
+    { name: "Wochentage", sym: "📅", farbe: "#7c3aed", w: ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"], s: ["Heute ist Sonntag.", "Am Montag habe ich Schule."] },
+    { name: "Wetter", sym: "🌦️", farbe: "#0369a1", w: ["der Regen", "der Schnee", "der Wind", "kalt", "warm", "das Wetter"], s: ["Heute ist es kalt.", "Das Wetter ist schön."] }
+  ].forEach(function (e) { EINHEITEN.push(e); });
+  var MEHR = {
+    en: [["red", "blue", "green", "yellow", "black", "white", "The apple is red.", "The cat is black."],
+         ["dog", "cat", "horse", "bird", "mouse", "cow", "I have a dog.", "The cat is sleeping."],
+         ["sun", "moon", "tree", "flower", "sea", "mountain", "The sun is shining.", "The tree is big."],
+         ["head", "hand", "foot", "eye", "mouth", "heart", "I have two eyes.", "My head hurts."],
+         ["to play", "to sing", "to run", "to swim", "to dance", "to paint", "I play football.", "We sing together."],
+         ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Today is Sunday.", "On Monday I have school."],
+         ["rain", "snow", "wind", "cold", "warm", "weather", "Today it is cold.", "The weather is nice."]],
+    fr: [["rouge", "bleu", "vert", "jaune", "noir", "blanc", "La pomme est rouge.", "Le chat est noir."],
+         ["le chien", "le chat", "le cheval", "l'oiseau", "la souris", "la vache", "J'ai un chien.", "Le chat dort."],
+         ["le soleil", "la lune", "l'arbre", "la fleur", "la mer", "la montagne", "Le soleil brille.", "L'arbre est grand."],
+         ["la tête", "la main", "le pied", "l'œil", "la bouche", "le cœur", "J'ai deux yeux.", "J'ai mal à la tête."],
+         ["jouer", "chanter", "courir", "nager", "danser", "peindre", "Je joue au football.", "Nous chantons ensemble."],
+         ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "Aujourd'hui c'est dimanche.", "Lundi j'ai école."],
+         ["la pluie", "la neige", "le vent", "froid", "chaud", "le temps", "Aujourd'hui il fait froid.", "Il fait beau."]],
+    es: [["rojo", "azul", "verde", "amarillo", "negro", "blanco", "La manzana es roja.", "El gato es negro."],
+         ["el perro", "el gato", "el caballo", "el pájaro", "el ratón", "la vaca", "Tengo un perro.", "El gato duerme."],
+         ["el sol", "la luna", "el árbol", "la flor", "el mar", "la montaña", "El sol brilla.", "El árbol es grande."],
+         ["la cabeza", "la mano", "el pie", "el ojo", "la boca", "el corazón", "Tengo dos ojos.", "Me duele la cabeza."],
+         ["jugar", "cantar", "correr", "nadar", "bailar", "pintar", "Juego al fútbol.", "Cantamos juntos."],
+         ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "Hoy es domingo.", "El lunes tengo colegio."],
+         ["la lluvia", "la nieve", "el viento", "frío", "cálido", "el tiempo", "Hoy hace frío.", "Hace buen tiempo."]],
+    it: [["rosso", "blu", "verde", "giallo", "nero", "bianco", "La mela è rossa.", "Il gatto è nero."],
+         ["il cane", "il gatto", "il cavallo", "l'uccello", "il topo", "la mucca", "Ho un cane.", "Il gatto dorme."],
+         ["il sole", "la luna", "l'albero", "il fiore", "il mare", "la montagna", "Il sole splende.", "L'albero è grande."],
+         ["la testa", "la mano", "il piede", "l'occhio", "la bocca", "il cuore", "Ho due occhi.", "Mi fa male la testa."],
+         ["giocare", "cantare", "correre", "nuotare", "ballare", "dipingere", "Gioco a calcio.", "Cantiamo insieme."],
+         ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "Oggi è domenica.", "Lunedì ho scuola."],
+         ["la pioggia", "la neve", "il vento", "freddo", "caldo", "il tempo", "Oggi fa freddo.", "Il tempo è bello."]],
+    nl: [["rood", "blauw", "groen", "geel", "zwart", "wit", "De appel is rood.", "De kat is zwart."],
+         ["de hond", "de kat", "het paard", "de vogel", "de muis", "de koe", "Ik heb een hond.", "De kat slaapt."],
+         ["de zon", "de maan", "de boom", "de bloem", "de zee", "de berg", "De zon schijnt.", "De boom is groot."],
+         ["het hoofd", "de hand", "de voet", "het oog", "de mond", "het hart", "Ik heb twee ogen.", "Mijn hoofd doet pijn."],
+         ["spelen", "zingen", "rennen", "zwemmen", "dansen", "schilderen", "Ik speel voetbal.", "We zingen samen."],
+         ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "Vandaag is het zondag.", "Op maandag heb ik school."],
+         ["de regen", "de sneeuw", "de wind", "koud", "warm", "het weer", "Vandaag is het koud.", "Het weer is mooi."]],
+    da: [["rød", "blå", "grøn", "gul", "sort", "hvid", "Æblet er rødt.", "Katten er sort."],
+         ["hund", "kat", "hest", "fugl", "mus", "ko", "Jeg har en hund.", "Katten sover."],
+         ["sol", "måne", "træ", "blomst", "hav", "bjerg", "Solen skinner.", "Træet er stort."],
+         ["hoved", "hånd", "fod", "øje", "mund", "hjerte", "Jeg har to øjne.", "Mit hoved gør ondt."],
+         ["at spille", "at synge", "at løbe", "at svømme", "at danse", "at male", "Jeg spiller fodbold.", "Vi synger sammen."],
+         ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "I dag er det søndag.", "På mandag har jeg skole."],
+         ["regn", "sne", "vind", "kold", "varm", "vejr", "I dag er det koldt.", "Vejret er godt."]],
+    la: [["ruber", "caeruleus", "viridis", "flavus", "niger", "albus", "Malum rubrum est.", "Feles nigra est."],
+         ["canis", "feles", "equus", "avis", "mus", "vacca", "Canem habeo.", "Feles dormit."],
+         ["sol", "luna", "arbor", "flos", "mare", "mons", "Sol lucet.", "Arbor magna est."],
+         ["caput", "manus", "pes", "oculus", "os", "cor", "Duos oculos habeo.", "Caput mihi dolet."],
+         ["ludere", "cantare", "currere", "natare", "saltare", "pingere", "Pila ludo.", "Una cantamus."],
+         ["dies Lunae", "dies Martis", "dies Mercurii", "dies Iovis", "dies Veneris", "dies Saturni", "Hodie est dies Solis.", "Die Lunae in schola sum."],
+         ["pluvia", "nix", "ventus", "frigidus", "calidus", "tempestas", "Hodie frigidum est.", "Caelum serenum est."]]
+  };
+  Object.keys(MEHR).forEach(function (c) { SPR[c].e = SPR[c].e.concat(MEHR[c]); });
   var REIHE = ["en", "fr", "es", "la", "it", "nl", "da"];
   L.SPRACHEN = SPR;
   L.EINHEIT_DE = function (u, i) { return EINHEITEN[u].w[i]; };
@@ -63,7 +126,7 @@
   function woerter(c, u) { return EINHEITEN[u].w.map(function (de, n) { return [de, SPR[c].e[u][n]]; }); }
   function saetze(c, u) { return EINHEITEN[u].s.map(function (de, n) { return [de, SPR[c].e[u][6 + n]]; }); }
   function alleWoerter(c, bis) { var a = []; for (var u = 0; u <= Math.min(bis, EINHEITEN.length - 1); u++) a = a.concat(woerter(c, u)); return a; }
-  function token(s) { return s.replace(/[¿¡]/g, "").replace(/\s+([?!.])/g, "$1").replace(/[.!?]$/, "").split(/\s+/).filter(Boolean); }
+  function token(s) { return s.replace(/[¿¡,]/g, "").replace(/\s+([?!.])/g, "$1").replace(/[.!?]$/, "").split(/\s+/).filter(Boolean); }
 
   /* Antwort prüfen: Groß/klein, Satzzeichen und Akzente egal machen; Artikel vergessen oder 1 Tippfehler = „fast“ */
   function norm(t) { return String(t || "").toLowerCase().replace(/[’`]/g, "'").replace(/[.,!?¿¡;:"„“]/g, " ").replace(/\s+/g, " ").trim(); }
@@ -124,7 +187,7 @@
   /* ---------- Eine Sprache: Lernpfad ---------- */
   L.seite("sprache", function (c, reiter) {
     if (!SPR[c]) return L.geh("sprachen");
-    var s = SPR[c], z = zustand(c), n = z.fertig.length, karten = L.D().karten.filter(function (k) { return k.spr === c; }), fae = L.faelligeKarten(c).length;
+    var s = SPR[c], z = zustand(c), n = Math.min(z.fertig.length, EINHEITEN.length), karten = L.D().karten.filter(function (k) { return k.spr === c; }), fae = L.faelligeKarten(c).length;
     var h = L.zurueck("sprachen", "Alle Sprachen") + '<div class="l-titel"><span class="s">' + s.flagge + "</span><div><h2>" + s.name + '</h2><small class="muted">' + n + " von " + EINHEITEN.length + " Planeten erkundet · " + karten.length + ' Karten</small></div></div>';
     h += '<div class="tabs" role="tablist"><button role="tab" data-r="pfad" aria-selected="' + (reiter !== "karten") + '">🪐 Pfad</button><button role="tab" data-r="karten" aria-selected="' + (reiter === "karten") + '">🗂️ Kasten' + (fae ? " (" + fae + ")" : "") + '</button><button role="tab" data-r="heute">⚡ Heute</button></div>';
     if (reiter === "karten") { L.zeige(h + '<div id="kastenHier"></div>'); L.kastenAnsicht($("#kastenHier"), c); }
