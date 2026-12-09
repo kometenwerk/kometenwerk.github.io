@@ -1,9 +1,14 @@
 {
   "zaehler": {
-    ".read": "auth != null && root.child('team/members/' + auth.uid + '/rolle').val() === 'admin'",
+    ".read": "auth != null && (root.child('team/members/' + auth.uid + '/rolle').val() === 'admin' || root.child('zaehler/chefs/' + auth.uid).exists())",
+    "chefs": {
+      "$uid": {
+        ".write": "auth != null && $uid === auth.uid && newData.isString() && newData.val() === 'DEIN-CHEF-CODE'"
+      }
+    },
     "tage": {
       "$tag": {
-        ".write": "auth != null && root.child('team/members/' + auth.uid + '/rolle').val() === 'admin' && !newData.exists()",
+        ".write": "auth != null && (root.child('team/members/' + auth.uid + '/rolle').val() === 'admin' || root.child('zaehler/chefs/' + auth.uid).exists()) && !newData.exists()",
         "$app": {
           "$geraet": {
             ".write": "!data.exists() && newData.exists()",

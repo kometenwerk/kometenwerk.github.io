@@ -279,24 +279,35 @@
       return new Promise(function (r) { var un = auth.onAuthStateChanged(function () { un(); r(); }); })
         .then(function () { return auth.currentUser || auth.signInAnonymously(); })
         .then(function () {
-          var uid = auth.currentUser.uid;
-          return db.ref("team/members/" + uid + "/rolle").once("value").then(function (s) {
-            if (s.val() !== "admin") {
-              fehler("<h2>Nur für den Chef</h2><p>Dieses Gerät ist nicht als Chef angemeldet. Öffne auf diesem Gerät zuerst einmal den <a href=\"../team/\">Team-Chat</a> – dort bist du als Chef eingetragen. Danach klappt es hier im selben Browser.</p><p class=\"leise\">Geräte-Kennung: <code>" + esc(uid.slice(0, 8)) + "</code></p>");
-              return;
-            }
-            var ab = plusTage(HEUTE, -TAGE);
-            db.ref("zaehler/tage").orderByKey().startAt(ab).on("value", function (snap) {
+          var uid = auth.currentUser.uid, laeuft = false;
+          function laden() {
+            if (laeuft) return; laeuft = true;
+            db.ref("zaehler/tage").orderByKey().startAt(plusTage(HEUTE, -TAGE)).on("value", function (snap) {
               daten = snap.val() || {}; bereit();
-            }, function () {
-              fehler("<h2>Keine Berechtigung</h2><p>Die Firebase-Regeln für den Zähler fehlen noch. Füge den Block <code>zaehler</code> aus <code>statistik/FIREBASE_REGEL_ZAEHLER.json</code> in der Firebase-Konsole ein (Anleitung in <code>statistik/FIREBASE_EINFUEGEN.txt</code>).</p>");
-            });
+            }, function () { laeuft = false; codeFrage(""); });
             // Aufräumen: Tage älter als 90 Tage löschen
             var grenze = plusTage(HEUTE, -BEHALTEN);
             db.ref("zaehler/tage").orderByKey().endAt(grenze).limitToFirst(30).once("value").then(function (alt) {
               alt.forEach(function (c) { if (c.key < grenze) c.ref.remove().catch(function () {}); });
             }).catch(function () {});
-          });
+          }
+          function codeFrage(fehlerText) {
+            fehler('<h2>Chef-Code</h2><p>Gib einmal deinen Chef-Code ein. Danach merkt sich dieses Gerät, dass du der Chef bist.</p>' +
+              '<form id="codeForm" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">' +
+              '<input id="codeFeld" aria-label="Chef-Code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" ' +
+              'style="min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit;font-size:1.05rem;letter-spacing:.08em;width:min(100%,260px)">' +
+              '<button class="btn primary" type="submit">Freischalten</button></form>' +
+              (fehlerText ? '<p style="color:#ff8a3c;margin-top:10px">' + esc(fehlerText) + "</p>" : ""));
+            var f = $("codeFeld"); f.focus();
+            $("codeForm").onsubmit = function (e) {
+              e.preventDefault();
+              var c = f.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+              if (c.length !== 16) { codeFrage("Der Code hat 16 Zeichen (4 × 4)."); return; }
+              c = c.match(/.{4}/g).join("-");
+              db.ref("zaehler/chefs/" + uid).set(c).then(laden).catch(function () { codeFrage("Der Code stimmt nicht. Prüf ihn noch einmal."); });
+            };
+          }
+          laden();
         });
     }).catch(function () { fehler("<h2>Keine Verbindung</h2><p>Die Statistik konnte nicht geladen werden. Prüfe das Internet und lade die Seite neu.</p>"); });
   }
