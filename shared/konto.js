@@ -5,6 +5,7 @@
      Wiederherstellungs-Code. Der Server sieht nur Zeichensalat. */
 (function () {
   "use strict";
+  if (window.OKONTO) return;   // schon geladen (z. B. im Chat und durch kw.js)
   var S = crypto.subtle, TE = new TextEncoder(), TD = new TextDecoder();
   var DEMO = (location.search.match(/[?&]demo=([a-z0-9]{1,12})/) || [])[1] || null;
   var KO = window.OKONTO = {};
@@ -247,6 +248,90 @@
     var B = await KO.verbinden(ich);
     await B.weg("konto/sync/" + ich.cid);
     schreib(META, {}); schreib(META + "-an", {});
+  };
+
+  /* ---------- Anmelden mit OMNIVIA-ID + Passwort ----------
+     Auf dem Server liegt nur der Wiederherstellungs-Code, verschlüsselt mit deinem Passwort
+     (PBKDF2, 600 000 Runden + AES-GCM). Das Passwort selbst verlässt nie dein Gerät. */
+  var PW_RUNDEN = 600000;
+  var SCHLECHT = /^(1234567890?|0123456789|passwort\d*|password\d*|qwertzuiop|qwertyuiop|asdfghjkl|hallo\d+|omnivia\d*|fidelia\d*)$/i;
+  function pwSchluessel(pw, salz, runden) {
+    return S.importKey("raw", TE.encode("omnivia-konto/passwort/" + pw), "PBKDF2", false, ["deriveKey"]).then(function (b) {
+      return S.deriveKey({ name: "PBKDF2", salt: salz, iterations: runden, hash: "SHA-256" }, b, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    });
+  }
+  KO.passwortFehler = function (pw, id) {
+    pw = String(pw || "");
+    if (pw.length < 10) return "Mindestens 10 Zeichen. Tipp: ein kurzer Satz, z. B. „Mein Hund frisst 3 Äpfel“.";
+    if (pw.length > 128) return "Höchstens 128 Zeichen.";
+    if (/^(.)\1+$/.test(pw) || SCHLECHT.test(pw)) return "Das errät man zu leicht. Nimm etwas Eigenes.";
+    if (id && pw.toLowerCase().indexOf(String(id).toLowerCase()) >= 0) return "Deine OMNIVIA-ID darf nicht im Passwort stehen.";
+    return null;
+  };
+  KO.hatPasswort = async function (ich) {
+    var B = await KO.server();
+    return !!(await B.hol("konto/schluessel/" + ich.cid + "/s"));
+  };
+  KO.passwortSetzen = async function (ich, pw) {
+    var id = (KO.cache() || {}).id, f = KO.passwortFehler(pw, id);
+    if (f) throw new Error(f);
+    var B = await KO.verbinden(ich);
+    var salz = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    var ct = await S.encrypt({ name: "AES-GCM", iv: iv, additionalData: TE.encode("omnivia-konto/passwort/" + ich.cid) }, await pwSchluessel(pw, salz, PW_RUNDEN), TE.encode(ich.code));
+    await B.setz("konto/schluessel/" + ich.cid, { s: b64(salz), iv: b64(iv), ct: b64(ct), n: PW_RUNDEN, zeit: B.TS });
+  };
+  KO.passwortWeg = async function (ich) {
+    var B = await KO.verbinden(ich);
+    await B.weg("konto/schluessel/" + ich.cid);
+  };
+  /* Gibt { cid, code } zurück – den Rest (Gerät anmelden, Profil holen) macht der Chat */
+  KO.mitPasswort = async function (idRoh, pw) {
+    var name = KO.idSauber(idRoh);
+    if (!name || KO.idFehler(name)) throw new Error("Bitte gib deine OMNIVIA-ID ein, z. B. lena@omnivia.");
+    if (!pw) throw new Error("Bitte gib dein Passwort ein.");
+    var B = await KO.server();
+    var cid = await B.hol("konto/ids/" + name);
+    if (!cid || (await B.hol("konto/profil/" + cid + "/id")) !== name) throw new Error("Die OMNIVIA-ID " + KO.anzeige(name) + " gibt es nicht.");
+    var t = await B.hol("konto/schluessel/" + cid);
+    if (!t) throw new Error("Für dieses Konto ist noch kein Passwort festgelegt. Melde dich einmal mit dem QR-Code oder dem Wiederherstellungs-Code an und leg dann im OMNIVIA-Konto ein Passwort fest.");
+    var code;
+    try {
+      var pt = await S.decrypt({ name: "AES-GCM", iv: unb64(t.iv), additionalData: TE.encode("omnivia-konto/passwort/" + cid) }, await pwSchluessel(pw, unb64(t.s), Math.max(100000, t.n || PW_RUNDEN)), unb64(t.ct));
+      code = TD.decode(pt);
+    } catch (e) { throw new Error("Das Passwort stimmt nicht."); }
+    return { cid: cid, code: code };
+  };
+
+  /* ---------- Neues Gerät per QR-Code ----------
+     Das alte Gerät legt den Code für 5 Minuten verschlüsselt ab. Der Schlüssel steht nur im QR-Code,
+     der Server kennt ihn nicht. Nach dem Scannen wird der Eintrag sofort gelöscht. */
+  var UE_MIN = 5;
+  function ueberName(t) { return sha("omnivia-konto/uebergabe/" + t); }
+  KO.uebergabeStart = async function (ich) {
+    var B = await KO.verbinden(ich);
+    var t = b64(crypto.getRandomValues(new Uint8Array(16))), roh = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
+    var key = await S.importKey("raw", roh, "AES-GCM", false, ["encrypt"]);
+    var ct = await S.encrypt({ name: "AES-GCM", iv: iv, additionalData: TE.encode("omnivia-konto/uebergabe") }, key, TE.encode(ich.code));
+    var h = await ueberName(t), bis = Date.now() + UE_MIN * 60000;
+    await B.setz("konto/uebergabe/" + h, { iv: b64(iv), ct: b64(ct), bis: bis });
+    var link = new URL("../chat/" + (DEMO ? "?demo=" + DEMO : "") + "#neu=" + t + "." + b64(roh), location.href).href;
+    return { link: link, h: h, bis: bis };
+  };
+  KO.uebergabeNochDa = async function (h) { var B = await KO.server(); return !!(await B.hol("konto/uebergabe/" + h)); };
+  KO.uebergabeAbbrechen = async function (h) { var B = await KO.server(); await B.weg("konto/uebergabe/" + h).catch(function () {}); };
+  KO.uebergabeAusText = function (text) { var m = String(text || "").match(/neu=([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{43})/); return m ? { t: m[1], k: m[2] } : null; };
+  /* Neues Gerät: gibt den Wiederherstellungs-Code zurück */
+  KO.uebergabeHolen = async function (u) {
+    var B = await KO.server(), h = await ueberName(u.t);
+    var r = await B.hol("konto/uebergabe/" + h);
+    if (!r || r.bis < Date.now()) throw new Error("Dieser QR-Code ist abgelaufen. Lass dir auf deinem anderen Gerät einen neuen zeigen.");
+    var code;
+    try {
+      var key = await S.importKey("raw", unb64(u.k), "AES-GCM", false, ["decrypt"]);
+      code = TD.decode(await S.decrypt({ name: "AES-GCM", iv: unb64(r.iv), additionalData: TE.encode("omnivia-konto/uebergabe") }, key, unb64(r.ct)));
+    } catch (e) { throw new Error("Dieser QR-Code passt nicht. Lass dir einen neuen zeigen."); }
+    await B.weg("konto/uebergabe/" + h).catch(function () {});
+    return code;
   };
 
   /* Fenster: Welche Version behalten? */

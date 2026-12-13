@@ -1,8 +1,10 @@
 // OMNIVIA Karten – Oberfläche
 import { Netz, meterText, drehWort, unterschied, radInfo } from "./netz.js";
 import { Suche } from "./suche.js";
-import { meldungenLaden, meldungenAnRoute, routeErklaeren, zeitText } from "./verkehr.js";
-import { vorbereiten, fortschritt, naechste, ansage, faellig, kurzText, tempoSchild, pfeilVon, danachVon, wahrzeichen } from "./navi.js";
+import { meldungenLaden, meldungenAnRoute, routeErklaeren, zeitText, meldungKurz, lageAufRoute, stueckAufRoute } from "./verkehr.js";
+import { vorbereiten, fortschritt, naechste, ansage, faellig, kurzText, tempoSchild, pfeilVon, danachVon, wahrzeichen, zielSeite } from "./navi.js";
+import { zeichen, ZEICHEN_NAME } from "./zeichen.js";
+import { hatBild, kreuzungsBild } from "./kreuzung.js";
 
 const DATEN = "daten/";
 const STIL_HELL = "https://tiles.openfreemap.org/styles/liberty";
@@ -96,6 +98,31 @@ function routeEbenen() {
   karte.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
   karte.addLayer({ id: "route-rand", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#1e1b4b", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 6, 16, 14], "line-opacity": 0.55 } });
   karte.addLayer({ id: "route", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": dunkel ? "#818cf8" : "#4f46e5", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 3.5, 16, 9] } });
+  // Staus, Sperrungen und Baustellen von–bis direkt auf der Straße
+  karte.addSource("verkehr", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+  karte.addLayer({ id: "verkehr-rand", type: "line", source: "verkehr", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 6, 16, 14], "line-opacity": 0.85 } });
+  karte.addLayer({ id: "verkehr", type: "line", source: "verkehr", layout: { "line-join": "round", "line-cap": "butt" },
+    paint: { "line-color": ["match", ["get", "stufe"], "stockend", "#facc15", "zaeh", "#f97316", "stau", "#dc2626", "gesperrt", "#111827", "#f59e0b"],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 8, 4, 16, 10], "line-dasharray": ["match", ["get", "stufe"], "baustelle", ["literal", [1.2, 0.8]], "gesperrt", ["literal", [2, 1]], ["literal", [1, 0]]] } });
+  verkehrLinien();
+}
+/** Färbt die betroffenen Stücke ein: 🟡 stockend · 🟠 zäh · 🔴 Stau · ⚫ gesperrt · Baustelle gestrichelt */
+function verkehrLinien() {
+  const q = karte?.getSource("verkehr");
+  if (!q) return;
+  const features = [];
+  if (S.verkehrAn) {
+    const v = S.route && S.modus === "auto" ? vorbereiten(S.route) : null;
+    const anRoute = new Set((S.route?.anRoute || []).map(m => m.id));
+    for (const m of S.meldungen) {
+      if (!m.stufe) continue;
+      let linie = m.linie;
+      if (!linie && v && anRoute.has(m.id)) linie = stueckAufRoute(v, m);
+      if (!linie) continue;
+      features.push({ type: "Feature", properties: { stufe: m.stufe }, geometry: { type: "LineString", coordinates: linie.map(p => [p[1], p[0]]) } });
+    }
+  }
+  q.setData({ type: "FeatureCollection", features });
 }
 function marker(alt, art, p) {
   if (!karte) return null;
@@ -109,6 +136,7 @@ function routeZeichnen(einpassen = true) {
   const r = S.route;
   karte.getSource("route").setData(r ? { type: "Feature", geometry: { type: "LineString", coordinates: r.punkte.map(p => [p[1], p[0]]) } } : { type: "FeatureCollection", features: [] });
   radEbenen(N.an ? null : r);
+  verkehrLinien();
   const andere = N.an ? [] : (S.routen || []).map((x, nr) => ({ x, nr })).filter(o => o.x !== r);
   karte.getSource("alt")?.setData({ type: "FeatureCollection", features: andere.map(o => ({ type: "Feature", properties: { nr: o.nr }, geometry: { type: "LineString", coordinates: o.x.punkte.map(p => [p[1], p[0]]) } })) });
   if (r && einpassen) {
@@ -123,15 +151,15 @@ function randAbstand() {
   const breit = innerWidth >= 820;
   return breit ? { top: 80, bottom: 40, left: 440, right: 70 } : { top: 80, bottom: Math.round(innerHeight * 0.48), left: 30, right: 70 };
 }
-const SYM = { stau: "🚗", baustelle: "🚧", sperrung: "⛔", warnung: "⚠️" };
 function meldungenZeichnen() {
   meldMarker.forEach(m => m.remove()); meldMarker = [];
+  verkehrLinien();
   if (!karte || !S.verkehrAn) return;
   for (const m of S.meldungen) {
     const el = document.createElement("button");
-    el.type = "button"; el.className = "kk-meldung-pin " + m.art; el.textContent = SYM[m.art] || "⚠️";
-    el.setAttribute("aria-label", `${m.titel} ${m.richtung}`);
-    const pop = new maplibregl.Popup({ offset: 16, maxWidth: "280px" }).setHTML(`<b>${esc(SYM[m.art])} ${esc(m.titel)}</b><br><small>${esc(m.richtung)}</small><p style="margin:6px 0 0;font-size:.85rem">${esc(m.text.slice(0, 280))}</p>`);
+    el.type = "button"; el.className = "kk-meldung-pin " + m.art; el.innerHTML = zeichen(m.typ, 30);
+    el.setAttribute("aria-label", `${ZEICHEN_NAME[m.typ] || "Meldung"}: ${m.titel} ${m.richtung}`);
+    const pop = new maplibregl.Popup({ offset: 16, maxWidth: "290px" }).setHTML(`<div class="kk-pop">${zeichen(m.typ, 34)}<div><b>${esc(meldungKurz(m))}</b><br><small>${esc(m.titel)}${m.richtung ? " · " + esc(m.richtung) : ""}</small></div></div><p style="margin:6px 0 0;font-size:.85rem">${esc(m.text.slice(0, 280))}</p>`);
     el.addEventListener("click", ev => ev.stopPropagation());
     meldMarker.push(new maplibregl.Marker({ element: el }).setLngLat([m.lon, m.lat]).setPopup(pop).addTo(karte));
   }
@@ -147,7 +175,7 @@ async function verkehrHolen() {
   } catch { S.meldungen = []; S.meldStand = null; }
   meldungenZeichnen();
   if (S.ansicht === "start") zeigeStart();
-  if (N.an) verkehrUnterwegs();
+  if (N.an) { if (S.route) S.route.anRoute = meldungenAnRoute(S.route, S.meldungen); verkehrUnterwegs(); }
 }
 
 /* ---------- Suche ---------- */
@@ -408,7 +436,7 @@ function countdownStarten() {
 }
 function countdownStopp() { if (countdown) { clearInterval(countdown); countdown = null; const b = $("#los"); if (b) b.textContent = "▶ Starten"; } }
 
-const meldKarte = m => `<div class="kk-meldung"><span class="sym" aria-hidden="true">${SYM[m.art]}</span><div><b>${esc(m.titel)}</b><small>${esc(m.richtung)}</small>${esc(m.text.slice(0, 200))}</div></div>`;
+const meldKarte = m => `<div class="kk-meldung stufe-${m.stufe || "keine"}"><span class="sym" aria-hidden="true">${zeichen(m.typ, 30)}</span><div><b>${esc(meldungKurz(m))}</b><small>${esc(m.titel)}${m.richtung ? " · " + esc(m.richtung) : ""}</small>${m.ursache ? `<span class="grund">${esc(m.ursache[0].toUpperCase() + m.ursache.slice(1))}</span>` : ""}${esc(m.text.slice(0, 200))}</div></div>`;
 function meldListe(l) {
   const wichtig = l.filter(m => m.art === "stau" || m.gesperrt), rest = l.filter(m => !(m.art === "stau" || m.gesperrt));
   return wichtig.map(meldKarte).join("") + (rest.length ? `<details class="kk-mehr"><summary>${rest.length} ${rest.length === 1 ? "weitere Meldung" : "weitere Meldungen"} (Baustellen, Einschränkungen)</summary>${rest.map(meldKarte).join("")}</details>` : "");
@@ -491,7 +519,10 @@ const zeitSprechen = sek => { const min = Math.max(1, Math.round(sek / 60)), h =
   return [hs, ms].filter(Boolean).join(" und "); };
 function naviStarten(demo) {
   if (!S.route) return;
-  N.an = true; N.v = vorbereiten(S.route); N.gesagt = new Map(); N.weg = 0; N.fertig = false; N.f = null;
+  N.an = true; N.v = vorbereiten(S.route); N.gesagt = new Map(); N.weg = 0; N.fertig = false; N.f = null; N.erzaehlt = new Set();
+  N.seite = S.nach && !S.nach.runde ? zielSeite(S.route.punkte, S.nach) : "";
+  vorneBerechnen();
+  setTimeout(() => verkehrUnterwegs(), demo ? 4000 : 8000);
   document.body.classList.add("navi");
   routeZeichnen(false);
   $("#naviOben").hidden = false; $("#naviUnten").hidden = false; $("#naviFrage").hidden = true;
@@ -544,8 +575,11 @@ function naviPosition(lat, lon, tempo, genau) {
   $("#nPfeil").innerHTML = esc(n ? pfeilVon(n.schritt) : "🏁") + (n && n.schritt.typ === "kreisel" ? `<sup>${n.schritt.ausfahrt}</sup>` : "");
   $("#nDanach").hidden = !danach || bis > 400;
   if (danach) $("#nDanach").textContent = `danach ${pfeilVon(danach)} ${drehWort(danach.dreh) || ""}`;
-  const sp = n && n.schritt.spuren && bis < 700 ? n.schritt.spuren : null;
+  const bild = n && hatBild(n.schritt, bis, S.modus) ? n.schritt : null;
+  if (bild !== N.bild) { N.bild = bild; $("#nKreuzung").hidden = !bild; if (bild) $("#nKreuzung").innerHTML = kreuzungsBild(bild); }
+  const sp = !bild && n && n.schritt.spuren && bis < 700 ? n.schritt.spuren : null;
   $("#nSpuren").hidden = !sp;
+  stauLeiste(f.entlang);
   if (sp) $("#nSpuren").innerHTML = sp.map(x => `<span class="${x.passt ? "an" : ""}">${spurPfeil(x.pfeile)}</span>`).join("");
   abbiegeMarker(n && bis < 400 ? n.schritt : null);
   $("#nBis").textContent = meterText(bis);
@@ -560,8 +594,10 @@ function naviPosition(lat, lon, tempo, genau) {
   if (!N.gesagt.has(key)) N.gesagt.set(key, new Set());
   // Geradeaus wird nicht angesagt (außer Auf- und Abfahrten) – sonst redet das Navi zu viel
   const still = n && ["abbiegen", "weiter"].includes(n.schritt.typ) && (drehWort(n.schritt.dreh) === "geradeaus" || n.schritt.nachKreisel);
-  if (!still && f.neben < grenze && faellig(bis, S.modus, N.gesagt.get(key), tempo)) {
-    const t = ansage(n ? n.schritt : null, bis, danach);
+  const stufe = !still && f.neben < grenze ? faellig(bis, S.modus, N.gesagt.get(key), tempo) : false;
+  // am Ziel sagt „Du bist angekommen“ das Wichtige – kein extra „Jetzt“
+  if (stufe && !(stufe === "jetzt" && !n)) {
+    const t = ansage(n ? n.schritt : null, bis, danach, stufe === "jetzt", N.seite);
     const kern = t.replace(/^(In [^ ]+ [^ ]+|Jetzt) /, "");
     if (!(N.zuletzt && N.zuletzt.kern === kern && N.zuletzt.stufe === bis > 120 && Date.now() - N.zuletzt.zeit < 25000)) sprechen(t);
     N.zuletzt = { kern, stufe: bis > 120, zeit: Date.now() };
@@ -582,8 +618,10 @@ function abbiegeMarker(s) {
 }
 function ankommen() {
   if (N.fertig) return; N.fertig = true;
-  sprechen(`Du bist angekommen${S.nach?.name && S.nach.name !== "Ziel" && S.nach.name !== "Punkt auf der Karte" ? ": " + S.nach.name : ""}.`);
-  $("#nPfeil").textContent = "🏁"; $("#nBis").textContent = "Angekommen!"; $("#nText").textContent = name(S.nach);
+  const wer = S.nach?.name && S.nach.name !== "Ziel" && S.nach.name !== "Punkt auf der Karte" ? S.nach.name : "";
+  sprechen(N.seite ? `Du bist angekommen. Dein Ziel liegt ${N.seite}${wer ? ": " + wer : ""}.` : `Du bist angekommen${wer ? ": " + wer : ""}.`);
+  $("#nPfeil").textContent = N.seite === "rechts" ? "⮕" : N.seite === "links" ? "⬅" : "🏁"; $("#nBis").textContent = "Angekommen!";
+  $("#nText").textContent = `${N.seite ? "Ziel " + N.seite + " · " : ""}${name(S.nach)}`;
   setTimeout(naviEnde, 6000);
 }
 function naviEnde() {
@@ -594,6 +632,7 @@ function naviEnde() {
   try { speechSynthesis.cancel(); } catch {}
   document.body.classList.remove("navi");
   abbiegeMarker(null);
+  N.bild = null; $("#nKreuzung").hidden = true; $("#nStau").hidden = true;
   $("#naviOben").hidden = true; $("#naviUnten").hidden = true;
   if (karte) { karte.setPadding({ top: 0, right: 0, bottom: 0, left: 0 }); karte.easeTo({ pitch: 0, bearing: 0, duration: 400 }); }
   routeZeichnen(true);
@@ -627,23 +666,72 @@ async function neuBerechnen(fertig = null) {
   r.anRoute = meldungenAnRoute(r, S.meldungen); r.ms = 0;
   S.route = r; S.routen = [r]; S.von = { ...S.ich, name: "Mein Standort" };
   N.v = vorbereiten(r); N.gesagt = new Map(); N.weg = 0;
+  N.seite = S.nach && !S.nach.runde ? zielSeite(r.punkte, S.nach) : "";
+  vorneBerechnen();
   routeZeichnen(false);
   sprechen(`Neue Route. ${zeitSprechen(r.sekunden)} bis zum Ziel.`);
 }
 
-// Neue Verkehrsmeldungen während der Fahrt: Umweg vorschlagen, wenn er wirklich Zeit spart
+// Meldungen vor uns auf der Route: { m, lage } (lage = Meter ab Start)
+function vorneBerechnen() {
+  N.vorne = [];
+  if (!N.v || S.modus !== "auto") return;
+  for (const m of meldungenAnRoute(S.route, S.meldungen)) {
+    if (!(m.art === "stau" || m.gesperrt || ["unfall", "gegenstand", "glaette", "panne"].includes(m.typ))) continue;
+    const lage = lageAufRoute(N.v, m);
+    if (lage !== null) N.vorne.push({ m, lage });
+  }
+  N.vorne.sort((a, b) => a.lage - b.lage);
+}
+
+const strasseSprechen = x => String(x || "").replace(/^([AB])(\d)/, "$1 $2");
+/** Ein Satz, was los ist: „Stau auf der A 5 zwischen Teningen und Freiburg-Nord, etwa 4 Kilometer, wegen eines Unfalls.“ */
+function wasIstLos(m) {
+  const wo = m.strasse ? ` auf der ${strasseSprechen(m.strasse)}` : "";
+  const zw = m.von?.name && m.bis?.name ? ` zwischen ${m.von.name} und ${m.bis.name}` : "";
+  const lang = m.km ? `, etwa ${String(m.km).replace(".", ",")} Kilometer` : "";
+  if (m.gesperrt) return `${m.strasse ? "Die " + strasseSprechen(m.strasse) : "Die Straße"} ist${zw} gesperrt${m.ursache ? ", " + m.ursache : ""}.`;
+  const was = { stau: "Stau", zaeh: "Zähfließender Verkehr", stockend: "Stockender Verkehr" }[m.stufe] || ZEICHEN_NAME[m.typ] || "Eine Meldung";
+  const grund = m.ursache && m.stufe ? ", " + m.ursache : "";
+  return `${was}${wo}${zw}${lang}${grund}.`;
+}
+
+// Kleine Leiste unter dem Pfeil: der nächste Stau vor uns
+function stauLeiste(entlang) {
+  const box = $("#nStau");
+  const x = (N.vorne || []).find(o => o.lage > entlang - 50 && o.lage - entlang < 25000);
+  if (!x) { box.hidden = true; return; }
+  const m = x.m, weit = Math.max(0, x.lage - entlang);
+  box.hidden = false;
+  box.innerHTML = `${zeichen(m.typ, 26)}<span><b>${esc({ gesperrt: "Sperrung", stau: "Stau", zaeh: "Zäh", stockend: "Stockend" }[m.stufe] || ZEICHEN_NAME[m.typ])} in ${esc(meterText(weit))}</b>${m.km ? " · " + esc(String(m.km).replace(".", ",")) + " km lang" : ""}${m.minuten >= 1 && m.art === "stau" ? " · +" + Math.round(m.minuten) + " Min." : ""}${m.von?.name && m.bis?.name ? `<small>${esc(m.von.name)} → ${esc(m.bis.name)}</small>` : ""}</span>`;
+}
+
+// Neue Verkehrsmeldungen während der Fahrt: einmal kurz sagen, was los ist.
+// Gibt es einen Weg, der wirklich Zeit spart (ab 5 Minuten), fragen: Umfahren oder bleiben?
+// Wer nichts drückt, fährt nach 10 Sekunden automatisch die schnellere Strecke.
 async function verkehrUnterwegs() {
   if (!N.an || S.modus !== "auto" || !N.f || !netz || N.frage) return;
+  vorneBerechnen();
+  const neu = (N.vorne || []).filter(o => o.lage > N.f.entlang && o.lage - N.f.entlang < 60000 && !N.erzaehlt?.has(o.m.id));
+  if (!neu.length) return;
+  neu.forEach(o => N.erzaehlt.add(o.m.id));
+  const o = neu[0], m = o.m;
   const opt = { modus: "auto", ...S.opt.auto, meldungen: S.meldungen };
   const jetzt = netz.restKosten(S.route, N.f.entlang, opt);
-  const alt = await netz.route(S.ich, S.nach, opt);
-  if (!alt || alt.fehler) return;
-  const spart = jetzt - alt.sekunden;
-  if (spart > 180 && Math.abs(alt.meter - N.f.rest) > 300) {
-    const min = Math.round(spart / 60);
-    const grund = jetzt === Infinity ? "Auf deiner Strecke ist jetzt eine Sperrung." : `Neue Verkehrsmeldung: Ein anderer Weg spart etwa ${min} Minuten.`;
-    sprechen(grund + " Soll ich umplanen?");
-    frage(grund + " Umplanen?", "Ja, umplanen", () => neuBerechnen(alt), "Nein, bleiben");
+  let alt = null;
+  try { alt = await netz.route(S.ich, S.nach, opt); } catch {}
+  if (!N.an) return;
+  const spart = alt && !alt.fehler ? jetzt - alt.sekunden : 0;
+  const satz = wasIstLos(m);
+  if (alt && !alt.fehler && spart > 300 && Math.abs(alt.meter - N.f.rest) > 300) {
+    const min = jetzt === Infinity ? 0 : Math.round(spart / 60);
+    const vorteil = min ? `Eine andere Strecke ist etwa ${min} Minuten schneller.` : "Ich habe einen Weg drumherum.";
+    sprechen(`Achtung. ${satz} ${vorteil} Soll ich umfahren?`);
+    frage(`${satz} ${vorteil}`, "Umfahren", () => neuBerechnen(alt), "Bleiben", 10);
+  } else {
+    const weit = o.lage - N.f.entlang;
+    sprechen(`Achtung, in ${weit >= 950 ? String(Math.round(weit / 100) / 10).replace(".", ",") + " Kilometern" : Math.round(weit / 50) * 50 + " Metern"}: ${satz} Du bleibst auf der schnellsten Strecke.`);
+    KW.toast("Du bist trotzdem auf der schnellsten Strecke.");
   }
 }
 

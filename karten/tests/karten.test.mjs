@@ -182,17 +182,24 @@ test("Navigation: Fortschritt, nächste Abbiegung und Ansagen", () => {
   assert.ok(Math.abs(f.grad - 90) < 2);
   const n = naechste(v, f.entlang);
   assert.equal(n.schritt.name, "Hauptstraße"); assert.ok(Math.abs(n.bis - 500) < 15);
-  assert.equal(ansage(n.schritt, 300), "In 300 Metern rechts abbiegen auf Hauptstraße.");
-  assert.equal(ansage(null, 10), "Du hast dein Ziel erreicht.");
+  assert.equal(ansage(n.schritt, 300), "In 300 Metern rechts abbiegen in die Hauptstraße.");
+  assert.equal(ansage(n.schritt, 30, null, true), "Jetzt rechts in die Hauptstraße.");
+  assert.equal(ansage(null, 300, null, false, "rechts"), "In 300 Metern ist dein Ziel. Es liegt rechts.");
   assert.equal(kurzText(n.schritt), "Rechts · Hauptstraße");
   const gesagt = new Set();
-  assert.equal(faellig(900, "auto", gesagt), true);
+  assert.equal(faellig(900, "auto", gesagt), 1000);
   assert.equal(faellig(850, "auto", gesagt), false);
-  assert.equal(faellig(280, "auto", gesagt), true);
-  assert.equal(faellig(30, "auto", gesagt), true);
+  assert.equal(faellig(280, "auto", gesagt), 300);
+  assert.equal(faellig(100, "auto", gesagt, 10), false);   // bei 36 km/h noch kein „Jetzt“ nach 100 m
+  assert.equal(faellig(28, "auto", gesagt, 10), "jetzt");
   const g2 = new Set();
-  assert.equal(faellig(200, "auto", g2), true); // Start kurz vor der Abbiegung: gleich die 300-m-Ansage
+  assert.equal(faellig(200, "auto", g2), 300); // Start kurz vor der Abbiegung: gleich die 300-m-Ansage
   assert.equal(faellig(150, "auto", g2), false);
+  const g3 = new Set();
+  assert.equal(faellig(80, "auto", g3, 27), "jetzt");      // Autobahn-Tempo: „Jetzt“ kommt früher
+  const g4 = new Set();
+  assert.equal(faellig(150, "fuss", g4), 200);
+  assert.equal(faellig(10, "fuss", g4), "jetzt");
   // weit weg von der Route
   const weg = fortschritt(v, 48.01, 7.805);
   assert.ok(weg.neben > 1000);
@@ -201,12 +208,39 @@ test("Navigation: Fortschritt, nächste Abbiegung und Ansagen", () => {
 
 import { ansage as ansage2, pfeilVon } from "../navi.js";
 test("Ansagen für Kreisverkehr, Ampel, Seitenstraße und danach", () => {
-  assert.equal(ansage2({ typ: "kreisel", ausfahrt: 2, name: "B 3" }, 200), "In 200 Metern in den Kreisverkehr, dann die zweite Ausfahrt auf B 3.");
-  assert.equal(ansage2({ typ: "kreisel", ausfahrt: 3, name: "" }, 10), "Im Kreisverkehr die dritte Ausfahrt nehmen.");
-  assert.equal(ansage2({ typ: "abbiegen", dreh: 90, ampel: true, name: "Hauptstraße" }, 300), "In 300 Metern an der Ampel rechts abbiegen auf Hauptstraße.");
-  assert.equal(ansage2({ typ: "abbiegen", dreh: -90, ordinal: 2, name: "Bachweg" }, 200), "In 200 Metern die zweite Straße links auf Bachweg.");
-  assert.equal(ansage2({ typ: "abbiegen", dreh: -90, ordinal: 2, name: "Bachweg" }, 40), "In 40 Metern links abbiegen auf Bachweg.");
+  assert.equal(ansage2({ typ: "kreisel", ausfahrt: 2, name: "B 3" }, 200), "In 200 Metern in den Kreisverkehr, dann die zweite Ausfahrt auf die B 3.");
+  assert.equal(ansage2({ typ: "kreisel", ausfahrt: 3, name: "" }, 10, null, true), "Jetzt in den Kreisverkehr, die dritte Ausfahrt nehmen.");
+  assert.equal(ansage2({ typ: "abbiegen", dreh: 90, ampel: true, name: "Hauptstraße" }, 300), "In 300 Metern an der Ampel rechts abbiegen in die Hauptstraße.");
+  assert.equal(ansage2({ typ: "abbiegen", dreh: -90, ordinal: 2, name: "Bachweg" }, 200), "In 200 Metern die zweite Straße links in den Bachweg.");
+  assert.equal(ansage2({ typ: "abbiegen", dreh: -90, ordinal: 2, name: "Bachweg" }, 40, null, true), "Jetzt links in den Bachweg.");
+  assert.equal(ansage2({ typ: "abbiegen", dreh: 90, name: "Marktplatz" }, 30, null, true), "Jetzt rechts auf den Marktplatz.");
+  assert.equal(ansage2({ typ: "abbiegen", dreh: 90, name: "Am Mühlbach" }, 30, null, true), "Jetzt rechts in die Straße Am Mühlbach.");
   assert.equal(ansage2({ typ: "abbiegen", dreh: 90, bei: { art: "Tankstelle" }, name: "" }, 50, { typ: "abbiegen", dreh: -90 }), "In 50 Metern bei der Tankstelle rechts abbiegen. Danach gleich links.");
   assert.equal(ansage2({ typ: "abfahrt", name: "die Abfahrt Freiburg-Mitte", richtungZiel: "Titisee" }, 1000), "In 1 Kilometer die Abfahrt Freiburg-Mitte nehmen, Richtung Titisee.");
   assert.equal(pfeilVon({ typ: "kreisel" }), "⟳");
+});
+
+import { zielSeite } from "../navi.js";
+test("Ziel liegt rechts oder links", () => {
+  const nachOsten = [[48, 7.80], [48, 7.801]];
+  assert.equal(zielSeite(nachOsten, { lat: 47.99985, lon: 7.801 }), "rechts");  // südlich = rechts bei Fahrt nach Osten
+  assert.equal(zielSeite(nachOsten, { lat: 48.00015, lon: 7.801 }), "links");
+  assert.equal(zielSeite(nachOsten, { lat: 48, lon: 7.8012 }), "");             // genau vorne
+});
+
+import { meldungKurz, stueckAufRoute, typVon } from "../verkehr.js";
+test("Stau mit von–bis, Länge und eigener Art", () => {
+  const anschluss = { "teningen": [[48.12, 7.80]], "freiburg-nord": [[48.05, 7.81]] };
+  const roh = { warning: [{ identifier: "x", title: "A5 | Teningen - Freiburg-Nord", subtitle: "Basel -> Karlsruhe", description: ["Stau zwischen Teningen und Freiburg-Nord", "Unfall, 4 km Stau"], coordinate: { lat: "48.06", long: "7.81" }, delayTimeValue: "15" }] };
+  const [m] = meldungenLesen(roh, null, anschluss);
+  assert.equal(m.typ, "unfall"); assert.equal(m.stufe, "stau"); assert.equal(m.km, 4);
+  assert.equal(m.von.name, "Teningen"); assert.equal(m.bis.name, "Freiburg-Nord");
+  assert.equal(meldungKurz(m), "Stau auf der A 5 · 4 km · von Teningen bis Freiburg-Nord · +15 Min.");
+  assert.equal(m.ursache, "wegen eines Unfalls");
+  assert.equal(typVon("baustelle", "Bauarbeiten", false), "baustelle");
+  // Route nach Süden durch den Stau
+  const punkte = []; for (let i = 0; i <= 100; i++) punkte.push([48.15 - i * 0.002, 7.805]);
+  const v = vorbereiten({ punkte, schritte: [{ punkt: punkte[0] }] });
+  const stueck = stueckAufRoute(v, { ...m, lat: 48.05, lon: 7.805, von: { p: [48.12, 7.805] }, bis: { p: [48.05, 7.805] } });
+  assert.ok(stueck && stueck.length > 30 && stueck[0][0] <= 48.121 && stueck.at(-1)[0] >= 48.049);
 });

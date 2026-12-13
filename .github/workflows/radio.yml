@@ -1,0 +1,84 @@
+name: OMNIVIA Radio
+
+# Macht jeden Morgen gegen 6 Uhr die neue Sendung (radio/machen.py).
+# Die Tondateien liegen NICHT im Haupt-Zweig (sonst wird das Repo riesig), sondern im Zweig
+# „radio-ton“, der jedes Mal neu geschrieben wird (nur die letzten 7 Tage). Abgespielt werden sie
+# über jsDelivr, fest auf den Stand (Commit) des Tages.
+# Mit dem Geheimnis GEMINI_API_KEY (Settings → Secrets and variables → Actions) schreibt eine KI die Texte.
+
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: omnivia-radio
+  cancel-in-progress: false
+
+jobs:
+  sendung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Stimmen zwischenspeichern
+        continue-on-error: true
+        uses: actions/cache@v4
+        with:
+          path: .stimmen
+          key: piper-stimmen-radio-v1
+
+      - name: Bisherige Sendungen holen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git ls-remote --exit-code --heads origin radio-ton >/dev/null; then
+            git clone --quiet --depth 1 --branch radio-ton "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ton
+            rm -rf ton/.git
+          else
+            mkdir ton
+          fi
+
+      - name: Sendung machen
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          python3 -m pip install --quiet --upgrade pip
+          python3 -m pip install --quiet piper-tts
+          python3 radio/machen.py ton
+
+      - name: Ton speichern (Zweig radio-ton, nur der neueste Stand)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd ton
+          git init -q -b radio-ton
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf "Tondateien von OMNIVIA Radio – werden jeden Morgen neu geschrieben.\n" > LIESMICH.txt
+          git add -A
+          git commit -q -m "OMNIVIA Radio: Sendungen"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" radio-ton
+          echo "SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Sendeplan speichern
+        run: |
+          sed -i "s#\"TON_ADRESSE\"#\"https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${SHA}/\"#" radio/folgen.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add radio/folgen.json
+          git commit -q -m "OMNIVIA Radio: neue Sendung"
+          for i in 1 2 3; do
+            git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

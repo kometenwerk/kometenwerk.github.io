@@ -35,3 +35,14 @@
 .k-oeffnen{flex:none;text-decoration:none;font-size:1.1rem;padding:6px 10px;border-radius:10px;color:inherit}
 .k-schritte{margin:0;padding-left:22px;line-height:1.55}
 .k-schritte li{margin-bottom:6px}
+.k-an{color:#15803d;font-weight:600}
+@media (prefers-color-scheme:dark){.k-an{color:#4ade80}}
+.k-gut{background:#dcfce7;color:#14532d;border-radius:12px;padding:10px 12px;font-weight:600}
+@media (prefers-color-scheme:dark){.k-gut{background:#14532d;color:#dcfce7}}
+.k-qr{background:#fff;border-radius:16px;padding:10px;width:min(260px,80vw);margin:6px auto}
+.k-qr svg{display:block;width:100%;height:auto}
+.k-qrzeit{text-align:center;font-weight:600;margin:6px 0}
+.k-mehr{margin-top:12px}
+.k-mehr summary{cursor:pointer;font-weight:600}
+.k-mehr .k-schritte{margin-top:8px}
+.k-pwform .field{margin-bottom:10px}

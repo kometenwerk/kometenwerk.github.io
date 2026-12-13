@@ -9,7 +9,7 @@ const API = "https://verkehr.autobahn.de/o/autobahn";
 const DIENSTE = ["warning", "closure", "roadworks"];
 const BBOX = [47.4, 7.4, 48.75, 9.0];
 const ZIEL = new URL("../daten/verkehr.json", import.meta.url);
-const FELDER = ["identifier", "title", "subtitle", "description", "coordinate", "isBlocked", "display_type", "delayTimeValue", "abnormalTrafficType", "averageSpeed", "startTimestamp"];
+const FELDER = ["geometry", "identifier", "title", "subtitle", "description", "coordinate", "isBlocked", "display_type", "delayTimeValue", "abnormalTrafficType", "averageSpeed", "startTimestamp"];
 
 const roh = { warning: [], closure: [], roadworks: [] };
 let ok = 0;

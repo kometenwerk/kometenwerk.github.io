@@ -42,6 +42,50 @@
           }
         }
       }
+    },
+    "schluessel": {
+      "$cid": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('fchat/geraete/' + $cid + '/' + auth.uid).exists()",
+        ".validate": "newData.hasChildren(['s', 'iv', 'ct', 'n', 'zeit'])",
+        "s": {
+          ".validate": "newData.isString() && newData.val().length === 22"
+        },
+        "iv": {
+          ".validate": "newData.isString() && newData.val().length === 16"
+        },
+        "ct": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "n": {
+          ".validate": "newData.isNumber() && newData.val() >= 100000 && newData.val() <= 5000000"
+        },
+        "zeit": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "$sonst": {
+          ".validate": false
+        }
+      }
+    },
+    "uebergabe": {
+      "$h": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!newData.exists() || (!data.exists() && newData.child('bis').isNumber() && newData.child('bis').val() <= now + 600000))",
+        ".validate": "$h.matches(/^[a-f0-9]{64}$/) && newData.hasChildren(['iv', 'ct', 'bis'])",
+        "iv": {
+          ".validate": "newData.isString() && newData.val().length === 16"
+        },
+        "ct": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "bis": {
+          ".validate": "newData.isNumber()"
+        },
+        "$sonst": {
+          ".validate": false
+        }
+      }
     }
   }
 }

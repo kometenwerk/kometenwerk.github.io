@@ -98,16 +98,49 @@ export function kurzText(schritt) {
   return `${ort ? ort[0].toUpperCase() + ort.slice(1) + " " + w : w[0].toUpperCase() + w.slice(1)} · ${ziel}`;
 }
 
-/** Gesprochene Ansage, z. B. „In 300 Metern an der Ampel rechts abbiegen auf Hauptstraße. Danach gleich links.“ */
-export function ansage(schritt, bis, danach = null) {
-  const vorne = bis < 25 ? "Jetzt" : `In ${meterSprechen(bis)}`;
+/** Straßenname mit passendem Wort davor: „in die Bahnhofstraße“, „in den Mühlweg“, „auf die B 31“ */
+export function strasseMit(n) {
+  const name = sprechName(n).trim();
+  if (!name) return "";
+  const erst = name.split(", ")[0];
+  if (/^(A|B|L|K)\s?\d/.test(erst)) return `auf die ${name}`;
+  if (/^(Am|Im|An|Auf|Zum|Zur|In|Unter|Hinter|Vor|Beim|Bei|Über|Ob)\s/.test(erst)) return `in die Straße ${name}`;
+  if (/(straße|strasse|gasse|allee|chaussee|promenade|steige|brücke|zeile|halde|staffel|stiege|höhe|bahn)$/i.test(erst)) return `in die ${name}`;
+  if (/platz$/i.test(erst)) return `auf den ${name}`;
+  if (/(weg|ring|damm|pfad|graben|markt|kamp|steg|berg|hof|anger|stieg|rain|winkel|garten|bogen|kanal|wall)$/i.test(erst)) return `in den ${name}`;
+  return `auf ${name}`;
+}
+
+/** Liegt das Ziel rechts oder links vom Ende der Route? punkte = Route, ziel = {lat, lon} → "rechts" | "links" | "" */
+export function zielSeite(punkte, ziel) {
+  if (!punkte?.length || !ziel) return "";
+  const e = punkte[punkte.length - 1];
+  let v = null;
+  for (let i = punkte.length - 2; i >= 0; i--) if (abstand(punkte[i][0], punkte[i][1], e[0], e[1]) > 8) { v = punkte[i]; break; }
+  if (!v) return "";
+  const cos = Math.cos(e[0] * Math.PI / 180);
+  const dx = (e[1] - v[1]) * cos, dy = e[0] - v[0];         // Fahrtrichtung
+  const zx = (ziel.lon - e[1]) * cos, zy = ziel.lat - e[0]; // vom Routenende zum Ziel
+  if (abstand(e[0], e[1], ziel.lat, ziel.lon) < 4) return "";
+  const kreuz = dx * zy - dy * zx, lang = Math.hypot(dx, dy) * Math.hypot(zx, zy);
+  if (!lang || Math.abs(kreuz / lang) < 0.35) return "";   // fast genau vorne oder hinten: keine Seite
+  return kreuz > 0 ? "links" : "rechts";
+}
+
+/** Gesprochene Ansage. jetzt = letzte Ansage direkt an der Abbiegung („Jetzt rechts in die Hauptstraße.“) */
+export function ansage(schritt, bis, danach = null, jetzt = false, seite = "") {
+  const vorne = jetzt ? "Jetzt" : `In ${meterSprechen(bis)}`;
   let t;
-  if (!schritt) return bis < 25 ? "Du hast dein Ziel erreicht." : `${vorne} hast du dein Ziel erreicht.`;
-  const name = schritt.name ? ` auf ${sprechName(schritt.name)}` : "";
-  if (schritt.typ === "zwischenziel") return bis < 25 ? `Du hast dein Zwischenziel erreicht${schritt.name ? ": " + schritt.name : ""}.` : `${vorne} erreichst du dein Zwischenziel.`;
+  if (!schritt) {
+    const s = seite ? ` Es liegt ${seite}.` : "";
+    return jetzt ? `Du bist gleich da.${s}` : `In ${meterSprechen(bis)} ist dein Ziel.${s}`;
+  }
+  const wohin = strasseMit(schritt.name);
+  const name = wohin ? ` ${wohin}` : "";
+  if (schritt.typ === "zwischenziel") return jetzt ? `Du hast dein Zwischenziel erreicht${schritt.name ? ": " + schritt.name : ""}.` : `${vorne} erreichst du dein Zwischenziel.`;
   if (schritt.typ === "kreisel") {
     const aus = `die ${ORD[schritt.ausfahrt] || schritt.ausfahrt + "."} Ausfahrt`;
-    t = bis < 25 ? `Im Kreisverkehr ${aus} nehmen${name}.` : `${vorne} in den Kreisverkehr, dann ${aus}${name}.`;
+    t = jetzt ? `Jetzt in den Kreisverkehr, ${aus} nehmen${name}.` : `${vorne} in den Kreisverkehr, dann ${aus}${name}.`;
   } else if (schritt.typ === "abfahrt") {
     t = `${vorne} ${sprechName(schritt.name || "die Abfahrt")} nehmen${schritt.richtungZiel ? ", Richtung " + schritt.richtungZiel : ""}.`;
   } else if (schritt.typ === "auffahrt") {
@@ -115,7 +148,8 @@ export function ansage(schritt, bis, danach = null) {
   } else {
     const w = drehWort(schritt.dreh);
     if (!w || w === "geradeaus") t = `${vorne} geradeaus weiter${name}.`;
-    else if (w === "wenden") t = `${vorne} bitte wenden.`;
+    else if (w === "wenden") t = jetzt ? "Jetzt bitte wenden." : `${vorne} bitte wenden.`;
+    else if (jetzt) t = `Jetzt ${w}${name}.`;
     else {
       const o = wo(schritt, bis);
       t = o.startsWith("die ") ? `${vorne} ${o} ${w}${name}.` : `${vorne} ${o ? o + " " : ""}${w} abbiegen${name}.`;
@@ -165,19 +199,30 @@ export function wahrzeichen(schritte, pois) {
   }
 }
 
-/** Bei welchen Entfernungen wird angesagt? */
+/** Bei welchen Entfernungen wird angesagt? Die letzte Stufe ist „Jetzt“ – direkt an der Abbiegung. */
 export function ansageStufen(modus) {
-  return modus === "auto" ? [1000, 300, 40] : [200, 25];
+  return modus === "auto" ? [1000, 300, 0] : [200, 0];
 }
 
-/** Ist eine Ansage fällig? stufen = bereits gesagte Stufen für diesen Schritt (Set) */
+/** Ab wie vielen Metern kommt „Jetzt“? Kurz bevor man ankommt – je schneller, desto früher (ca. 3 Sekunden). */
+export function jetztGrenze(modus, tempo = 0) {
+  return modus === "auto" ? Math.min(90, Math.max(30, tempo * 3)) : modus === "rad" ? Math.max(15, tempo * 3) : 12;
+}
+
+/** Ist eine Ansage fällig? gesagt = bereits gesagte Stufen für diesen Schritt (Set).
+ *  Gibt false zurück oder die Stufe: "jetzt" für die letzte Ansage, sonst die Meter-Stufe. */
 export function faellig(bis, modus, gesagt, tempo = 0) {
   const stufen = ansageStufen(modus);
-  for (const s of stufen) {
-    if (gesagt.has(s)) continue;
-    // bei hohem Tempo etwas früher ansagen
-    const vor = s === 40 ? Math.max(40, tempo * 4) : s;
-    if (bis <= vor && (s === stufen[0] ? bis > stufen[1] : true)) { stufen.filter(x => x >= s).forEach(x => gesagt.add(x)); return true; }
+  const grenze = s => s === 0 ? jetztGrenze(modus, tempo) : s;
+  // von der dringendsten Stufe aus: die erste, in deren Bereich wir schon sind
+  for (let i = stufen.length - 1; i >= 0; i--) {
+    const s = stufen[i];
+    if (bis > grenze(s)) continue;
+    if (gesagt.has(s)) return false;
+    // die frühe Ansage nicht, wenn die nächste gleich danach kommt
+    if (i < stufen.length - 1 && bis <= grenze(stufen[i + 1]) * 1.2) return false;
+    stufen.filter(x => x >= s).forEach(x => gesagt.add(x));
+    return s === 0 ? "jetzt" : s;
   }
   return false;
 }

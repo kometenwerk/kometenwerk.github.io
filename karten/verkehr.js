@@ -10,15 +10,14 @@ const DIENSTE = { warning: "warning", closure: "closure", roadworks: "roadworks"
 
 function zahl(x) { const n = parseFloat(String(x ?? "").replace(",", ".")); return Number.isFinite(n) ? n : null; }
 
-/** Macht aus den Rohdaten der Autobahn-API eine einfache Liste. bbox = [süd, west, nord, ost] */
-/** Fahrtrichtung in Grad aus „A5 | Teningen - Freiburg-Nord“ (der Titel nennt die Stellen in Fahrtrichtung). */
-export function fahrtRichtung(titel, lat, lon, anschluss) {
-  if (!anschluss) return null;
+/** Die beiden Stellen aus „A5 | Teningen - Freiburg-Nord“ (in Fahrtrichtung) mit Lage, soweit bekannt. */
+export function stellenAusTitel(titel, lat, lon, anschluss) {
   const teil = String(titel || "").split("|")[1];
   if (!teil) return null;
-  const [a, b] = teil.split(/\s+-\s+/);
+  const [a, b] = teil.split(/\s+-\s+/).map(x => x && x.trim());
   if (!a || !b) return null;
-  const naechster = name => {
+  const finden = name => {
+    if (!anschluss) return null;
     const n = norm(name.replace(/\(.*?\)/g, "").replace(/^(AS|AK|AD|Rastanlage|Raststätte|Rasthof|Parkplatz|Tank- und Rastanlage)\s+/i, ""));
     const liste = anschluss[n] || anschluss[n.replace(/ /g, "")] || Object.entries(anschluss).find(([k]) => k.replace(/ /g, "") === n.replace(/ /g, ""))?.[1];
     if (!liste) return null;
@@ -26,11 +25,58 @@ export function fahrtRichtung(titel, lat, lon, anschluss) {
     for (const p of liste) { const d = abstand(lat, lon, p[0], p[1]); if (d < bd) { bd = d; best = p; } }
     return best;
   };
-  const pa = naechster(a), pb = naechster(b);
-  if (!pa || !pb || abstand(pa[0], pa[1], pb[0], pb[1]) < 200) return null;
+  const kurz = x => x.replace(/\(.*?\)/g, "").replace(/^(AS|AK|AD)\s+/i, "").trim();
+  return { von: { name: kurz(a), p: finden(a) }, bis: { name: kurz(b), p: finden(b) } };
+}
+
+/** Fahrtrichtung in Grad aus „A5 | Teningen - Freiburg-Nord“ (der Titel nennt die Stellen in Fahrtrichtung). */
+export function fahrtRichtung(titel, lat, lon, anschluss) {
+  const st = stellenAusTitel(titel, lat, lon, anschluss);
+  if (!st || !st.von.p || !st.bis.p) return null;
+  const pa = st.von.p, pb = st.bis.p;
+  if (abstand(pa[0], pa[1], pb[0], pb[1]) < 200) return null;
   return richtung(pa[0], pa[1], pb[0], pb[1]);
 }
 
+/** Was genau ist los? Für eigene Zeichen und Ansagen. */
+export function typVon(art, text, gesperrt) {
+  if (gesperrt) return "sperrung";
+  if (/unfall/i.test(text)) return "unfall";
+  if (/glätte|glatteis|schneeglätte|eisglätte|schnee|eis\b/i.test(text)) return "glaette";
+  if (/gegenst(a|ä)nd|ladung|verlorene/i.test(text)) return "gegenstand";
+  if (/pannen|liegengeblieben|defekt/i.test(text)) return "panne";
+  if (art === "baustelle") return "baustelle";
+  if (art === "sperrung") return "einschraenkung";
+  if (art === "stau") return "stau";
+  return "warnung";
+}
+
+/** Wie schlimm? gesperrt › stau › zaeh › stockend (für die Farbe auf der Straße) */
+export function stufeVon(m, text) {
+  if (m.gesperrt) return "gesperrt";
+  if (m.art === "baustelle") return "baustelle";
+  if (/stockend/i.test(text) && !/stau\b/i.test(text)) return "stockend";
+  if (/zähfließend|zaehfliessend|dichter verkehr/i.test(text) && !/stau\b/i.test(text)) return "zaeh";
+  if (m.art === "stau") return "stau";
+  return "";
+}
+
+const URSACHE = [[/unfall/i, "wegen eines Unfalls"], [/pannen|liegengeblieben/i, "wegen eines Pannenfahrzeugs"], [/gegenst(a|ä)nd|ladung/i, "wegen Gegenständen auf der Fahrbahn"],
+  [/glätte|glatteis|schnee/i, "wegen Glätte"], [/baustelle|bauarbeiten|arbeiten/i, "wegen einer Baustelle"], [/verkehrsaufkommen|berufsverkehr|überlastung/i, "wegen viel Verkehr"]];
+export function ursacheVon(text) { for (const [r, t] of URSACHE) if (r.test(text)) return t; return ""; }
+
+/** Linie der Meldung aus der API (GeoJSON-LineString [lon, lat]) → [[lat, lon], …] */
+function linieLesen(g) {
+  try {
+    const geo = typeof g === "string" ? JSON.parse(g) : g;
+    const c = geo?.type === "LineString" ? geo.coordinates : geo?.type === "MultiLineString" ? geo.coordinates.flat() : null;
+    if (!Array.isArray(c) || c.length < 2) return null;
+    const out = c.map(x => [+x[1], +x[0]]).filter(x => Number.isFinite(x[0]) && Number.isFinite(x[1]));
+    return out.length >= 2 ? out : null;
+  } catch { return null; }
+}
+
+/** Macht aus den Rohdaten der Autobahn-API eine einfache Liste. bbox = [süd, west, nord, ost] */
 export function meldungenLesen(roh, bbox, anschluss = null) {
   const out = [];
   for (const [dienst, liste] of Object.entries(roh || {})) {
@@ -45,16 +91,63 @@ export function meldungenLesen(roh, bbox, anschluss = null) {
       let art = dienst === "closure" ? "sperrung" : dienst === "roadworks" ? "baustelle" : "warnung";
       if (dienst === "warning" && (/stau|stockend|zähfließend/i.test(text) || m.abnormalTrafficType)) art = "stau";
       const strasse = (String(m.title || "").match(/^\s*(A\s?\d+|B\s?\d+)/) || [])[1]?.replace(" ", "") || "";
-      out.push({
+      const kmT = text.match(/(\d+(?:[.,]\d+)?)\s*km\b/i);
+      const st = stellenAusTitel(m.title, lat, lon, anschluss);
+      const x = {
         id: m.identifier || `${dienst}-${lat}-${lon}`, art, lat, lon, gesperrt,
         minuten: minuten ?? (art === "stau" ? 10 : art === "baustelle" ? 0.5 : 0),
         titel: String(m.title || "").replace(/\s*\|\s*/g, ": ").trim(), richtung: String(m.subtitle || "").replace("->", "→").trim(),
         text: (Array.isArray(m.description) ? m.description : [m.description]).filter(Boolean).slice(0, 6).join(" ").replace(/\s+/g, " ").trim(),
         strasse, radius: gesperrt ? 250 : 500, grad: fahrtRichtung(m.title, lat, lon, anschluss),
-      });
+        km: kmT && art !== "baustelle" ? Math.min(40, parseFloat(kmT[1].replace(",", "."))) : null,
+        von: st?.von || null, bis: st?.bis || null, linie: linieLesen(m.geometry),
+        ursache: ursacheVon(text),
+      };
+      x.typ = typVon(art, text, gesperrt);
+      x.stufe = stufeVon(x, text);
+      out.push(x);
     }
   }
   return out;
+}
+
+const STUFE_WORT = { gesperrt: "Gesperrt", stau: "Stau", zaeh: "Zähfließend", stockend: "Stockender Verkehr", baustelle: "Baustelle" };
+/** Kurzer Text für das Kästchen: „Stau 4 km · von Teningen bis Freiburg-Nord · +15 Min.“ */
+export function meldungKurz(m) {
+  const teile = [];
+  const wort = STUFE_WORT[m.stufe] || ({ unfall: "Unfall", panne: "Pannenfahrzeug", gegenstand: "Gegenstand auf der Fahrbahn", glaette: "Glätte", einschraenkung: "Einschränkung" }[m.typ]) || "Meldung";
+  teile.push(`${wort}${m.strasse ? " auf der " + m.strasse.replace(/^([AB])(\d)/, "$1 $2") : ""}${m.km ? " · " + String(m.km).replace(".", ",") + " km" : ""}`);
+  if (m.von?.name && m.bis?.name) teile.push(`von ${m.von.name} bis ${m.bis.name}`);
+  if (m.minuten >= 1 && m.art === "stau") teile.push(`+${Math.round(m.minuten)} Min.`);
+  return teile.join(" · ");
+}
+
+/** Wo liegt die Meldung auf der Route? → Meter ab Start (oder null). v = vorbereitete Navi-Route */
+export function lageAufRoute(v, m, weite = 400) {
+  let best = -1, bd = weite;
+  for (let i = 0; i < v.punkte.length; i++) {
+    const p = v.punkte[i];
+    if (Math.abs(p[0] - m.lat) > 0.01) continue;
+    const d = abstand(p[0], p[1], m.lat, m.lon);
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best < 0 ? null : v.d[best];
+}
+
+/** Stück der Route, auf dem die Meldung gilt (von–bis), als Linie [[lat, lon], …]. v = vorbereitete Route (punkte, d) */
+export function stueckAufRoute(v, m) {
+  const lage = p => p ? lageAufRoute(v, { lat: p[0], lon: p[1] }, 1500) : null;
+  let a = lage(m.von?.p), b = lage(m.bis?.p);
+  const hier = lageAufRoute(v, m);
+  if (hier === null) return null;
+  // Stelle der Meldung ist meist das Ende des Staus: Länge rückwärts, wenn von/bis fehlen
+  if (a === null || b === null || b <= a || b - a > 40000) {
+    if (!m.km) return null;
+    a = Math.max(0, hier - m.km * 1000); b = hier;
+  }
+  const out = [];
+  for (let i = 0; i < v.punkte.length; i++) if (v.d[i] >= a && v.d[i] <= b) out.push(v.punkte[i]);
+  return out.length >= 2 ? out : null;
 }
 
 /** Lädt die Meldungen: erst direkt bei der Autobahn GmbH, sonst die Kopie, die GitHub regelmäßig holt. */
