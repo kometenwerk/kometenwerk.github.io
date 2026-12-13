@@ -1,6 +1,168 @@
 {
- "stand": null,
- "ton": "",
+ "stand": "2026-12-13T20:40:14+01:00",
+ "ton": "https://cdn.jsdelivr.net/gh/kometenwerk/kometenwerk.github.io@663c2f52246059e51177ad544bf4b03ba45b4ea3/",
  "hinweis": "Wird jeden Morgen von GitHub neu gemacht – nicht von Hand ändern.",
- "folgen": []
+ "folgen": [
+  {
+   "datum": "2026-12-13",
+   "titel": "OMNIVIA Radio am Sonntag, 13. Dezember",
+   "ki": false,
+   "ganz": {
+    "datei": "2026-12-13/ganz.mp3",
+    "dauer": 149.1
+   },
+   "teile": [
+    {
+     "id": "nachrichten",
+     "titel": "Nachrichten",
+     "wer": "nova",
+     "quellen": [
+      {
+       "name": "tagesschau",
+       "titel": "Sind die Migrationspläne der AfD in Sachsen-Anhalt rechtlich zulässig?",
+       "link": "https://www.tagesschau.de/inland/innenpolitik/afd-sachsen-anhalt-migration-102.html"
+      },
+      {
+       "name": "tagesschau",
+       "titel": "\"Ein Colt für alle Fälle\"-Star Lee Majors ist tot",
+       "link": "https://www.tagesschau.de/kultur/lee-majors-gestorben-100.html"
+      },
+      {
+       "name": "tagesschau",
+       "titel": "Papst will sieben neue Kardinäle ernennen",
+       "link": "https://www.tagesschau.de/ausland/europa/papst-kardinaele-100.html"
+      },
+      {
+       "name": "tagesschau",
+       "titel": "McAdenville: Eine ganze Stadt leuchtet für Weihnachten",
+       "link": "https://www.tagesschau.de/ausland/amerika/usa-weihnachten-christmas-town-100.html"
+      },
+      {
+       "name": "tagesschau",
+       "titel": "Schnee und Glätte: Tote und viele Verletzte bei Busunfall",
+       "link": "https://www.tagesschau.de/inland/gesellschaft/schnee-unfaelle-100.html"
+      },
+      {
+       "name": "tagesschau",
+       "titel": "Israels Regierung plant Untersuchung des 7. Oktobers",
+       "link": "https://www.tagesschau.de/ausland/asien/eisenkot-israel-untersuchungskommission-7-oktober-100.html"
+      }
+     ],
+     "datei": "2026-12-13/nachrichten.mp3",
+     "dauer": 43.9,
+     "text": "Guten Morgen, hier ist OMNIVIA Radio. Heute ist Sonntag, der 13. Dezember. Alle Stimmen hier sind Computerstimmen. Los geht's mit den Nachrichten. Die Schlagzeilen. Sind die Migrationspläne der AfD in Sachsen-Anhalt rechtlich zulässig? So berichtet tagesschau. … \"Ein Colt für alle Fälle\"-Star Lee Majors ist tot. So berichtet tagesschau. … Papst will sieben neue Kardinäle ernennen. So berichtet tagesschau. … McAdenville: Eine ganze Stadt leuchtet für Weihnachten. So berichtet tagesschau. … Schnee und Glätte: Tote und viele Verletzte bei Busunfall. So berichtet tagesschau. … Israels Regierung plant Untersuchung des 7. Oktobers. So berichtet tagesschau."
+    },
+    {
+     "id": "wetter",
+     "titel": "Wetter",
+     "wer": "nova",
+     "datei": "2026-12-13/wetter.mp3",
+     "dauer": 35.7,
+     "text": "Das Wetter für heute. Freiburg: Regenschauer, 3 bis 8 Grad. Stuttgart: Regenschauer, 1 bis 9 Grad. Berlin: Regenschauer, minus 1 bis 1 Grad. Hamburg: Regenschauer, 0 bis 8 Grad. München: Regenschauer, 0 bis 6 Grad. Köln: leichter Regen, 4 bis 10 Grad. Und ein Blick nach Europa: Wien 7 Grad, Regenschauer. Zürich 7 Grad, Regenschauer. Paris 12 Grad, Regenschauer. London 11 Grad, leichter Regen. Rom 12 Grad, bedeckt. Palma 17 Grad, neblig."
+    },
+    {
+     "id": "wissen",
+     "titel": "Wissen in 3 Minuten: Wie funktioniert GPS?",
+     "wer": "thorsten",
+     "datei": "2026-12-13/wissen.mp3",
+     "dauer": 44.6,
+     "text": "Hey, hier ist Thorsten mit Wissen in drei Minuten. Heute: Wie funktioniert GPS? Hoch über uns kreisen etwa dreißig GPS-Satelliten um die Erde. Jeder von ihnen hat eine extrem genaue Uhr an Bord und funkt ständig: Ich bin hier, und es ist genau jetzt. Dein Handy empfängt diese Signale. Weil Funkwellen eine kleine Zeit brauchen, bis sie ankommen, kann das Handy ausrechnen, wie weit jeder Satellit entfernt ist. Kennt es den Abstand zu einem Satelliten, weiß es: Ich bin irgendwo auf einer riesigen Kugel um ihn herum. Mit vier Satelliten schneiden sich diese Kugeln an einem einzigen Punkt, und das ist dein Standort. Das Spannende: Eine Millionstel Sekunde Fehler bei der Uhr wären schon dreihundert Meter daneben. Deshalb sind die Uhren in den Satelliten so genau. Übrigens: Auch OMNIVIA Karten benutzt genau das, wenn das Navi dir sagt: Jetzt rechts."
+    },
+    {
+     "id": "ecke",
+     "titel": "OMNIVIA-Ecke: Krawallzoo",
+     "wer": "thorsten",
+     "datei": "2026-12-13/ecke.mp3",
+     "dauer": 18.0,
+     "text": "Und jetzt die OMNIVIA-Ecke. Heute stelle ich dir Krawallzoo vor. Das steckt drin: Tier-Arena, 6 Spielmodi und Mit Freunden. Kostenlos und ohne Werbung, auf kometenwerk punkt github punkt io. Das war OMNIVIA Radio für heute. Morgen früh gibt es die nächste Sendung. Mach's gut!"
+    }
+   ],
+   "wetter": [
+    {
+     "ort": "Freiburg",
+     "wetter": "Regenschauer",
+     "max": 8,
+     "min": 3,
+     "regen": 70
+    },
+    {
+     "ort": "Stuttgart",
+     "wetter": "Regenschauer",
+     "max": 9,
+     "min": 1,
+     "regen": 90
+    },
+    {
+     "ort": "Berlin",
+     "wetter": "Regenschauer",
+     "max": 1,
+     "min": -1,
+     "regen": 100
+    },
+    {
+     "ort": "Hamburg",
+     "wetter": "Regenschauer",
+     "max": 8,
+     "min": 0,
+     "regen": 100
+    },
+    {
+     "ort": "München",
+     "wetter": "Regenschauer",
+     "max": 6,
+     "min": 0,
+     "regen": 100
+    },
+    {
+     "ort": "Köln",
+     "wetter": "leichter Regen",
+     "max": 10,
+     "min": 4,
+     "regen": 100
+    },
+    {
+     "ort": "Wien",
+     "wetter": "Regenschauer",
+     "max": 7,
+     "min": 4,
+     "regen": 100
+    },
+    {
+     "ort": "Zürich",
+     "wetter": "Regenschauer",
+     "max": 7,
+     "min": 1,
+     "regen": 98
+    },
+    {
+     "ort": "Paris",
+     "wetter": "Regenschauer",
+     "max": 12,
+     "min": 8,
+     "regen": 75
+    },
+    {
+     "ort": "London",
+     "wetter": "leichter Regen",
+     "max": 11,
+     "min": 7,
+     "regen": 100
+    },
+    {
+     "ort": "Rom",
+     "wetter": "bedeckt",
+     "max": 12,
+     "min": -1,
+     "regen": 28
+    },
+    {
+     "ort": "Palma",
+     "wetter": "neblig",
+     "max": 17,
+     "min": 4,
+     "regen": 0
+    }
+   ]
+  }
+ ]
 }
