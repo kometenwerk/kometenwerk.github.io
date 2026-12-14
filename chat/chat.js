@@ -67,9 +67,7 @@
       $("lade").textContent = "Dein Browser erlaubt hier keinen Speicher. Öffne FIDELIA Chat bitte nicht im privaten Modus.";
       return;
     }
-    if ((!ich || !priv) && /neu=/.test(location.hash)) { ich = null; if (await uebergabeAusHash()) return; }
-    if (!ich || !priv) { startSeite(); if (/anmelden/.test(location.hash)) zurueckholenFenster(); return; }
-    if (/neu=/.test(location.hash)) uebergabeAusHash();
+    if (!ich || !priv) { startSeite(); return; }
     if (!ich.codeOk) { startSeite(3); return; }
     (await L.alle("kontakte")).forEach(function (k) { kontakte[k.cid] = k; });
     sofieAnlegen();
@@ -77,6 +75,7 @@
     Object.keys(nachrichten).forEach(function (c) { nachrichten[c].sort(function (a, b) { return a.zeit - b.zeit; }); });
     seite("seiteListe"); $("knopfEinst").hidden = false; liste(); stummAnzeigen();
     verbinden();
+    if (einladung) codeEinloesen(einladung);
     teilenPruefen();
     schreibenPruefen();
   }
@@ -212,7 +211,8 @@
       h = '<div class="onb-hero"><div class="onb-logo" aria-hidden="true"><span class="b1">💬</span><span class="b2">🔒</span></div><h2>Chatten ohne<br>Telefonnummer</h2><p>Mit Familie und Freunden – verschlüsselt, ohne Werbung.</p></div>' +
         '<div class="onb-chips"><span>🙈 Keine Nummer</span><span>🤝 Nur Leute, die du kennst</span><span>🔒 Ende-zu-Ende</span></div>' +
         (einladung ? '<div class="onb-einl">🎉 <b>Du wurdest eingeladen!</b> Leg dir ein Konto an – die Kontaktanfrage geht danach automatisch raus.</div>' : '<div class="onb-einl leise">Leg einfach los. Fremde können dich trotzdem nicht anschreiben – nur Leute, denen du deinen Kontakt-Code gibst und die du annimmst.</div>') +
-        '<div class="knoepfe"><button class="btn primary gross" type="button" data-s="1">Los geht\'s</button><button class="btn" type="button" data-s="zurueck">Ich habe schon ein Konto</button></div>';
+        '<div class="knoepfe"><a class="btn primary gross" href="' + kontoLink("erstellen") + '">Konto erstellen</a><a class="btn" href="' + kontoLink("anmelden") + '">Anmelden</a></div>' +
+        '<p class="muted klein" style="text-align:center">Dein OMNIVIA-Konto gilt für alle OMNIVIA-Apps.</p>';
     } else if (n === 1) {
       h = punkte(1) + '<h2 class="onb-titel">Wie sollen dich deine Freunde sehen?</h2>' +
         '<label class="field"><span>Dein Spitzname</span><input class="inp gross" id="oName" maxlength="30" autocomplete="nickname" value="' + esc(onb.name) + '" placeholder="z. B. Luki oder Mia"></label>' +
@@ -245,7 +245,6 @@
   $("onb").addEventListener("click", function (e) { var b = e.target.closest("[data-s]"); if (b) weiter(b.dataset.s, b); });
   function onbFehler(text) { var f = $("oFehler"); if (!f) { KW.toast(text); return; } f.hidden = false; f.innerHTML = text; f.classList.remove("wackel"); void f.offsetWidth; f.classList.add("wackel"); }
   async function weiter(s, knopf) {
-    if (s === "zurueck") { zurueckholenFenster(); return; }
     if (s === "kopie") { if (navigator.clipboard) navigator.clipboard.writeText(ich.code).then(function () { KW.toast("Kopiert – füge ihn an einem sicheren Ort ein."); }); return; }
     if (s === "einladen") { fertigZurListe(); plusFenster("zeigen"); return; }
     if (s === "chats") { fertigZurListe(); return; }
@@ -266,6 +265,11 @@
       return;
     }
     var n = +s; if (!isNaN(n)) schrittZeigen(n, n < onb.schritt);
+  }
+  /* Anmelden und Konto erstellen passieren auf der Konto-Seite – danach geht es hierher zurück (mit Einladung) */
+  function kontoLink(art) {
+    var zurueck = "../chat/" + location.search + (einladung ? "#k=" + einladung.k + "." + einladung.fp : "");
+    return "../konto/" + location.search + "#" + art + "&zurueck=" + encodeURIComponent(zurueck);
   }
   function fertigZurListe() { seite("seiteListe"); $("knopfEinst").hidden = false; liste(); if (!abos.length) verbinden(); }
   function konfetti() {
@@ -313,112 +317,6 @@
         w.querySelector("#cKopie").onclick = function () { navigator.clipboard && navigator.clipboard.writeText(ich.code).then(function () { KW.toast("Kopiert."); }); };
         w.querySelector("#cWeiter").onclick = zu;
       });
-  }
-
-  /* Konto mit dem Wiederherstellungs-Code auf dieses Gerät holen (auch nach Passwort oder QR-Code) */
-  async function mitCodeZurueck(code) {
-    await server();
-    var t = await B.hol("tresor/" + (await K.tresorName(code)));
-    if (!t) throw new Error("Zu diesem Code gibt es kein Konto.");
-    var inhalt = await K.tresorAuf(code, t).catch(function () { throw new Error("Der Code passt nicht."); });
-    await B.setz("geraete/" + inhalt.cid + "/" + B.uid, await K.schloss(code));
-    var p = await B.hol("nutzer/" + inhalt.cid);
-    if (!p) throw new Error("Das Konto gibt es nicht mehr.");
-    priv = await K.privatImport(inhalt.priv, false);
-    ich = { cid: inhalt.cid, name: p.name, em: p.em, farbe: p.farbe, bild: null, bildV: 0, ek: p.ek, fp: p.fp, code: code, codeOk: true, lesen: true, angelegt: Date.now() };
-    await L.leg("ich", priv, "priv"); await speichereIch();
-    zu(); seite("seiteListe"); $("knopfEinst").hidden = false; liste(); verbinden();
-    KW.toast("Willkommen zurück, " + p.name + "! Du bist jetzt in allen OMNIVIA-Apps angemeldet.");
-    if (/dann=konto/.test(location.search + location.hash)) setTimeout(function () { location.href = "../konto/" + (window.FC && FC.DEMO ? "?demo=" + FC.DEMO : ""); }, 1200);
-  }
-
-  /* „Ich habe schon ein Konto“: OMNIVIA-ID + Passwort, QR-Code vom anderen Gerät oder Wiederherstellungs-Code */
-  var anmeldeArt = "passwort";
-  function zurueckholenFenster(art) {
-    anmeldeArt = art || anmeldeArt;
-    oeffne('<h2>Anmelden</h2><div class="tabs" role="tablist">' +
-      '<button type="button" role="tab" data-z="passwort" aria-selected="' + (anmeldeArt === "passwort") + '">🆔 ID + Passwort</button>' +
-      '<button type="button" role="tab" data-z="qr" aria-selected="' + (anmeldeArt === "qr") + '">📷 QR-Code</button>' +
-      '<button type="button" role="tab" data-z="code" aria-selected="' + (anmeldeArt === "code") + '">🔑 Code</button></div>' +
-      '<div id="zInhalt" style="margin-top:14px"></div>' +
-      '<div class="sheet-foot"><button class="btn" type="button" id="zAbbr">Abbrechen</button><span class="sp"></span><button class="btn primary" type="button" id="zOk">Anmelden</button></div>',
-      function (w) {
-        w.querySelector("#zAbbr").onclick = zu;
-        w.querySelectorAll("[data-z]").forEach(function (b) { b.onclick = function () { kameraAus(); zurueckholenFenster(b.dataset.z); }; });
-        var el = w.querySelector("#zInhalt"), ok = w.querySelector("#zOk");
-        async function los(holen) {
-          ok.disabled = true; var alt = ok.textContent; ok.textContent = "Einen Moment …";
-          try { await mitCodeZurueck(await holen()); }
-          catch (e) { ok.disabled = false; ok.textContent = alt; KW.toast(e.message || fehlerText(e)); }
-        }
-        if (anmeldeArt === "passwort") {
-          el.innerHTML = '<label class="field"><span>Deine OMNIVIA-ID</span><input class="inp" id="zId" placeholder="lena@omnivia" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus></label>' +
-            '<label class="field"><span>Passwort</span><input class="inp" id="zPw" type="password" autocomplete="current-password"></label>' +
-            '<label class="hak"><input type="checkbox" id="zZeig"> Passwort zeigen</label>' +
-            '<p class="muted" style="font-size:.88rem">Noch kein Passwort? Das legst du im <b>OMNIVIA-Konto</b> fest, wenn du angemeldet bist. Bis dahin: QR-Code oder Wiederherstellungs-Code.</p>';
-          el.querySelector("#zZeig").onchange = function () { el.querySelector("#zPw").type = this.checked ? "text" : "password"; };
-          var abschicken = function () {
-            if (!window.OKONTO) { KW.toast("Das Konto lädt noch – versuch es gleich nochmal."); return; }
-            ok.textContent = "Prüfe Passwort …";
-            los(async function () { var r = await OKONTO.mitPasswort(el.querySelector("#zId").value, el.querySelector("#zPw").value); return r.code; });
-          };
-          ok.onclick = abschicken;
-          el.querySelector("#zPw").onkeydown = function (e) { if (e.key === "Enter") abschicken(); };
-        } else if (anmeldeArt === "qr") {
-          ok.hidden = true;
-          el.innerHTML = '<p>Öffne auf deinem <b>anderen Gerät</b> das OMNIVIA-Konto und tippe auf <b>„📱 Neues Gerät verbinden“</b>. Dann scanne den QR-Code – hier oder mit der normalen Kamera-App.</p>' +
-            '<video id="kamera" playsinline muted aria-label="Kamerabild"></video><p class="muted" id="scanInfo" style="text-align:center;font-size:.9rem">Halte die Kamera auf den QR-Code.</p>';
-          kameraScan(el, function (text) {
-            var u = OKONTO.uebergabeAusText(text);
-            if (!u) return false;
-            los(function () { return OKONTO.uebergabeHolen(u); });
-            return true;
-          });
-        } else {
-          el.innerHTML = '<p>Gib deinen Wiederherstellungs-Code ein.</p>' +
-            '<label class="field"><span>Code (20 Zeichen)</span><input class="inp" id="zCode" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" autofocus></label>' +
-            '<p class="muted" style="font-size:.88rem">Deine Kontakte kommen zurück. Alte Nachrichten lagen nur auf dem alten Handy und sind dort geblieben.</p>';
-          ok.onclick = function () {
-            var code = K.codeSauber(el.querySelector("#zCode").value);
-            if (!code) { KW.toast("Der Code hat 20 Zeichen – prüf ihn nochmal."); return; }
-            los(function () { return Promise.resolve(code); });
-          };
-        }
-      });
-  }
-
-  /* Kamera: ruft fund(text) für jeden erkannten QR-Code auf; gibt fund true zurück, ist Schluss */
-  function kameraScan(el, fund) {
-    var video = el.querySelector("#kamera"), info = el.querySelector("#scanInfo");
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { video.hidden = true; info.textContent = "Dein Browser kann hier keine Kamera benutzen. Scanne den QR-Code mit der Kamera-App deines Handys."; return; }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }).then(function (s) {
-      kameraStrom = s; video.srcObject = s; video.play().catch(function () {});
-      var leser = null, c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true });
-      if ("BarcodeDetector" in window) { try { leser = new window.BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { leser = null; } }
-      if (!leser && !window.jsQR) { var sk = document.createElement("script"); sk.src = "../shared/vendor/qr/jsQR.js"; document.head.appendChild(sk); }
-      var pruef = function (text) { if (fund(text)) kameraAus(); };
-      kameraTimer = setInterval(function () {
-        if (!video.videoWidth) return;
-        if (leser) { leser.detect(video).then(function (r) { if (r && r[0]) pruef(r[0].rawValue); }).catch(function () {}); return; }
-        if (!window.jsQR) return;
-        var w = Math.min(640, video.videoWidth), h = Math.round(video.videoHeight * w / video.videoWidth);
-        c.width = w; c.height = h; g.drawImage(video, 0, 0, w, h);
-        var r = window.jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
-        if (r) pruef(r.data);
-      }, 300);
-    }).catch(function () { video.hidden = true; info.textContent = "Kein Zugriff auf die Kamera. Erlaube die Kamera – oder scanne mit der Kamera-App deines Handys."; });
-  }
-
-  /* QR-Code vom anderen Gerät als Link geöffnet: #neu=… */
-  async function uebergabeAusHash() {
-    var u = window.OKONTO && OKONTO.uebergabeAusText(location.hash);
-    if (!u) return false;
-    history.replaceState(null, "", location.pathname + location.search + (/dann=konto/.test(location.hash) ? "#dann=konto" : ""));
-    if (ich) { KW.toast("Du bist auf diesem Gerät schon angemeldet."); return false; }
-    startSeite();
-    oeffne('<h2>Anmelden …</h2><p>Ich verbinde dieses Gerät mit deinem Konto.</p>');
-    try { await mitCodeZurueck(await OKONTO.uebergabeHolen(u)); return true; }
-    catch (e) { zu(); KW.toast(e.message || fehlerText(e)); zurueckholenFenster("qr"); return true; }
   }
 
   /* Profilbild verschlüsselt an alle Kontakte schicken, die es noch nicht haben */

@@ -1,6 +1,6 @@
 // Offline-Speicher für OMNIVIA-Konto
-const V = "kw-konto-2026-12-13";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "app.js", "app.css", "icons/icon-192.png", "icons/icon-512.png", "../shared/kw.css", "../shared/kw.js", "../shared/teilen.js", "../shared/marken/omnivia-zeichen.webp", "../shared/fonts/fonts.css", "../shared/fonts/space-grotesk-latin-400-normal.woff2", "../shared/fonts/space-grotesk-latin-500-normal.woff2", "../shared/fonts/space-grotesk-latin-600-normal.woff2", "../shared/konto.js", "../shared/vendor/qr/qrcode.js"];
+const V = "kw-konto-2026-12-14";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "app.js", "app.css", "icons/icon-192.png", "icons/icon-512.png", "../shared/kw.css", "../shared/kw.js", "../shared/teilen.js", "../shared/marken/omnivia-zeichen.webp", "../shared/fonts/fonts.css", "../shared/fonts/space-grotesk-latin-400-normal.woff2", "../shared/fonts/space-grotesk-latin-500-normal.woff2", "../shared/fonts/space-grotesk-latin-600-normal.woff2", "../shared/konto.js", "anmelden.js", "../chat/krypto.js", "../chat/speicher.js", "../shared/vendor/qr/qrcode.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("kw-konto-") && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

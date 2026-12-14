@@ -1,5 +1,5 @@
 .kw-main{max-width:640px;margin:0 auto}
-.card{margin-bottom:14px}
+.card{margin-bottom:14px;padding:16px 18px}
 .card h2{font-size:1.1rem;margin:0 0 10px}
 .r-kopf{padding:18px;background:linear-gradient(135deg,var(--app),#4c0519);color:#fff;border:0}
 .r-kopf h2{font-size:1.35rem;color:#fff}

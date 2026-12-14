@@ -8,24 +8,184 @@
 
   function wann(t) { return t ? new Date(t).toLocaleString("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : ""; }
 
+  // Wohin nach dem Anmelden? (z. B. zurück in den Chat) – nur Seiten dieser Website
+  function zurueckZiel() {
+    var m = location.hash.match(/zurueck=([^&]+)/), z = m ? decodeURIComponent(m[1]) : "";
+    return /^\.\.\/[a-z0-9-]+\/[^\s:]*$/.test(z) && z.indexOf("//") < 0 ? z : "";
+  }
+  var ZIEL = zurueckZiel(), ansicht = /erstellen/.test(location.hash) ? "erstellen" : "anmelden";
+
   async function start() {
     app.innerHTML = '<p class="muted">Konto wird geladen …</p>';
     ich = await O.ich();
+    var u = O.uebergabeAusText(location.hash);
+    if (u) {
+      history.replaceState(null, "", location.pathname + location.search);
+      if (ich) KW.toast("Du bist auf diesem Gerät schon angemeldet.");
+      else {
+        app.innerHTML = '<section class="card"><h2>Anmelden …</h2><p>Ich verbinde dieses Gerät mit deinem Konto.</p></section>';
+        try { ich = await window.KANMELD.mitQr(u); KW.toast("Willkommen zurück, " + ich.name + "!"); return fertig(); }
+        catch (e) { KW.toast(e.message || "Das hat nicht geklappt."); }
+      }
+    }
     if (!ich) { O.merke(null); return keinKonto(); }
+    if (ZIEL && /anmelden|erstellen/.test(location.hash)) { location.replace(ZIEL); return; }
     O.merke(ich);
     try { id = await O.meineId(ich); online = true; pwDa = await O.hatPasswort(ich); }
     catch (e) { online = false; id = (O.cache() || {}).id || null; }
     zeigen();
   }
 
-  function keinKonto() {
-    app.innerHTML =
-      '<section class="card k-hallo"><div class="k-gross">@</div><h2>Ein Konto für alle OMNIVIA-Apps</h2>' +
-      '<p>Mit deinem OMNIVIA-Konto bekommst du eine <b>OMNIVIA-ID</b> (z. B. <b>lena@omnivia</b>) und kannst deine App-Daten <b>verschlüsselt</b> zwischen Handy, Tablet und Laptop abgleichen.</p>' +
-      '<p class="muted">Dein Konto ist dasselbe wie im FIDELIA Chat. Du brauchst keine Telefonnummer und keine E-Mail-Adresse.</p>' +
-      '<div class="k-knoepfe"><a class="btn primary" href="../chat/' + (DQ ? DQ + "&" : "?") + 'dann=konto#anmelden">Anmelden</a><a class="btn" href="../chat/' + DQ + '">Neues Konto anlegen</a></div>' +
-      '<p class="muted k-klein">So meldest du dich an: mit <b>OMNIVIA-ID + Passwort</b>, mit dem <b>QR-Code</b> von deinem anderen Gerät oder mit deinem Wiederherstellungs-Code. Danach bist du in allen OMNIVIA-Apps auf diesem Gerät angemeldet.</p></section>';
+  // Nach dem Anmelden: zurück zur App, von der man kam – sonst Konto zeigen
+  function fertig() {
+    if (ZIEL) { location.replace(ZIEL); return; }
+    history.replaceState(null, "", location.pathname + location.search);
+    start();
   }
+
+  function keinKonto() {
+    var an = ansicht === "anmelden";
+    var h = '<section class="card k-hallo"><div class="k-gross">@</div><h2>Ein Konto für alle OMNIVIA-Apps</h2>' +
+      '<p>Mit einer <b>OMNIVIA-ID</b> und einem Passwort bist du in allen OMNIVIA-Apps angemeldet – auf Handy, Tablet und Laptop.</p>' +
+      '<div class="tabs k-tabs" role="tablist"><button type="button" role="tab" data-v="anmelden" aria-selected="' + an + '">Anmelden</button><button type="button" role="tab" data-v="erstellen" aria-selected="' + !an + '">Konto erstellen</button></div></section>';
+    if (an) {
+      h += '<section class="card"><h2>Anmelden</h2><form id="anForm" novalidate>' +
+        '<label class="field"><span>OMNIVIA-ID</span><div class="k-feld"><input class="inp" id="anId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="lena" required><span class="k-suffix">@omnivia</span></div></label>' +
+        '<label class="field"><span>Passwort</span><input class="inp" id="anPw" type="password" autocomplete="current-password" required></label>' +
+        '<label class="k-check"><input type="checkbox" class="pwZeig"> Passwort zeigen</label>' +
+        '<p id="anStatus" class="k-status" role="status" aria-live="polite"></p>' +
+        '<div class="k-knoepfe"><button class="btn primary gross" id="anOk">Anmelden</button></div></form>' +
+        '<details class="k-mehr" id="codeMehr"><summary>Passwort vergessen? Mit dem Notfall-Code anmelden</summary>' +
+        '<form id="codeForm" novalidate><p class="muted k-klein">Den Notfall-Code (20 Zeichen) hast du beim Erstellen deines Kontos bekommen.</p>' +
+        '<label class="field"><span>Notfall-Code</span><input class="inp" id="codeEin" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>' +
+        '<p id="codeStatus" class="k-status" role="status" aria-live="polite"></p>' +
+        '<div class="k-knoepfe"><button class="btn" id="codeOk">Mit Code anmelden</button></div></form></details>' +
+        '<details class="k-mehr" id="qrMehr"><summary>Schon auf einem anderen Gerät angemeldet? QR-Code scannen</summary>' +
+        '<p class="muted k-klein">Öffne dort das OMNIVIA-Konto, tippe auf „📱 Neues Gerät verbinden“ und scanne den Code – hier oder mit der Kamera-App.</p>' +
+        '<div class="k-knoepfe"><button class="btn" type="button" data-a="scan">📷 Kamera öffnen</button></div><div id="scanBox"></div></details></section>';
+    } else {
+      h += '<section class="card"><h2>Konto erstellen</h2><form id="neuForm" novalidate>' +
+        '<label class="field"><span>Dein Spitzname</span><input class="inp" id="neuName" maxlength="30" autocomplete="nickname" placeholder="z. B. Luki oder Mia"></label>' +
+        '<p class="muted k-klein">So sehen dich deine Freunde. Bitte nicht deinen vollen echten Namen.</p>' +
+        '<label class="field"><span>OMNIVIA-ID</span><div class="k-feld"><input class="inp" id="neuId" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="28" placeholder="lena"><span class="k-suffix">@omnivia</span></div></label>' +
+        '<p id="neuIdStatus" class="k-status" role="status" aria-live="polite"></p>' +
+        '<p class="k-hinweis">ⓘ ' + esc(O.HINWEIS) + '</p>' +
+        '<label class="field"><span>Passwort</span><input class="inp" id="neuPw1" type="password" autocomplete="new-password" maxlength="128"></label>' +
+        '<label class="field"><span>Passwort nochmal</span><input class="inp" id="neuPw2" type="password" autocomplete="new-password" maxlength="128"></label>' +
+        '<label class="k-check"><input type="checkbox" class="pwZeig"> Passwort zeigen</label>' +
+        '<p id="neuPwStatus" class="k-status" role="status" aria-live="polite"></p>' +
+        '<p class="muted k-klein">Mindestens 10 Zeichen – am besten ein kurzer Satz, den nur du kennst.</p>' +
+        '<label class="k-check"><input type="checkbox" id="neuOk"> Ich bin 16 oder älter – oder meine Eltern sind einverstanden.</label>' +
+        '<p id="neuStatus" class="k-status" role="status" aria-live="polite"></p>' +
+        '<div class="k-knoepfe"><button class="btn primary gross" id="neuKnopf">Konto erstellen</button></div></form></section>';
+    }
+    app.innerHTML = h;
+    app.querySelectorAll("[data-v]").forEach(function (b) { b.onclick = function () { ansicht = b.dataset.v; keinKonto(); }; });
+    app.querySelectorAll(".pwZeig").forEach(function (c) { c.onchange = function () { app.querySelectorAll('input[type="password"],input.war-pw').forEach(function (i) { i.classList.add("war-pw"); i.type = c.checked ? "text" : "password"; }); }; });
+    var sb = app.querySelector('[data-a="scan"]'); if (sb) sb.onclick = scannen;
+    if (an) anmeldenBinden(); else erstellenBinden();
+  }
+
+  function laeuft(knopf, text) { knopf.disabled = true; knopf.dataset.alt = knopf.textContent; knopf.textContent = text; }
+  function wieder(knopf) { knopf.disabled = false; knopf.textContent = knopf.dataset.alt || "Nochmal"; }
+  function melde(el, text, gut) { el.textContent = text; el.className = "k-status " + (gut ? "ja" : "nein"); }
+
+  function anmeldenBinden() {
+    $("#anForm").onsubmit = async function (e) {
+      e.preventDefault();
+      var k = $("#anOk"), st = $("#anStatus");
+      if (!$("#anId").value.trim() || !$("#anPw").value) { melde(st, "Bitte OMNIVIA-ID und Passwort eingeben."); return; }
+      laeuft(k, "Prüfe Passwort …"); melde(st, "", true);
+      try { ich = await window.KANMELD.mitPasswort($("#anId").value, $("#anPw").value); KW.toast("Willkommen zurück, " + ich.name + "! 👋"); fertig(); }
+      catch (err) { wieder(k); melde(st, err.message === "offline" ? "Keine Verbindung. Bist du online?" : /PERMISSION|permission/.test(String(err.code || err.message)) ? "Der Server kennt Passwörter noch nicht. (Für den Chef: Die neuen Firebase-Regeln fürs Konto fehlen noch.)" : err.message || "Das hat nicht geklappt."); }
+    };
+    $("#codeForm").onsubmit = async function (e) {
+      e.preventDefault();
+      var k = $("#codeOk"), st = $("#codeStatus");
+      laeuft(k, "Einen Moment …");
+      try { ich = await window.KANMELD.mitCode($("#codeEin").value); KW.toast("Willkommen zurück, " + ich.name + "! Leg gleich ein neues Passwort fest."); ZIEL = ""; fertig(); }
+      catch (err) { wieder(k); melde(st, err.message === "offline" ? "Keine Verbindung. Bist du online?" : err.message || "Das hat nicht geklappt."); }
+    };
+    setTimeout(function () { var f = $("#anId"); if (f) f.focus(); }, 50);
+  }
+
+  function erstellenBinden() {
+    var idEin = $("#neuId"), idSt = $("#neuIdStatus"), nr = 0, t = null;
+    idEin.oninput = function () {
+      clearTimeout(t);
+      var n = O.idSauber(idEin.value);
+      if (!n) { idSt.textContent = ""; return; }
+      var f = O.idFehler(n);
+      if (f) { melde(idSt, f); return; }
+      idSt.textContent = "Prüfe " + O.anzeige(n) + " …"; idSt.className = "k-status";
+      var meins = ++nr;
+      t = setTimeout(async function () {
+        try { var ja = await O.idFrei(n, null); if (meins === nr) melde(idSt, ja ? "✓ " + O.anzeige(n) + " ist frei" : "✗ " + O.anzeige(n) + " hat schon jemand", ja); }
+        catch (e) { if (meins === nr) melde(idSt, "Gerade keine Verbindung. Bist du online?"); }
+      }, 400);
+    };
+    $("#neuPw1").oninput = $("#neuPw2").oninput = function () {
+      var p1 = $("#neuPw1").value, p2 = $("#neuPw2").value, f = p1 ? O.passwortFehler(p1, O.idSauber(idEin.value)) : null;
+      if (!p1) { $("#neuPwStatus").textContent = ""; return; }
+      melde($("#neuPwStatus"), f || (p2 && p1 !== p2 ? "Die beiden Passwörter sind nicht gleich." : p2 ? "✓ Passt" : "✓ Gutes Passwort – jetzt nochmal eingeben."), !f && !(p2 && p1 !== p2));
+    };
+    $("#neuForm").onsubmit = async function (e) {
+      e.preventDefault();
+      var k = $("#neuKnopf"), st = $("#neuStatus"), p1 = $("#neuPw1").value;
+      if (p1 !== $("#neuPw2").value) { melde(st, "Die beiden Passwörter sind nicht gleich."); return; }
+      if (!$("#neuOk").checked) { melde(st, "Bitte bestätige: 16 oder älter – oder deine Eltern sind einverstanden."); return; }
+      laeuft(k, "Konto wird erstellt …"); melde(st, "", true);
+      try {
+        var r = await window.KANMELD.erstellen($("#neuName").value, idEin.value, p1);
+        ich = r.ich; notfallCode(r.fehler);
+      } catch (err) { wieder(k); melde(st, err.message || "Das hat nicht geklappt."); }
+    };
+    setTimeout(function () { var f = $("#neuName"); if (f) f.focus(); }, 50);
+  }
+
+  // Einmal zeigen: der Notfall-Code (falls das Passwort mal weg ist)
+  function notfallCode(fehler) {
+    app.innerHTML = '<section class="card"><h2>🎉 Dein Konto ist fertig, ' + esc(ich.name) + '!</h2>' +
+      (fehler ? '<p class="k-warn">' + esc(fehler) + '</p>' : '<p>Ab jetzt meldest du dich überall mit deiner OMNIVIA-ID und deinem Passwort an.</p>') +
+      '<h3>Dein Notfall-Code</h3><p>Falls du dein Passwort mal vergisst, kommst du nur hiermit wieder rein. <b>Schreib ihn auf Papier</b> und heb ihn gut auf.</p>' +
+      '<div class="k-code" id="nCode">' + esc(ich.code) + '</div>' +
+      '<p class="k-hinweis">⚠️ Zeig ihn niemandem. Wir können ihn nicht zurücksetzen – wir kennen ihn selbst nicht.</p>' +
+      '<div class="k-knoepfe"><button class="btn" type="button" id="nKopie">📋 Kopieren</button><button class="btn primary gross" type="button" id="nWeiter">Hab ihn aufgeschrieben – weiter</button></div></section>';
+    $("#nKopie").onclick = function () { navigator.clipboard && navigator.clipboard.writeText(ich.code).then(function () { KW.toast("Kopiert – speicher ihn an einem sicheren Ort."); }); };
+    $("#nWeiter").onclick = fertig;
+  }
+
+  // QR-Code vom anderen Gerät hier scannen
+  var strom = null, timer = null;
+  function kameraAus() { clearInterval(timer); timer = null; if (strom) strom.getTracks().forEach(function (t) { t.stop(); }); strom = null; }
+  function scannen() {
+    var box = $("#scanBox");
+    box.innerHTML = '<video id="kam" playsinline muted aria-label="Kamerabild" style="width:100%;border-radius:14px;margin-top:8px;background:#000"></video><p class="muted k-klein" id="kamInfo">Halte die Kamera auf den QR-Code.</p>';
+    var video = $("#kam"), info = $("#kamInfo");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { video.hidden = true; info.textContent = "Hier geht keine Kamera. Scanne den QR-Code mit der Kamera-App deines Handys."; return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }).then(function (s) {
+      strom = s; video.srcObject = s; video.play().catch(function () {});
+      var leser = null, c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true });
+      if ("BarcodeDetector" in window) { try { leser = new window.BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { leser = null; } }
+      if (!leser && !window.jsQR) { var sk = document.createElement("script"); sk.src = "../shared/vendor/qr/jsQR.js"; document.head.appendChild(sk); }
+      var fund = async function (text) {
+        var u = O.uebergabeAusText(text); if (!u || !timer) return;
+        kameraAus(); info.textContent = "Gefunden – ich melde dich an …";
+        try { ich = await window.KANMELD.mitQr(u); KW.toast("Willkommen zurück, " + ich.name + "! 👋"); fertig(); }
+        catch (e) { info.textContent = e.message || "Das hat nicht geklappt."; }
+      };
+      timer = setInterval(function () {
+        if (!video.videoWidth) return;
+        if (leser) { leser.detect(video).then(function (r) { if (r && r[0]) fund(r[0].rawValue); }).catch(function () {}); return; }
+        if (!window.jsQR) return;
+        var w = Math.min(640, video.videoWidth), h = Math.round(video.videoHeight * w / video.videoWidth);
+        c.width = w; c.height = h; g.drawImage(video, 0, 0, w, h);
+        var r = window.jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
+        if (r) fund(r.data);
+      }, 300);
+    }).catch(function () { video.hidden = true; info.textContent = "Kein Zugriff auf die Kamera. Erlaube die Kamera – oder scanne mit der Kamera-App."; });
+  }
+  window.addEventListener("pagehide", kameraAus);
 
   function zeigen() {
     var an = O.syncListe(), meta = O.meta();
@@ -67,8 +227,9 @@
       '<div id="qrBox"></div>' +
       '<div class="k-knoepfe" id="qrKnoepfe"><button class="btn primary" type="button" data-a="qr">📱 QR-Code zeigen</button></div>' +
       '<details class="k-mehr"><summary>Andere Wege</summary><ul class="k-schritte">' +
-      (pwDa ? '<li>Auf dem neuen Gerät im <a href="../chat/' + (DQ ? DQ + "&" : "?") + 'dann=konto#anmelden">Anmelden-Fenster</a> deine OMNIVIA-ID und dein Passwort eingeben.</li>' : '') +
-      '<li>Mit deinem <b>Wiederherstellungs-Code</b> (20 Zeichen, im FIDELIA Chat unter Einstellungen → 🔑). Das ist dein Notfall-Schlüssel – gib ihn niemandem.</li></ul></details></section>';
+      (pwDa ? '<li>Auf dem neuen Gerät <b>kometenwerk.github.io/konto</b> öffnen und mit ' + esc(O.anzeige(id)) + ' und deinem Passwort anmelden.</li>' : '') +
+      '<li>Mit deinem <b>Notfall-Code</b> (20 Zeichen). Gib ihn niemandem.</li></ul>' +
+      '<div class="k-knoepfe"><button class="btn" type="button" data-a="codezeigen">🔑 Notfall-Code anzeigen</button></div><div id="codeBox"></div></details></section>';
 
     // Abgleich
     h += '<section class="card"><h2>🔄 Abgleich zwischen deinen Geräten</h2>' +
@@ -215,6 +376,7 @@
         try { await O.passwortWeg(ich); pwDa = false; KW.toast("Passwort entfernt."); zeigen(); } catch (err) { KW.toast("Gerade keine Verbindung."); }
       }
       else if (a === "qr") qrZeigen();
+      else if (a === "codezeigen") { var cb = $("#codeBox"); cb.innerHTML = cb.innerHTML ? "" : '<div class="k-code">' + esc(ich.code) + '</div><p class="k-hinweis">⚠️ Zeig ihn niemandem.</p>'; }
       else if (a === "qrzu") qrSchliessen(true);
       else if (a === "export") exportieren();
       else if (a === "loeschen") {

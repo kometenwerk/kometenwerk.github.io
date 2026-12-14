@@ -314,7 +314,7 @@
     var ct = await S.encrypt({ name: "AES-GCM", iv: iv, additionalData: TE.encode("omnivia-konto/uebergabe") }, key, TE.encode(ich.code));
     var h = await ueberName(t), bis = Date.now() + UE_MIN * 60000;
     await B.setz("konto/uebergabe/" + h, { iv: b64(iv), ct: b64(ct), bis: bis });
-    var link = new URL("../chat/" + (DEMO ? "?demo=" + DEMO : "") + "#neu=" + t + "." + b64(roh), location.href).href;
+    var link = new URL("../konto/" + (DEMO ? "?demo=" + DEMO : "") + "#neu=" + t + "." + b64(roh), location.href).href;
     return { link: link, h: h, bis: bis };
   };
   KO.uebergabeNochDa = async function (h) { var B = await KO.server(); return !!(await B.hol("konto/uebergabe/" + h)); };
