@@ -769,6 +769,21 @@
         "Neu bei OMNIVIA"
       ],
       "entdeckt": "2026-12-01"
+    },
+    {
+      "id": "radio",
+      "name": "OMNIVIA Radio",
+      "marke": "omnivia",
+      "farbe": "#9f1239",
+      "status": "fertig",
+      "pfad": "radio/",
+      "bilder": [
+        "apps/bilder/radio-1.webp"
+      ],
+      "punkte": [
+        "Neu bei OMNIVIA"
+      ],
+      "entdeckt": "2026-12-14"
     }
   ]
 }

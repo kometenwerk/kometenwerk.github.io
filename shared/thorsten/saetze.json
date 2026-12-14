@@ -3303,6 +3303,24 @@
       "id": "tr-ki-1",
       "gruppe": "tr_ki",
       "text": "Gesprochen von Thorsten, eurer KI-Stimme."
+    },
+    {
+      "id": "app-radio-1",
+      "gruppe": "app_radio",
+      "nr": 1,
+      "text": "Neu bei OMNIVIA: OMNIVIA Radio!"
+    },
+    {
+      "id": "app-radio-2",
+      "gruppe": "app_radio",
+      "nr": 2,
+      "text": "OMNIVIA Radio gibt es jetzt bei der OMNIVIA Group."
+    },
+    {
+      "id": "app-radio-3",
+      "gruppe": "app_radio",
+      "nr": 3,
+      "text": "Schaut vorbei auf unserer Website und probiert es aus!"
     }
   ]
 }

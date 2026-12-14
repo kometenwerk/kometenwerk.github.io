@@ -5133,6 +5133,33 @@
    "datei": "ton/tr-ki-1.mp3",
    "dauer": 2.38,
    "hash": "300697103fae"
+  },
+  {
+   "id": "app-radio-1",
+   "gruppe": "app_radio",
+   "text": "Neu bei OMNIVIA: OMNIVIA Radio!",
+   "datei": "ton/app-radio-1.mp3",
+   "dauer": 2.3,
+   "hash": "5af369a2cb1e",
+   "nr": 1
+  },
+  {
+   "id": "app-radio-2",
+   "gruppe": "app_radio",
+   "text": "OMNIVIA Radio gibt es jetzt bei der OMNIVIA Group.",
+   "datei": "ton/app-radio-2.mp3",
+   "dauer": 2.54,
+   "hash": "4d2a9029bace",
+   "nr": 2
+  },
+  {
+   "id": "app-radio-3",
+   "gruppe": "app_radio",
+   "text": "Schaut vorbei auf unserer Website und probiert es aus!",
+   "datei": "ton/app-radio-3.mp3",
+   "dauer": 3.01,
+   "hash": "216c911ba0c7",
+   "nr": 3
   }
  ]
 }
