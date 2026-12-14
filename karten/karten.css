@@ -26,6 +26,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;padding-bo
 .kk-rund{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;font-size:1.15rem;color:var(--app)}
 .kk-rund svg{width:22px;height:22px}
 .kk-rund[aria-pressed="false"]{opacity:.55;filter:grayscale(1)}
+.kk-rund.an{background:#9f1239;color:#fff;border-color:#9f1239;opacity:1;filter:none}
 .kk-rund:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 /* Blatt unten */

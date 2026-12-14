@@ -56,6 +56,7 @@
   <div id="naviUnten" class="kk-navi-unten card" hidden>
     <span id="nSchild" class="kk-schild" hidden aria-label="Erlaubtes Tempo"></span>
     <div class="rest"><b id="nZeit"></b><span id="nRest"></span></div>
+    <button type="button" class="kk-rund" id="nRadio" aria-pressed="false" aria-label="OMNIVIA Radio an oder aus">📻</button>
     <button type="button" class="kk-rund" id="nTon" aria-pressed="true" aria-label="Ansagen an oder aus">🔊</button>
     <button type="button" class="btn" id="nEnde">Beenden</button>
   </div>
@@ -68,6 +69,8 @@
 
 <script src="../shared/kw.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+<script>window.RADIO_REPO = "kometenwerk/ND"; window.RADIO_OHNE_MINI = true;</script>
+<script src="../ND/radio-live.js" defer></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

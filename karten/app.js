@@ -497,15 +497,47 @@ function ergebnisZeigen() {
 /* ---------- Navigation ---------- */
 const N = { an: false, v: null, watch: null, gesagt: new Map(), ton: true, weg: 0, frage: null, demo: null, lock: null, f: null, tempo: 0, fertig: false };
 try { N.ton = KW.load("kw-karten-ton", true) !== false; } catch {}
+// Ansage als „kurzer Hinweis“: andere Musik (Spotify & Co.) wird nur leiser und läuft danach weiter.
+// iPhone ab iOS 17 kann das über navigator.audioSession; auf Android macht die Sprachausgabe das meist selbst.
+function kurzHinweis(an) {
+  try { if (navigator.audioSession) navigator.audioSession.type = an ? "transient" : "auto"; } catch {}
+}
+let sprichNr = 0;
 function sprechen(t) {
   if (!N.ton || !("speechSynthesis" in window)) return;
   try {
     const u = new SpeechSynthesisUtterance(t); u.lang = "de-DE"; u.rate = 1.02;
     const st = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith("de"));
     if (st.length) u.voice = st.find(v => /Anna|Helena|Google/i.test(v.name)) || st[0];
+    const nr = ++sprichNr;
+    const radio = !!(window.RADIO && RADIO.an());
+    if (radio) RADIO.ducken(true); else kurzHinweis(true);   // eigenes Radio: selbst leiser machen
+    const fertig = () => {
+      if (nr !== sprichNr) return;   // schon eine neue Ansage unterwegs
+      setTimeout(() => {
+        if (nr !== sprichNr) return;
+        if (window.RADIO) RADIO.ducken(false);
+        kurzHinweis(false);
+      }, 300);
+    };
+    u.onend = fertig; u.onerror = fertig;
+    setTimeout(fertig, Math.min(20000, 2500 + t.length * 95));   // falls „fertig“ nie gemeldet wird
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch {}
 }
+// OMNIVIA Radio im Navi (wird bei Ansagen leiser)
+function radioKnopf() {
+  const b = $("#nRadio"); if (!b) return;
+  const an = !!(window.RADIO && RADIO.an());
+  b.setAttribute("aria-pressed", String(an));
+  b.classList.toggle("an", an);
+  b.title = an ? "OMNIVIA Radio aus" : "OMNIVIA Radio an";
+}
+if ($("#nRadio")) $("#nRadio").onclick = () => {
+  if (!window.RADIO) { KW.toast("Das Radio lädt noch – gleich nochmal tippen."); return; }
+  if (RADIO.an()) RADIO.aus(); else { RADIO.ein(); KW.toast("📻 OMNIVIA Radio läuft – bei Ansagen wird es leiser."); }
+  radioKnopf();
+};
 async function wachHalten(an) {
   try {
     if (an && "wakeLock" in navigator) N.lock = await navigator.wakeLock.request("screen");
@@ -630,6 +662,8 @@ function naviEnde() {
   if (N.demo) { clearInterval(N.demo); N.demo = null; }
   frageWeg(); wachHalten(false);
   try { speechSynthesis.cancel(); } catch {}
+  kurzHinweis(false);
+  if (window.RADIO && RADIO.an()) { RADIO.aus(); radioKnopf(); }
   document.body.classList.remove("navi");
   abbiegeMarker(null);
   N.bild = null; $("#nKreuzung").hidden = true; $("#nStau").hidden = true;
