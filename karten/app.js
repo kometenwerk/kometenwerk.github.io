@@ -500,7 +500,8 @@ try { N.ton = KW.load("kw-karten-ton", true) !== false; } catch {}
 // Ansage als „kurzer Hinweis“: andere Musik (Spotify & Co.) wird nur leiser und läuft danach weiter.
 // iPhone ab iOS 17 kann das über navigator.audioSession; auf Android macht die Sprachausgabe das meist selbst.
 function kurzHinweis(an) {
-  try { if (navigator.audioSession) navigator.audioSession.type = an ? "transient" : "auto"; } catch {}
+  // Läuft unser Radio, bleibt das iPhone im Modus „Musik-Wiedergabe“ (sonst wäre es bei Stummschalter stumm)
+  try { if (navigator.audioSession) navigator.audioSession.type = an ? "transient" : (window.RADIO && RADIO.an() ? "playback" : "auto"); } catch {}
 }
 let sprichNr = 0;
 function sprechen(t) {
