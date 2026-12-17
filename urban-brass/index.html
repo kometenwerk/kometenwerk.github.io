@@ -45,6 +45,7 @@ header{display:flex;align-items:center;gap:12px;margin-bottom:18px}header svg{wi
 .ja-nein button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:var(--k)}
 .wer p{margin:4px 0;font-size:15px;overflow-wrap:anywhere}
 ol{margin:0 0 8px;padding-left:26px}li{padding:3px 0;overflow-wrap:anywhere}.brett{border:2px solid var(--w);border-radius:14px;padding:14px 16px;margin:0 0 14px}.brett h2{font-size:20px;margin-bottom:6px}.brett .n{padding:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.brett .n+.n{border-top:1px solid var(--l)}.brett .n small{display:block;color:var(--m);font-size:14px;white-space:normal}.brett button.text{min-height:36px;padding:4px 0}
+#err{border:2px solid var(--y);border-radius:10px;padding:12px;margin:14px 0 0}
 .fehlt{border:2px solid currentColor;border-radius:8px;padding:6px 10px}
 .rand{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:6px}
 .t.naechster button.text{color:var(--k)}
@@ -76,7 +77,7 @@ var tt;function toast(t){var e=$("#toast");e.textContent=t;e.hidden=false;clearT
 function b64(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function un(s){return Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),function(c){return c.charCodeAt(0)})}
 function zuf(n){return crypto.getRandomValues(new Uint8Array(n))}
-function norm(c){return String(c).toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/^(BRASS|CHEF)/,"")}
+function norm(c){c=String(c).toUpperCase();var m=c.match(/(?:BRASS|CHEF)[^A-Z0-9]*([A-Z0-9]{4})[^A-Z0-9]*([A-Z0-9]{4})(?![A-Z0-9])/);return m?m[1]+m[2]:c.replace(/[^A-Z0-9]/g,"").replace(/^(BRASS|CHEF)/,"")}
 function neuerCode(v){var A="ABCDEFGHJKMNPQRSTUVWXYZ23456789",r="";while(r.length<8){var x=zuf(1)[0];if(x<248)r+=A[x%31]}return v+"-"+r.slice(0,4)+"-"+r.slice(4)}
 async function ableiten(code,salz,n){var k=await S.importKey("raw",TE.encode(norm(code)),"PBKDF2",false,["deriveBits"]);return S.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:TE.encode(salz),iterations:600000},k,n*8)}
 var R=null; // {id,key}
@@ -132,12 +133,14 @@ function plus(s,n){var d=dt(s);d.setDate(d.getDate()+n);return ymd(d)}
 /* Ansichten */
 function start(){
   var c=(location.hash.match(/^#([A-Z0-9-]{8,16})$/i)||[])[1]||"";
-  app.innerHTML='<div class="start">'+LOGO+'<h1>Unsere Termine</h1><form id="rein"><label>Band-Code<input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BRASS-XXXX-XXXX" required value="'+esc(c)+'"></label><label>Dein Vorname<input id="name" maxlength="20" autocomplete="off" required placeholder="Nur der Vorname" value="'+esc(L.name||"")+'"></label><label>Dein Instrument (freiwillig)<input id="ins" list="insl" maxlength="30" autocomplete="off" placeholder="z. B. Trompete">'+INSL+'</label><button class="y">Rein zur Band</button></form><p><button class="text" id="neu">Noch kein Code? Band-Code erstellen</button></p></div>';
+  app.innerHTML='<div class="start">'+LOGO+'<h1>Unsere Termine</h1><form id="rein"><label>Band-Code<input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BRASS-XXXX-XXXX" required value="'+esc(c)+'"></label><label>Dein Vorname<input id="name" maxlength="20" autocomplete="off" required placeholder="Nur der Vorname" value="'+esc(L.name||"")+'"></label><label>Dein Instrument (freiwillig)<input id="ins" list="insl" maxlength="30" autocomplete="off" placeholder="z. B. Trompete">'+INSL+'</label><button class="y">Rein zur Band</button><p id="err" role="alert" hidden></p></form><p><button class="text" id="neu">Noch kein Code? Band-Code erstellen</button></p></div>';
   $("#rein").onsubmit=async function(e){e.preventDefault();var b=$("button",this),c=$("#code").value,n=$("#name").value.trim(),ins=$("#ins").value.trim();if(!n)return;
-    if(norm(c).length!==8){toast("Der Code sieht so aus: BRASS-XXXX-XXXX");return}
+    var err=function(t){$("#err").textContent=t;$("#err").hidden=false;$("#err").scrollIntoView({block:"nearest"})};$("#err").hidden=true;
+    if(/CHEF/i.test(c)&&!/BRASS/i.test(c)){err("Das ist der Chef-Code. Hier oben kommt der Band-Code rein, er fängt mit BRASS an. Den Chef-Code gibst du erst danach ein, ganz unten auf der Seite.");return}
+    if(norm(c).length!==8){err("Da fehlt etwas oder es ist zu viel. Der Code sieht so aus: BRASS-XXXX-XXXX");return}
     b.disabled=true;b.textContent="Einen Moment …";
     try{R=await raum(c);geladen="";await lade();L.code="BRASS-"+norm(c).slice(0,4)+"-"+norm(c).slice(4);L.name=n;merk();history.replaceState(null,"",location.pathname+location.search);if(ins)try{await ich(ins)}catch(x){fehler(x)}liste()}
-    catch(x){R=null;b.disabled=false;b.textContent="Rein zur Band";x.message==="leer"?toast("Diesen Code gibt es nicht. Schau nochmal genau hin."):fehler(x)}};
+    catch(x){R=null;b.disabled=false;b.textContent="Rein zur Band";console.warn(x);err(x.message==="leer"?"Diesen Code gibt es nicht. Leicht zu verwechseln sind 5 und S, 8 und B, 2 und Z, 6 und G. Am einfachsten geht es mit dem Einladungs-Link von eurem Chef.":x.message==="abgelehnt"?"Die Datenbank hat das abgelehnt. (Fehler A)":x.message==="anmeldung"?"Die Anmeldung bei der Datenbank hat nicht geklappt. Warte kurz und versuch es nochmal. (Fehler B)":x.message==="netz"||/fetch|load|network/i.test(x.message)?"Keine Verbindung zur Datenbank. Prüf dein Internet, oder öffne den Link direkt in Safari oder Chrome. (Fehler C)":"Das hat nicht geklappt. (Fehler D: "+(x.name||"")+" "+(x.message||"")+")")}};
   $("#neu").onclick=anlegen}
 function anlegen(){
   dlg.innerHTML='<form id="f"><h2>Band-Code erstellen</h2><p class="leise">Das macht nur einer für die ganze Band. Du bekommst zwei Codes: einen für alle und einen Chef-Code, mit dem man Termine eintragen kann.</p><label>Dein Vorname<input id="an" maxlength="20" required value="'+esc(L.name||"")+'"></label><div class="zeile"><button type="button" data-zu>Abbrechen</button><button class="y">Codes erstellen</button></div></form>';
@@ -146,8 +149,8 @@ function anlegen(){
       await db("PUT",r.id+"/meta",{admin:uid,iv:x.iv,ct:x.ct,zeit:TS});R=r;geladen="";await lade();L.code=c;L.chef=ch;L.name=n;merk();liste();codes(true)}
     catch(x){b.disabled=false;b.textContent="Codes erstellen";fehler(x)}}}
 function codes(neu){
-  dlg.innerHTML="<h2>"+(neu?"Fertig! Eure Codes":"Eure Codes")+'</h2><div class="leise">Band-Code, für alle in der Band</div><div class="codes">'+esc(L.code)+"</div>"+(L.chef?'<div class="leise">Chef-Code, nur für die, die Termine eintragen</div><div class="codes">'+esc(L.chef)+"</div>":"")+'<p class="leise">'+(L.chef?"Schreib dir beide Codes auf. Wer sie verliert, kommt nicht mehr rein, und niemand kann sie zurückholen. ":"")+'Schick den Band-Code nur an Leute aus der Band.</p><div class="zeile"><button data-zu>Schließen</button><button class="y" id="teil">Band-Code teilen</button></div>';
-  if(!dlg.open)dlg.showModal();$("#teil").onclick=function(){var u=location.href.split(/[?#]/)[0],t="Urban Brass Termine: "+u+"\nUnser Band-Code: "+L.code;
+  dlg.innerHTML="<h2>"+(neu?"Fertig! Eure Codes":"Eure Codes")+'</h2><div class="leise">Band-Code, für alle in der Band</div><div class="codes">'+esc(L.code)+"</div>"+(L.chef?'<div class="leise">Chef-Code, nur für die, die Termine eintragen</div><div class="codes">'+esc(L.chef)+"</div>":"")+'<p class="leise">'+(L.chef?"Mit der Einladung steht der Code schon im Feld, niemand muss ihn abtippen. Schreib dir beide Codes auf. Wer sie verliert, kommt nicht mehr rein, und niemand kann sie zurückholen. ":"")+'Schick den Band-Code nur an Leute aus der Band.</p><div class="zeile"><button data-zu>Schließen</button><button class="y" id="teil">Einladung teilen</button></div>';
+  if(!dlg.open)dlg.showModal();$("#teil").onclick=function(){var u=location.href.split(/[?#]/)[0],t="Urban Brass Termine, hier geht es rein: "+u+"#"+L.code+"\nFalls du nach dem Band-Code gefragt wirst: "+L.code;
     if(navigator.share)navigator.share({text:t}).catch(function(){});else navigator.clipboard.writeText(t).then(function(){toast("Kopiert")},function(){toast("Bitte den Code markieren und kopieren.")})}}
 function karte(i,erster,alt){
   var t=T[i],d=dt(t.d),ls=lieder(i),a=Object.values(A[i]||{}),ja=a.filter(function(x){return x.w==="j"}),ne=a.filter(function(x){return x.w==="n"}),ich=a.find(function(x){return x.n.toLowerCase()===L.name.toLowerCase()});
@@ -203,8 +206,8 @@ app.addEventListener("click",async function(e){var b=e.target.closest("button"),
   else if("g"in b.dataset)grund(i);else if("s"in b.dataset)setFenster(i);else if("k"in b.dataset)kalender(i);else if("e"in b.dataset)termin(i);
   else if("l"in b.dataset)loeschen(i)});
 async function frisch(){if(!R||document.hidden)return;try{if(await lade()&&!dlg.open)liste()}catch(e){}}
-setInterval(frisch,20000);document.addEventListener("visibilitychange",frisch);
-(async function(){if(!L.code||!L.name)return start();app.innerHTML='<div class="start">'+LOGO+'<p>Termine werden geladen …</p></div>';
+addEventListener("hashchange",function(){if(!R)start()});setInterval(frisch,20000);document.addEventListener("visibilitychange",frisch);
+(async function(){if(!L.code||!L.name)return start();/* angemeldet */app.innerHTML='<div class="start">'+LOGO+'<p>Termine werden geladen …</p></div>';
   try{R=await raum(L.code);await lade();liste()}catch(e){if(e.message==="leer"){L={name:L.name,rt:L.rt};merk();R=null;start();toast("Diese Band gibt es nicht mehr.");return}
     app.innerHTML='<div class="start">'+LOGO+'<h1>Keine Verbindung</h1><p class="leise">Prüf dein Internet und versuch es nochmal.</p><button class="y" onclick="location.reload()">Nochmal versuchen</button></div>'}})();
 })();
