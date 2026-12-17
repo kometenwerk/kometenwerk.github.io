@@ -82,20 +82,33 @@ function neuerCode(v){var A="ABCDEFGHJKMNPQRSTUVWXYZ23456789",r="";while(r.lengt
 async function ableiten(code,salz,n){var k=await S.importKey("raw",TE.encode(norm(code)),"PBKDF2",false,["deriveBits"]);return S.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:TE.encode(salz),iterations:600000},k,n*8)}
 var R=null; // {id,key}
 async function raum(code){var b=new Uint8Array(await ableiten(code,"urban-brass-termine-v1",44));return{id:b64(b.slice(32)),key:await S.importKey("raw",b.slice(0,32),"AES-GCM",false,["encrypt","decrypt"])}}
+/* Findet den Raum auch, wenn ein Zeichen verwechselt wurde */
+var DREH={5:"S",S:"5",8:"B",B:"8",2:"Z",Z:"2",6:"G",G:"6",0:"QD",O:"QD",1:"7J",I:"J7",L:"J"};
+async function finde(code,sag){var c=norm(code),l=[c];if(/[01OIL]/.test(c))l=[];
+  for(var i=0;i<8;i++)(DREH[c[i]]||"").split("").forEach(function(x){if(x)l.push(c.slice(0,i)+x+c.slice(i+1))});
+  l=l.filter(function(x){return!/[01OIL]/.test(x)});
+  for(var k=0;k<l.length;k++){if(k===1)sag("Ich probiere ähnliche Zeichen …");var r=await raum(l[k]);if(await db("GET",r.id+"/meta"))return{r:r,c:l[k]}}throw new Error("leer")}
 async function zu(r,o,p){var iv=zuf(12);return{iv:b64(iv),ct:b64(await S.encrypt({name:"AES-GCM",iv:iv,additionalData:TE.encode(p)},r.key,TE.encode(JSON.stringify(o))))}}
 async function auf(r,x,p){return JSON.parse(TD.decode(await S.decrypt({name:"AES-GCM",iv:un(x.iv),additionalData:TE.encode(p)},r.key,un(x.ct))))}
 
 /* Datenbank */
+/* Holt etwas aus dem Netz: höchstens 15 Sekunden warten, bei schlechter Verbindung bis zu dreimal versuchen */
+async function netz(u,o){var e;for(var k=0;k<3;k++){if(k)await new Promise(function(f){setTimeout(f,k*1200)});
+  var c=new AbortController(),z=setTimeout(function(){c.abort()},15000);
+  try{var r=await fetch(u,Object.assign({signal:c.signal},o));if(r.status<500&&r.status!==429)return r;e=new Error("netz")}catch(x){e=new Error("netz")}finally{clearTimeout(z)}}
+  throw e}
 var tok=null,tokBis=0,uid=null,tokLauf=null;
 function token(){if(tok&&Date.now()<tokBis)return Promise.resolve(tok);return tokLauf||(tokLauf=holeToken().finally(function(){tokLauf=null}))}
 async function holeToken(){
   var j,r;
-  if(L.rt){r=await fetch("https://securetoken.googleapis.com/v1/token?key="+API,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(L.rt)});
+  if(L.rt){r=await netz("https://securetoken.googleapis.com/v1/token?key="+API,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(L.rt)});
     if(r.ok){j=await r.json();tok=j.id_token;uid=j.user_id;L.rt=j.refresh_token}else if(r.status>=500)throw new Error("netz")}
-  if(!j){r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+API,{method:"POST",headers:{"Content-Type":"application/json"},body:'{"returnSecureToken":true}'});
+  if(!j){r=await netz("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+API,{method:"POST",headers:{"Content-Type":"application/json"},body:'{"returnSecureToken":true}'});
     if(!r.ok)throw new Error("anmeldung");j=await r.json();tok=j.idToken;uid=j.localId;L.rt=j.refreshToken}
   merk();tokBis=Date.now()+50*6e4;return tok}
-async function db(m,p,v){var t=await token(),r=await fetch(DB+p+".json?auth="+encodeURIComponent(t),{method:m,body:v===undefined?undefined:JSON.stringify(v)});
+async function db(m,p,v){var t=await token(),o={method:m,body:v===undefined?undefined:JSON.stringify(v)},r=await netz(DB+p+".json?auth="+encodeURIComponent(t),o);
+  /* Beim Lesen abgelehnt: erst Anmeldung erneuern, dann ganz neu anmelden */
+  for(var k=0;k<2&&m==="GET"&&(r.status===401||r.status===403);k++){tok=null;if(k)delete L.rt;t=await token();r=await netz(DB+p+".json?auth="+encodeURIComponent(t),o)}
   if(r.status===401||r.status===403)throw new Error("abgelehnt");if(!r.ok)throw new Error("netz");return r.json()}
 var TS={".sv":"timestamp"};
 function fehler(e){console.warn(e);toast(e.message==="abgelehnt"?"Die Datenbank hat das abgelehnt.":e.message==="lang"?"Das ist zu lang. Bitte kürze den Text.":"Keine Verbindung. Bist du online?")}
@@ -139,8 +152,8 @@ function start(){
     if(/CHEF/i.test(c)&&!/BRASS/i.test(c)){err("Das ist der Chef-Code. Hier oben kommt der Band-Code rein, er fängt mit BRASS an. Den Chef-Code gibst du erst danach ein, ganz unten auf der Seite.");return}
     if(norm(c).length!==8){err("Da fehlt etwas oder es ist zu viel. Der Code sieht so aus: BRASS-XXXX-XXXX");return}
     b.disabled=true;b.textContent="Einen Moment …";
-    try{R=await raum(c);geladen="";await lade();L.code="BRASS-"+norm(c).slice(0,4)+"-"+norm(c).slice(4);L.name=n;merk();history.replaceState(null,"",location.pathname+location.search);if(ins)try{await ich(ins)}catch(x){fehler(x)}liste()}
-    catch(x){R=null;b.disabled=false;b.textContent="Rein zur Band";console.warn(x);err(x.message==="leer"?"Diesen Code gibt es nicht. Leicht zu verwechseln sind 5 und S, 8 und B, 2 und Z, 6 und G. Am einfachsten geht es mit dem Einladungs-Link von eurem Chef.":x.message==="abgelehnt"?"Die Datenbank hat das abgelehnt. (Fehler A)":x.message==="anmeldung"?"Die Anmeldung bei der Datenbank hat nicht geklappt. Warte kurz und versuch es nochmal. (Fehler B)":x.message==="netz"||/fetch|load|network/i.test(x.message)?"Keine Verbindung zur Datenbank. Prüf dein Internet, oder öffne den Link direkt in Safari oder Chrome. (Fehler C)":"Das hat nicht geklappt. (Fehler D: "+(x.name||"")+" "+(x.message||"")+")")}};
+    try{if(!S)throw new Error("alt");var g=await finde(c,function(t){b.textContent=t});R=g.r;geladen="";await lade();L.code="BRASS-"+g.c.slice(0,4)+"-"+g.c.slice(4);L.name=n;merk();history.replaceState(null,"",location.pathname+location.search);if(ins)try{await ich(ins)}catch(x){fehler(x)}liste()}
+    catch(x){R=null;b.disabled=false;b.textContent="Rein zur Band";console.warn(x);err(x.message==="alt"?"Dein Browser ist zu alt oder zu streng eingestellt. Öffne den Link bitte in Safari oder Chrome.":x.message==="leer"?"Diesen Code gibt es nicht, auch nicht mit ähnlichen Zeichen. Am einfachsten geht es mit dem Einladungs-Link von eurem Chef.":x.message==="abgelehnt"?"Die Datenbank hat das abgelehnt. (Fehler A)":x.message==="anmeldung"?"Die Anmeldung bei der Datenbank hat nicht geklappt. Warte kurz und versuch es nochmal. (Fehler B)":x.message==="netz"||/fetch|load|network/i.test(x.message)?"Keine Verbindung zur Datenbank. Prüf dein Internet, oder öffne den Link direkt in Safari oder Chrome. (Fehler C)":"Das hat nicht geklappt. (Fehler D: "+(x.name||"")+" "+(x.message||"")+")")}};
   $("#neu").onclick=anlegen}
 function anlegen(){
   dlg.innerHTML='<form id="f"><h2>Band-Code erstellen</h2><p class="leise">Das macht nur einer für die ganze Band. Du bekommst zwei Codes: einen für alle und einen Chef-Code, mit dem man Termine eintragen kann.</p><label>Dein Vorname<input id="an" maxlength="20" required value="'+esc(L.name||"")+'"></label><div class="zeile"><button type="button" data-zu>Abbrechen</button><button class="y">Codes erstellen</button></div></form>';
