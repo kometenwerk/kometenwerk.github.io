@@ -24,10 +24,11 @@ button:hover{border-color:var(--m)}button:disabled{opacity:.5}
 button.y{background:var(--y);border-color:var(--y);color:var(--k)}
 button.text{border:0;text-decoration:underline;font-weight:400;color:var(--m);padding:10px 4px}
 :focus-visible{outline:3px solid var(--y);outline-offset:2px}
+label.hak{display:flex;gap:10px;align-items:center;color:var(--w)}label.hak input{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--y);flex:none}
 label{display:block;margin:0 0 14px;font-size:15px;color:var(--m)}
 input,select,textarea{display:block;width:100%;margin-top:4px;min-height:48px;padding:10px 12px;background:var(--k);border:2px solid var(--l);border-radius:10px;font-size:17px;color:var(--w);color-scheme:dark}
 textarea{min-height:80px;resize:vertical}
-.zeile{display:flex;gap:10px;flex-wrap:wrap}.zeile>*{flex:1 1 130px}
+.zeile{display:flex;gap:10px;flex-wrap:wrap}.zeile>*{flex:1 1 130px}.zeile[style]>*{flex:none}
 .leise{color:var(--m);font-size:15px}
 .start{text-align:center}.start svg{width:min(62vw,270px);display:block;margin:12px auto 18px}
 .start form{text-align:left;margin-top:22px}.start .y{width:100%}
@@ -43,6 +44,8 @@ header{display:flex;align-items:center;gap:12px;margin-bottom:18px}header svg{wi
 .ja-nein{display:flex;gap:10px;margin:14px 0 10px}.ja-nein button{flex:1;padding:10px 6px}
 .ja-nein button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:var(--k)}
 .wer p{margin:4px 0;font-size:15px;overflow-wrap:anywhere}
+ol{margin:0 0 8px;padding-left:26px}li{padding:3px 0;overflow-wrap:anywhere}.brett{border:2px solid var(--w);border-radius:14px;padding:14px 16px;margin:0 0 14px}.brett h2{font-size:20px;margin-bottom:6px}.brett .n{padding:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.brett .n+.n{border-top:1px solid var(--l)}.brett .n small{display:block;color:var(--m);font-size:14px;white-space:normal}.brett button.text{min-height:36px;padding:4px 0}
+.fehlt{border:2px solid currentColor;border-radius:8px;padding:6px 10px}
 .rand{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:6px}
 .t.naechster button.text{color:var(--k)}
 dialog{border:0;border-radius:16px;background:var(--g);color:var(--w);width:min(94vw,520px);max-height:92vh;overflow:auto;padding:20px}
@@ -94,36 +97,46 @@ async function holeToken(){
 async function db(m,p,v){var t=await token(),r=await fetch(DB+p+".json?auth="+encodeURIComponent(t),{method:m,body:v===undefined?undefined:JSON.stringify(v)});
   if(r.status===401||r.status===403)throw new Error("abgelehnt");if(!r.ok)throw new Error("netz");return r.json()}
 var TS={".sv":"timestamp"};
-function fehler(e){console.warn(e);toast(e.message==="abgelehnt"?"Die Datenbank hat das abgelehnt.":e.message==="lang"?"Das ist zu lang. Bitte kürze die Notiz.":"Keine Verbindung. Bist du online?")}
+function fehler(e){console.warn(e);toast(e.message==="abgelehnt"?"Die Datenbank hat das abgelehnt.":e.message==="lang"?"Das ist zu lang. Bitte kürze den Text.":"Keine Verbindung. Bist du online?")}
 
 /* Daten: Termine und Antworten liegen einzeln, damit sich niemand gegenseitig überschreibt */
-var meta=null,T={},A={},roh={},geladen="";
+var meta=null,T={},A={},P={},B={},SL={},roh={},geladen="";
 async function lade(){
   var d=await db("GET",R.id);if(!d||!d.meta)throw new Error("leer");
   var s=JSON.stringify(d);if(s===geladen)return false;
-  var m=await auf(R,d.meta,"meta"),t={},a={},mit=d.mit||{};
-  await Promise.all(Object.keys(mit).map(async function(i){try{var o=await auf(R,mit[i],i);if(o.y==="t"&&!o.weg)t[i]=o;if(o.y==="a")(a[o.t]=a[o.t]||{})[i]=o}catch(e){}}));
-  meta=m;meta.admin=d.meta.admin;T=t;A=a;roh=mit;geladen=s;return true}
-async function schreib(i,o,neu){
+  var m=await auf(R,d.meta,"meta"),t={},a={},p={},br={},sl={},mit=d.mit||{};
+  await Promise.all(Object.keys(mit).map(async function(i){try{var o=await auf(R,mit[i],i);if(o.y==="t"&&!o.weg)t[i]=o;if(o.y==="a")(a[o.t]=a[o.t]||{})[i]=o;if(o.y==="p")p[o.n.toLowerCase()]=o;if(o.y==="b"&&!o.weg)br[i]=o;if(o.y==="s")(sl[o.t]=sl[o.t]||[])[o.k]=o.l}catch(e){}}));
+  meta=m;meta.admin=d.meta.admin;T=t;A=a;P=p;B=br;SL=sl;roh=mit;geladen=s;return true}
+async function schreib(i,o,viele){
   var x=await zu(R,o,i);if(x.ct.length>1000)throw new Error("lang");await token();
   var f=function(){return db("PUT",R.id+"/mit/"+i,{uid:roh[i]?roh[i].uid:uid,iv:x.iv,ct:x.ct,zeit:TS})};
   try{await f()}catch(e){if(e.message!=="abgelehnt")throw e;geladen="";await lade();await f()}
-  geladen="";await lade()}
+  if(!viele){geladen="";await lade()}}
 async function antwortId(t,n){return b64(new Uint8Array(await S.digest("SHA-256",TE.encode(R.id+"|"+t+"|"+n.toLowerCase()))).slice(0,9))}
+
+var INS=["Trompete","Flügelhorn","Posaune","Horn","Tenorhorn","Euphonium","Tuba","Saxofon","Klarinette","Querflöte","Schlagzeug","Percussion","Keyboard","Gitarre","Bass","Gesang"],INSL='<datalist id="insl">'+INS.map(function(x){return"<option>"+x+"</option>"}).join("")+"</datalist>";
+async function ich(ins){var o={y:"p",n:L.name,i:ins};await schreib(await antwortId("person",L.name),o)}
+/* Setlist: auf bis zu 5 Stücke verteilt, weil ein Eintrag in der Datenbank höchstens 1000 Zeichen haben darf */
+function lieder(t){return(SL[t]||[]).reduce(function(a,b){return a.concat(b||[])},[])}
+async function setlist(t,l){var st=[[]],alt=(SL[t]||[]).length;l.forEach(function(x){var s=st[st.length-1];if(s.length&&TE.encode(JSON.stringify(s.concat(x))).length>560)st.push(s=[]);s.push(x)});if(st.length>5)throw new Error("lang");while(st.length<alt)st.push([]);
+  for(var k=0;k<st.length;k++)await schreib(await antwortId(t,"#setlist"+k),{y:"s",t:t,k:k,l:st[k]},true);geladen="";await lade()}
+function mitI(n){var p=P[n.toLowerCase()];return esc(n)+(p&&p.i?" ("+esc(p.i)+")":"")}
 
 /* Datum */
 var WT=["So","Mo","Di","Mi","Do","Fr","Sa"],MO=["Jan","Feb","März","Apr","Mai","Juni","Juli","Aug","Sep","Okt","Nov","Dez"];
 function dt(s){var p=s.split("-");return new Date(+p[0],p[1]-1,+p[2])}
-function heute(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function heute(){return ymd(new Date())}
+function plus(s,n){var d=dt(s);d.setDate(d.getDate()+n);return ymd(d)}
 
 /* Ansichten */
 function start(){
   var c=(location.hash.match(/^#([A-Z0-9-]{8,16})$/i)||[])[1]||"";
-  app.innerHTML='<div class="start">'+LOGO+'<h1>Unsere Termine</h1><form id="rein"><label>Band-Code<input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BRASS-XXXX-XXXX" required value="'+esc(c)+'"></label><label>Dein Vorname<input id="name" maxlength="20" autocomplete="off" required placeholder="Nur der Vorname" value="'+esc(L.name||"")+'"></label><button class="y">Rein zur Band</button></form><p><button class="text" id="neu">Noch kein Code? Band-Code erstellen</button></p></div>';
-  $("#rein").onsubmit=async function(e){e.preventDefault();var b=$("button",this),c=$("#code").value,n=$("#name").value.trim();if(!n)return;
+  app.innerHTML='<div class="start">'+LOGO+'<h1>Unsere Termine</h1><form id="rein"><label>Band-Code<input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BRASS-XXXX-XXXX" required value="'+esc(c)+'"></label><label>Dein Vorname<input id="name" maxlength="20" autocomplete="off" required placeholder="Nur der Vorname" value="'+esc(L.name||"")+'"></label><label>Dein Instrument (freiwillig)<input id="ins" list="insl" maxlength="30" autocomplete="off" placeholder="z. B. Trompete">'+INSL+'</label><button class="y">Rein zur Band</button></form><p><button class="text" id="neu">Noch kein Code? Band-Code erstellen</button></p></div>';
+  $("#rein").onsubmit=async function(e){e.preventDefault();var b=$("button",this),c=$("#code").value,n=$("#name").value.trim(),ins=$("#ins").value.trim();if(!n)return;
     if(norm(c).length!==8){toast("Der Code sieht so aus: BRASS-XXXX-XXXX");return}
     b.disabled=true;b.textContent="Einen Moment …";
-    try{R=await raum(c);geladen="";await lade();L.code="BRASS-"+norm(c).slice(0,4)+"-"+norm(c).slice(4);L.name=n;merk();history.replaceState(null,"",location.pathname+location.search);liste()}
+    try{R=await raum(c);geladen="";await lade();L.code="BRASS-"+norm(c).slice(0,4)+"-"+norm(c).slice(4);L.name=n;merk();history.replaceState(null,"",location.pathname+location.search);if(ins)try{await ich(ins)}catch(x){fehler(x)}liste()}
     catch(x){R=null;b.disabled=false;b.textContent="Rein zur Band";x.message==="leer"?toast("Diesen Code gibt es nicht. Schau nochmal genau hin."):fehler(x)}};
   $("#neu").onclick=anlegen}
 function anlegen(){
@@ -137,36 +150,58 @@ function codes(neu){
   if(!dlg.open)dlg.showModal();$("#teil").onclick=function(){var u=location.href.split(/[?#]/)[0],t="Urban Brass Termine: "+u+"\nUnser Band-Code: "+L.code;
     if(navigator.share)navigator.share({text:t}).catch(function(){});else navigator.clipboard.writeText(t).then(function(){toast("Kopiert")},function(){toast("Bitte den Code markieren und kopieren.")})}}
 function karte(i,erster,alt){
-  var t=T[i],d=dt(t.d),a=Object.values(A[i]||{}),ja=a.filter(function(x){return x.w==="j"}),ne=a.filter(function(x){return x.w==="n"}),ich=a.find(function(x){return x.n.toLowerCase()===L.name.toLowerCase()});
-  var namen=function(l){return l.map(function(x){return esc(x.n)}).sort().join(", ")},alle={};Object.values(A).forEach(function(o){Object.values(o).forEach(function(x){alle[x.n.toLowerCase()]=x.n})});a.forEach(function(x){delete alle[x.n.toLowerCase()]});var offen=Object.values(alle).sort();
-  return'<article class="t'+(erster?" naechster":"")+'" data-i="'+i+'">'+(erster?'<div class="leise">Als Nächstes</div>':"")+'<div class="kopf"><div class="tag"><span>'+WT[d.getDay()]+"</span><b>"+d.getDate()+"</b><span>"+MO[d.getMonth()]+"</span></div><div><h2>"+esc(t.n)+"</h2><p>"+(t.a==="p"?"Probe":"Auftritt")+(t.u?" · "+esc(t.u)+(t.b?"–"+esc(t.b):"")+" Uhr":"")+"</p>"+(t.o?"<p>"+esc(t.o)+"</p>":"")+(t.z?'<p class="leise">'+esc(t.z)+"</p>":"")+"</div></div>"+
+  var t=T[i],d=dt(t.d),ls=lieder(i),a=Object.values(A[i]||{}),ja=a.filter(function(x){return x.w==="j"}),ne=a.filter(function(x){return x.w==="n"}),ich=a.find(function(x){return x.n.toLowerCase()===L.name.toLowerCase()});
+  var namen=function(l){return l.map(function(x){return mitI(x.n)}).sort().join(", ")},alle={};Object.values(P).forEach(function(x){alle[x.n.toLowerCase()]=x.n});Object.values(A).forEach(function(o){Object.values(o).forEach(function(x){alle[x.n.toLowerCase()]=x.n})});a.forEach(function(x){delete alle[x.n.toLowerCase()]});var offen=Object.values(alle).sort(),inst=function(x){var p=P[x.n.toLowerCase()];return p&&p.i||""},da=ja.map(function(x){return inst(x).toLowerCase()}),fehlt=ne.map(inst).filter(function(x,k,l){return x&&da.indexOf(x.toLowerCase())<0&&l.findIndex(function(z){return z.toLowerCase()===x.toLowerCase()})===k});
+  return'<article class="t'+(erster?" naechster":"")+'" data-i="'+i+'">'+(erster?'<div class="leise">Als Nächstes</div>':"")+'<div class="kopf"><div class="tag"><span>'+WT[d.getDay()]+"</span><b>"+d.getDate()+"</b><span>"+MO[d.getMonth()]+"</span></div><div><h2>"+esc(t.n)+"</h2><p>"+(t.a==="p"?"Probe":"Auftritt")+(t.s?" · Serie":"")+(t.u?" · "+esc(t.u)+(t.b?"–"+esc(t.b):"")+" Uhr":"")+"</p>"+(t.m?"<p><b>Treffen um "+esc(t.m)+" Uhr</b></p>":"")+(t.o?"<p>"+esc(t.o)+"</p>":"")+(t.z?'<p class="leise">'+esc(t.z)+"</p>":"")+"</div></div>"+
   (alt?"":'<div class="ja-nein"><button data-w="j" aria-pressed="'+!!(ich&&ich.w==="j")+'">✓ Ich kann</button><button data-w="n" aria-pressed="'+!!(ich&&ich.w==="n")+'">✗ Ich kann nicht</button></div>')+
-  '<div class="wer">'+(ja.length?"<p><b>"+ja.length+" dabei:</b> "+namen(ja)+"</p>":"")+(ne.length?"<p><b>Können nicht:</b> "+namen(ne)+"</p>":"")+(offen.length&&!alt?'<p class="leise">Noch keine Antwort: '+offen.map(esc).join(", ")+"</p>":"")+(!a.length&&(alt||!offen.length)?'<p class="leise">Noch keine Antworten</p>':"")+"</div>"+
-  '<div class="rand">'+(alt?"":'<button class="text" data-k>Kalender</button>')+(L.chef?'<button class="text" data-e>Ändern</button><button class="text" data-l>Löschen</button>':"")+"</div></article>"}
+  '<div class="wer">'+(ja.length?"<p><b>"+ja.length+" dabei:</b> "+namen(ja)+"</p>":"")+(ne.length?"<p><b>Können nicht:</b> "+namen(ne)+"</p>":"")+a.filter(function(x){return x.g}).map(function(x){return'<p class="leise">'+esc(x.n)+": „"+esc(x.g)+"“</p>"}).join("")+(fehlt.length&&!alt?'<p class="fehlt"><b>Fehlt noch:</b> '+fehlt.map(esc).join(", ")+"</p>":"")+(offen.length&&!alt?'<p class="leise">Noch keine Antwort: '+offen.map(mitI).join(", ")+"</p>":"")+(!a.length&&(alt||!offen.length)?'<p class="leise">Noch keine Antworten</p>':"")+"</div>"+
+  (ls.length?'<details data-d="s'+i+'"><summary>Setlist ('+ls.length+(ls.length===1?" Lied":" Lieder")+")</summary><ol>"+ls.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ol></details>":"")+
+  '<div class="rand">'+(ich&&!alt?'<button class="text" data-g>'+(ich.g?"Notiz ändern":"Notiz dazu")+"</button>":"")+(L.chef?'<button class="text" data-s>Setlist</button>':"")+(alt?"":'<button class="text" data-k>Kalender</button>')+(L.chef?'<button class="text" data-e>Ändern</button><button class="text" data-l>Löschen</button>':"")+"</div></article>"}
 function liste(){
-  var h=heute(),ids=Object.keys(T).sort(function(a,b){return(T[a].d+T[a].u)<(T[b].d+T[b].u)?-1:1}),k=ids.filter(function(i){return T[i].d>=h}),v=ids.filter(function(i){return T[i].d<h}).reverse().slice(0,20),offen=$("details",app)&&$("details",app).open;
+  var h=heute(),ids=Object.keys(T).sort(function(a,b){return(T[a].d+T[a].u)<(T[b].d+T[b].u)?-1:1}),k=ids.filter(function(i){return T[i].d>=h}),v=ids.filter(function(i){return T[i].d<h}).reverse().slice(0,20),auf=[].map.call(app.querySelectorAll("details[open]"),function(x){return x.dataset.d});
   app.innerHTML="<header>"+LOGO+"<div><h1>Termine</h1><span class=leise>Hallo "+esc(L.name)+"!</span></div></header>"+(L.chef?'<p><button class="y" id="plus" style="width:100%">+ Termin eintragen</button></p>':"")+
-  (k.length?k.map(function(i,n){return karte(i,!n)}).join(""):'<div class="t"><h2>Noch nichts geplant</h2><p class="leise">'+(L.chef?"Trag den ersten Termin ein.":"Sobald ein Termin eingetragen ist, steht er hier.")+"</p></div>")+
-  (v.length?"<details"+(offen?" open":"")+"><summary>Vergangene Termine ("+v.length+")</summary>"+v.map(function(i){return karte(i,false,true)}).join("")+"</details>":"")+
-  '<div class="fuss"><button class="text" id="co">Code anzeigen</button> '+(L.chef?"":'<button class="text" id="ch">Chef-Code eingeben</button> ')+'<button class="text" id="ab">Abmelden</button><p class="leise">Hier stehen nur Vornamen. Alles ist mit dem Band-Code verschlüsselt, gespeichert wird es in einer Google-Datenbank in Belgien. Mitlesen kann nur, wer den Code hat.</p></div>';
-  if($("#plus"))$("#plus").onclick=function(){termin()};$("#co").onclick=function(){codes()};if($("#ch"))$("#ch").onclick=chef;
+  brett()+(P[L.name.toLowerCase()]?"":'<div class="t"><b>Was spielst du?</b><p class="leise" style="margin:4px 0 10px">Dann sehen alle, ob für einen Auftritt ein Instrument fehlt.</p><button class="i">Instrument eintragen</button></div>')+(k.length?k.map(function(i,n){return karte(i,!n)}).join(""):'<div class="t"><h2>Noch nichts geplant</h2><p class="leise">'+(L.chef?"Trag den ersten Termin ein.":"Sobald ein Termin eingetragen ist, steht er hier.")+"</p></div>")+
+  (v.length?'<details data-d="alt"><summary>Vergangene Termine ('+v.length+")</summary>"+v.map(function(i){return karte(i,false,true)}).join("")+"</details>":"")+
+  '<div class="fuss"><button class="text" id="co">Code anzeigen</button> <button class="text i">Mein Instrument</button> '+(L.chef?"":'<button class="text" id="ch">Chef-Code eingeben</button> ')+'<button class="text" id="ab">Abmelden</button><p class="leise">Hier stehen nur Vornamen. Alles ist mit dem Band-Code verschlüsselt, gespeichert wird es in einer Google-Datenbank in Belgien. Mitlesen kann nur, wer den Code hat.</p></div>';
+  app.querySelectorAll("details").forEach(function(x){if(auf.indexOf(x.dataset.d)>=0)x.open=true});if($("#bn"))$("#bn").onclick=nachricht;app.querySelectorAll("[data-bl]").forEach(function(b){b.onclick=function(){frage("Nachricht löschen?","Sie verschwindet bei allen.","Löschen",async function(){try{await schreib(b.dataset.bl,{y:"b",weg:1});dlg.close();liste()}catch(x){dlg.close();fehler(x)}})}});if($("#plus"))$("#plus").onclick=function(){termin()};$("#co").onclick=function(){codes()};app.querySelectorAll("button.i").forEach(function(b){b.onclick=instrument});if($("#ch"))$("#ch").onclick=chef;
   $("#ab").onclick=function(){frage("Wirklich abmelden?","Zum Reinkommen brauchst du wieder den Band-Code"+(L.chef?" und den Chef-Code":"")+".","Abmelden",function(){L={name:L.name,rt:L.rt};merk();R=null;dlg.close();start()})}}
+function brett(){var l=Object.keys(B).sort(function(a,b){return B[b].z-B[a].z}).slice(0,20),f=function(i){var b=B[i],d=new Date(b.z);return'<div class="n">'+esc(b.x)+"<small>"+esc(b.n)+", "+d.getDate()+". "+MO[d.getMonth()]+(L.chef?' · <button class="text" data-bl="'+i+'">Löschen</button>':"")+"</small></div>"};
+  if(!l.length&&!L.chef)return"";return'<section class="brett"><h2>Schwarzes Brett</h2>'+l.slice(0,2).map(f).join("")+(l.length>2?'<details data-d="brett"><summary>Ältere Nachrichten ('+(l.length-2)+")</summary>"+l.slice(2).map(f).join("")+"</details>":"")+(L.chef?'<button class="text" id="bn">Nachricht an alle schreiben</button>':"")+"</section>"}
+function nachricht(){var id=b64(zuf(9));dlg.innerHTML='<form id="f"><h2>Nachricht an alle</h2><label>Das sehen alle in der Band<textarea id="nx" maxlength="300" required placeholder="z. B. Bitte denkt am Samstag an eure Hüte!"></textarea></label><div class="zeile"><button type="button" data-zu>Abbrechen</button><button class="y">Anheften</button></div></form>';dlg.showModal();
+  $("#f").onsubmit=async function(e){e.preventDefault();var b=$(".y",this),x=$("#nx").value.trim();if(!x)return;b.disabled=true;try{await schreib(id,{y:"b",x:x,n:L.name,z:Date.now()});dlg.close();liste();toast("Hängt am Schwarzen Brett")}catch(z){b.disabled=false;fehler(z)}}}
+function setFenster(i){dlg.innerHTML='<form id="f"><h2>Setlist</h2><p class="leise">'+esc(T[i].n)+'</p><label>Ein Lied pro Zeile, in der Reihenfolge wie ihr sie spielt<textarea id="sx" style="min-height:240px" maxlength="2400">'+esc(lieder(i).join("\n"))+'</textarea></label><div class="zeile"><button type="button" data-zu>Abbrechen</button><button class="y">Speichern</button></div></form>';dlg.showModal();
+  $("#f").onsubmit=async function(e){e.preventDefault();var b=$(".y",this),l=$("#sx").value.split("\n").map(function(x){return x.trim().slice(0,80)}).filter(Boolean);b.disabled=true;try{await setlist(i,l);dlg.close();liste();toast("Gespeichert")}catch(z){b.disabled=false;fehler(z)}}}
+function meine(i){return Object.values(A[i]||{}).find(function(x){return x.n.toLowerCase()===L.name.toLowerCase()})}
+function grund(i){var m=meine(i);if(!m)return;dlg.innerHTML='<form id="f"><h2>'+(m.w==="n"?"Du kannst nicht":"Du bist dabei")+'</h2><label>Magst du etwas dazuschreiben? (freiwillig)<input id="gx" maxlength="80" autocomplete="off" placeholder="'+(m.w==="n"?"z. B. bin im Urlaub":"z. B. komme 20 Minuten später")+'" value="'+esc(m.g||"")+'"></label><p class="leise">Das sehen alle in der Band. Private Gründe musst du nicht nennen.</p><div class="zeile"><button type="button" data-zu>Ohne Notiz</button><button class="y">Speichern</button></div></form>';if(m.g)$("[data-zu]",dlg).textContent="Abbrechen";dlg.showModal();
+  $("#f").onsubmit=async function(e){e.preventDefault();var b=$(".y",this);b.disabled=true;try{await schreib(await antwortId(i,L.name),{y:"a",t:i,n:L.name,w:m.w,g:$("#gx").value.trim()});dlg.close();liste();toast("Gespeichert")}catch(z){b.disabled=false;fehler(z)}}}
+function instrument(){var p=P[L.name.toLowerCase()];dlg.innerHTML='<form id="f"><h2>Mein Instrument</h2><label>Was spielst du in der Band?<input id="ii" list="insl" maxlength="30" autocomplete="off" placeholder="z. B. Trompete" value="'+esc(p?p.i:"")+'">'+INSL+'</label><div class="zeile"><button type="button" data-zu>Abbrechen</button><button class="y">Speichern</button></div></form>';dlg.showModal();
+  $("#f").onsubmit=async function(e){e.preventDefault();var b=$(".y",this);b.disabled=true;try{await ich($("#ii").value.trim());dlg.close();liste();toast("Gespeichert")}catch(x){b.disabled=false;fehler(x)}}}
 function frage(t,s,k,f){dlg.innerHTML="<h2>"+esc(t)+'</h2><p class="leise">'+esc(s)+'</p><div class="zeile"><button data-zu>Abbrechen</button><button class="y" id="ok">'+esc(k)+"</button></div>";dlg.showModal();$("#ok").onclick=function(){this.disabled=true;f()}}
 function chef(){dlg.innerHTML='<form id="f"><h2>Chef-Code</h2><p class="leise">Damit kannst du Termine eintragen, ändern und löschen.</p><label>Chef-Code<input id="cc" autocomplete="off" autocapitalize="characters" required placeholder="CHEF-XXXX-XXXX"></label><div class="zeile"><button type="button" data-zu>Abbrechen</button><button class="y">Freischalten</button></div></form>';dlg.showModal();
   $("#f").onsubmit=async function(e){e.preventDefault();var b=$(".y",this);b.disabled=true;var c=$("#cc").value;if(b64(await ableiten(c,"chef|"+R.id,32))===meta.chef){L.chef="CHEF-"+norm(c).slice(0,4)+"-"+norm(c).slice(4);merk();dlg.close();liste();toast("Du kannst jetzt Termine eintragen.")}else{b.disabled=false;toast("Dieser Chef-Code stimmt nicht.")}}}
-function termin(i){var t=i?T[i]:{a:"p",n:"",d:heute(),u:"18:00",b:"",o:"",z:""};
-  dlg.innerHTML='<form id="f"><h2>'+(i?"Termin ändern":"Neuer Termin")+'</h2><div class="zeile"><label>Was ist es?<select id="ta"><option value="p">Probe</option><option value="a"'+(t.a==="a"?" selected":"")+'>Auftritt</option></select></label><label>Datum<input type="date" id="td" required value="'+esc(t.d)+'"></label></div><label>Name<input id="tn" maxlength="40" placeholder="z. B. Probe für das Dorffest" value="'+esc(t.n)+'"></label><div class="zeile"><label>Von<input type="time" id="tu" value="'+esc(t.u)+'"></label><label>Bis (freiwillig)<input type="time" id="tb" value="'+esc(t.b)+'"></label></div><label>Ort<input id="to" maxlength="60" value="'+esc(t.o)+'"></label><label>Notiz (freiwillig)<textarea id="tz" maxlength="200" placeholder="z. B. Outfit anziehen, Noten mitbringen">'+esc(t.z)+'</textarea></label><div class="zeile"><button type="button" data-zu>Abbrechen</button><button class="y">Speichern</button></div></form>';dlg.showModal();
-  $("#f").onsubmit=async function(e){e.preventDefault();var b=$(".y",this),g=function(x){return $(x).value.trim()},o={y:"t",a:g("#ta"),d:g("#td"),n:g("#tn")||(g("#ta")==="p"?"Probe":"Auftritt"),u:g("#tu"),b:g("#tu")?g("#tb"):"",o:g("#to"),z:g("#tz")};b.disabled=true;
-    try{await schreib(i||b64(zuf(9)),o);dlg.close();liste();toast("Gespeichert")}catch(x){b.disabled=false;fehler(x)}}}
+function termin(i){var t=i?T[i]:{a:"p",n:"",d:heute(),u:"18:00",b:"",o:"",z:""},folge=i&&t.s?serie(i):[],neu={};
+  function tage(){var w=+($("#tw")||{value:0}).value,d=$("#td").value,e=w?$("#te").value:"",l=d?[d]:[];if(w&&d&&e)for(var x=plus(d,w);x<=e&&l.length<53;x=plus(x,w))l.push(x);return l}
+  dlg.innerHTML='<form id="f"><h2>'+(i?"Termin ändern":"Neuer Termin")+'</h2><div class="zeile"><label>Was ist es?<select id="ta"><option value="p">Probe</option><option value="a"'+(t.a==="a"?" selected":"")+'>Auftritt</option></select></label><label>Datum<input type="date" id="td" required value="'+esc(t.d)+'"></label></div>'+(i?"":'<div class="zeile"><label>Wiederholen<select id="tw"><option value="0">Nein, nur einmal</option><option value="7">Jede Woche</option><option value="14">Alle 2 Wochen</option></select></label><label id="twb" hidden>Wiederholen bis<input type="date" id="te"></label></div><p class="leise" id="tanz" hidden></p>')+'<label>Name<input id="tn" maxlength="40" placeholder="z. B. Probe für das Dorffest" value="'+esc(t.n)+'"></label><div class="zeile"><label>Von<input type="time" id="tu" value="'+esc(t.u)+'"></label><label>Bis (freiwillig)<input type="time" id="tb" value="'+esc(t.b)+'"></label></div><label>Treffen und Aufbauen um (freiwillig)<input type="time" id="tm" value="'+esc(t.m||"")+'"></label><label>Ort<input id="to" maxlength="60" value="'+esc(t.o)+'"></label><label>Notiz (freiwillig)<textarea id="tz" maxlength="200" placeholder="z. B. Outfit anziehen, Noten mitbringen">'+esc(t.z)+'</textarea></label>'+(folge.length>1?'<label class="hak"><input type="checkbox" id="tf">Auch die '+(folge.length-1)+' späteren Termine der Serie ändern (das Datum bleibt)</label>':"")+'<div class="zeile"><button type="button" data-zu>Abbrechen</button><button class="y">Speichern</button></div></form>';dlg.showModal();
+  if(!i){var zeig=function(){var w=+$("#tw").value,d=$("#td").value;$("#twb").hidden=$("#tanz").hidden=!w;$("#te").required=!!w;if(w&&d&&!$("#te").value)$("#te").value=plus(d,84);var l=tage();$("#tanz").textContent=l.length+(l.length===1?" Termin":" Termine")+" werden eingetragen. Fällt einer aus, zum Beispiel in den Ferien, löschst du nur den."};$("#tw").onchange=$("#te").onchange=$("#td").onchange=zeig}
+  $("#f").onsubmit=async function(e){e.preventDefault();var b=$(".y",this),g=function(x){return $(x).value.trim()},o={y:"t",a:g("#ta"),d:g("#td"),n:g("#tn")||(g("#ta")==="p"?"Probe":"Auftritt"),u:g("#tu"),b:g("#tu")?g("#tb"):"",o:g("#to"),z:g("#tz")};if(g("#tm"))o.m=g("#tm");b.disabled=true;
+    b.textContent="Speichert …";
+    try{
+      if(i){if(t.s)o.s=t.s;await schreib(i,o,true);if($("#tf")&&$("#tf").checked)for(var f of folge)if(f!==i)await schreib(f,Object.assign({},o,{d:T[f].d}),true)}
+      else{var l=tage();if(l.length>1)o.s=neu.s=neu.s||b64(zuf(6));for(var d of l)await schreib(neu[d]=neu[d]||b64(zuf(9)),Object.assign({},o,{d:d}),true)}
+      geladen="";await lade();dlg.close();liste();toast("Gespeichert")}catch(x){b.disabled=false;b.textContent="Speichern";fehler(x)}}}
+function serie(i){var s=T[i].s,d=T[i].d;return Object.keys(T).filter(function(k){return k===i||T[k].s===s&&T[k].d>d}).sort(function(a,b){return T[a].d<T[b].d?-1:1})}
+function loeschen(i){var f=T[i].s?serie(i):[i],weg=async function(l){dlg.querySelectorAll("button").forEach(function(b){b.disabled=true});try{for(var k of l)await schreib(k,{y:"t",weg:1},true);geladen="";await lade();dlg.close();liste();toast("Gelöscht")}catch(x){dlg.close();fehler(x);geladen="";frisch()}};
+  if(f.length<2)return frage("Termin löschen?","„"+T[i].n+"“ verschwindet bei allen. Das geht nicht rückgängig.","Löschen",function(){weg([i])});
+  dlg.innerHTML='<h2>Termin löschen?</h2><p class="leise">Dieser Termin gehört zu einer Serie. Gelöschte Termine verschwinden bei allen, das geht nicht rückgängig.</p><div class="zeile" style="flex-direction:column"><button class="y" id="l1">Nur diesen löschen</button><button id="l2">Diesen und '+(f.length-1)+' spätere löschen</button><button data-zu>Abbrechen</button></div>';dlg.showModal();$("#l1").onclick=function(){weg([i])};$("#l2").onclick=function(){weg(f)}}
 function kalender(i){var t=T[i],q=function(s){return String(s).replace(/([,;\\])/g,"\\$1").replace(/\r?\n/g,"\\n")},D=t.d.replace(/-/g,""),n=dt(t.d);n.setDate(n.getDate()+1);var N=n.getFullYear()+String(n.getMonth()+1).padStart(2,"0")+String(n.getDate()).padStart(2,"0"),z=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Urban Brass//Termine//DE","BEGIN:VEVENT","UID:"+i+"@urban-brass","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,"")];
   if(t.u){z.push("DTSTART:"+D+"T"+t.u.replace(":","")+"00");if(t.b)z.push("DTEND:"+(t.b>t.u?D:N)+"T"+t.b.replace(":","")+"00");else z.push("DURATION:PT2H")}else z.push("DTSTART;VALUE=DATE:"+D,"DTEND;VALUE=DATE:"+N);
-  z.push("SUMMARY:"+q("Urban Brass: "+t.n));if(t.o)z.push("LOCATION:"+q(t.o));if(t.z)z.push("DESCRIPTION:"+q(t.z));z.push("END:VEVENT","END:VCALENDAR","");
+  z.push("SUMMARY:"+q("Urban Brass: "+t.n));if(t.o)z.push("LOCATION:"+q(t.o));if(t.z||t.m)z.push("DESCRIPTION:"+q((t.m?"Treffen um "+t.m+" Uhr. ":"")+t.z));z.push("END:VEVENT","END:VCALENDAR","");
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([z.join("\r\n")],{type:"text/calendar"}));a.download="urban-brass-"+t.d+".ics";document.body.append(a);a.click();a.remove()}
 dlg.onclick=function(e){if(e.target===dlg||e.target.closest("[data-zu]"))dlg.close()};
 app.addEventListener("click",async function(e){var b=e.target.closest("button"),k=b&&b.closest("[data-i]");if(!k)return;var i=k.dataset.i;
-  if(b.dataset.w){k.querySelectorAll("[data-w]").forEach(function(x){x.disabled=true});try{await schreib(await antwortId(i,L.name),{y:"a",t:i,n:L.name,w:b.dataset.w});toast(b.dataset.w==="j"?"Super, du bist dabei!":"Alles klar, du bist abgemeldet.")}catch(x){fehler(x)}liste()}
-  else if("k"in b.dataset)kalender(i);else if("e"in b.dataset)termin(i);
-  else if("l"in b.dataset)frage("Termin löschen?","„"+T[i].n+"“ verschwindet bei allen. Das geht nicht rückgängig.","Löschen",async function(){try{await schreib(i,{y:"t",weg:1});dlg.close();liste();toast("Gelöscht")}catch(x){dlg.close();fehler(x)}})});
+  if(b.dataset.w){k.querySelectorAll("[data-w]").forEach(function(x){x.disabled=true});try{await schreib(await antwortId(i,L.name),{y:"a",t:i,n:L.name,w:b.dataset.w});toast(b.dataset.w==="j"?"Super, du bist dabei!":"Alles klar, du bist abgemeldet.");liste();if(b.dataset.w==="n")grund(i)}catch(x){fehler(x);liste()}}
+  else if("g"in b.dataset)grund(i);else if("s"in b.dataset)setFenster(i);else if("k"in b.dataset)kalender(i);else if("e"in b.dataset)termin(i);
+  else if("l"in b.dataset)loeschen(i)});
 async function frisch(){if(!R||document.hidden)return;try{if(await lade()&&!dlg.open)liste()}catch(e){}}
 setInterval(frisch,20000);document.addEventListener("visibilitychange",frisch);
 (async function(){if(!L.code||!L.name)return start();app.innerHTML='<div class="start">'+LOGO+'<p>Termine werden geladen …</p></div>';
