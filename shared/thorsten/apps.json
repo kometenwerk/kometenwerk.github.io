@@ -784,6 +784,21 @@
         "Neu bei OMNIVIA"
       ],
       "entdeckt": "2026-12-14"
+    },
+    {
+      "id": "urbanbrass",
+      "name": "Urban Brass Termine",
+      "marke": "omnivia",
+      "farbe": "#111111",
+      "status": "fertig",
+      "pfad": "urban-brass/",
+      "bilder": [
+        "apps/bilder/urbanbrass-1.webp"
+      ],
+      "punkte": [
+        "Neu bei OMNIVIA"
+      ],
+      "entdeckt": "2026-12-18"
     }
   ]
 }

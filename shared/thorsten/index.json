@@ -5160,6 +5160,33 @@
    "dauer": 3.01,
    "hash": "216c911ba0c7",
    "nr": 3
+  },
+  {
+   "id": "app-urbanbrass-1",
+   "gruppe": "app_urbanbrass",
+   "text": "Neu bei OMNIVIA: Urban Brass Termine!",
+   "datei": "ton/app-urbanbrass-1.mp3",
+   "dauer": 2.32,
+   "hash": "d65e5b8dfa76",
+   "nr": 1
+  },
+  {
+   "id": "app-urbanbrass-2",
+   "gruppe": "app_urbanbrass",
+   "text": "Urban Brass Termine gibt es jetzt bei der OMNIVIA Group.",
+   "datei": "ton/app-urbanbrass-2.mp3",
+   "dauer": 2.91,
+   "hash": "eb4853be69dc",
+   "nr": 2
+  },
+  {
+   "id": "app-urbanbrass-3",
+   "gruppe": "app_urbanbrass",
+   "text": "Schaut vorbei auf unserer Website und probiert es aus!",
+   "datei": "ton/app-urbanbrass-3.mp3",
+   "dauer": 2.92,
+   "hash": "216c911ba0c7",
+   "nr": 3
   }
  ]
 }
