@@ -3339,6 +3339,24 @@
       "gruppe": "app_urbanbrass",
       "nr": 3,
       "text": "Schaut vorbei auf unserer Website und probiert es aus!"
+    },
+    {
+      "id": "app-fussball-1",
+      "gruppe": "app_fussball",
+      "nr": 1,
+      "text": "Neu bei OMNIVIA: FLARESSA Football!"
+    },
+    {
+      "id": "app-fussball-2",
+      "gruppe": "app_fussball",
+      "nr": 2,
+      "text": "FLARESSA Football: kostenloses 3D-Fußballspiel im Browser für Handy und PC."
+    },
+    {
+      "id": "app-fussball-3",
+      "gruppe": "app_fussball",
+      "nr": 3,
+      "text": "Schaut vorbei auf unserer Website und probiert es aus!"
     }
   ]
 }

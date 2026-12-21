@@ -799,6 +799,23 @@
         "Neu bei OMNIVIA"
       ],
       "entdeckt": "2026-12-18"
+    },
+    {
+      "id": "fussball",
+      "name": "FLARESSA Football",
+      "marke": "flaressa",
+      "farbe": "#7c1d3f",
+      "status": "fertig",
+      "pfad": "spiele/fussball/",
+      "bilder": [
+        "apps/bilder/fussball-1.webp"
+      ],
+      "punkte": [
+        "FLARESSA Football",
+        "11 gegen 11",
+        "18 Vereine"
+      ],
+      "entdeckt": "2026-12-21"
     }
   ]
 }

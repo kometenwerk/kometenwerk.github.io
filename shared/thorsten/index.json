@@ -5187,6 +5187,33 @@
    "dauer": 2.92,
    "hash": "216c911ba0c7",
    "nr": 3
+  },
+  {
+   "id": "app-fussball-1",
+   "gruppe": "app_fussball",
+   "text": "Neu bei OMNIVIA: FLARESSA Football!",
+   "datei": "ton/app-fussball-1.mp3",
+   "dauer": 2.16,
+   "hash": "c3b7c82213e3",
+   "nr": 1
+  },
+  {
+   "id": "app-fussball-2",
+   "gruppe": "app_fussball",
+   "text": "FLARESSA Football: kostenloses 3D-Fußballspiel im Browser für Handy und PC.",
+   "datei": "ton/app-fussball-2.mp3",
+   "dauer": 5.09,
+   "hash": "ab775fa823ae",
+   "nr": 2
+  },
+  {
+   "id": "app-fussball-3",
+   "gruppe": "app_fussball",
+   "text": "Schaut vorbei auf unserer Website und probiert es aus!",
+   "datei": "ton/app-fussball-3.mp3",
+   "dauer": 2.93,
+   "hash": "216c911ba0c7",
+   "nr": 3
   }
  ]
 }
