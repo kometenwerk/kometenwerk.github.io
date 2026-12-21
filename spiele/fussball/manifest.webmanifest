@@ -1,0 +1,16 @@
+{
+  "name": "FLARESSA Football",
+  "short_name": "Football",
+  "description": "3D-Fußballspiel im Browser: 11 gegen 11, Karriere, Kometen-Team, Turnier.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b111c",
+  "theme_color": "#7c1d3f",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
