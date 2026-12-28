@@ -1,7 +1,7 @@
 /* Hotel Freundlich: Wer ist Herr Feindlich? – FLARESSA Gaming
    Online-Spiel für 4 bis 10 Freunde mit Raum-Code. Der Gastgeber (Host) rechnet das Spiel,
    alle anderen schicken nur ihre Wünsche ("aktion") und ihre Position.
-   Daten: Firebase krawallzoo unter hfwer/<CODE>. Mit ?netztest=1 läuft alles im Browser (Test). */
+   Daten: Firebase krawallzoo unter hotel/<CODE> – derselbe Bereich wie „Mit Freunden“, die Regel ist schon da. Mit ?netztest=1 läuft alles im Browser (Test). */
 import * as THREE from '../../../shared/vendor/three-0.160.0/three.module.min.js';
 
 const $ = s => document.querySelector(s);
@@ -27,6 +27,10 @@ let haarAlt = 'scheitel';
 try { haarAlt = (JSON.parse(localStorage.getItem('flaressa-hotel-freundlich') || '{}').haar) || 'scheitel'; if (!spar.name) spar.name = JSON.parse(localStorage.getItem('flaressa-hotel-freundlich') || '{}').name || ''; } catch (e) { /* egal */ }
 function sichern() { try { localStorage.setItem(SPK, JSON.stringify(spar)); } catch (e) { /* egal */ } }
 
+/* Geheime Rolle: verschleiert (nicht echte Verschlüsselung) */
+function verst(o, u) { const b = new TextEncoder().encode(JSON.stringify(o)), k = new TextEncoder().encode(u + '|' + CODE); let s = ''; b.forEach((x, i) => { s += String.fromCharCode(x ^ k[i % k.length] ^ (i * 31 & 255)); }); return btoa(s); }
+function entst(t, u) { try { const s = atob(t), k = new TextEncoder().encode(u + '|' + CODE), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) ^ k[i % k.length] ^ (i * 31 & 255); return JSON.parse(new TextDecoder().decode(b)); } catch (e) { return null; } }
+
 /* ---------- Netz ---------- */
 function ladeSkript(src) { return new Promise((ok, nein) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => nein(new Error('laden')); document.head.append(s); }); }
 const NetzFB = {
@@ -40,7 +44,7 @@ const NetzFB = {
     this.db = app.database();
     this.db.ref('.info/serverTimeOffset').on('value', s => { this.off = s.val() || 0; });
   },
-  r(p) { return this.db.ref('hfwer/' + p); },
+  r(p) { return this.db.ref('hotel/' + p); },
   set(p, v) { return this.r(p).set(v); },
   update(p, v) { return this.r(p).update(v); },
   remove(p) { return this.r(p).remove(); },
@@ -121,7 +125,7 @@ const TUEREN = [
   ['t1', 1, -5.5, -8.5], ['t2', 1, 5.5, -8.5], ['t3', 1, -5.5, 0], ['t4', 1, 5.5, 0], ['t5', 1, -5.5, 8.5], ['t6', 1, 5.5, 8.5],
   ['t7', 0, -4, 0], ['t8', 0, 4, -10.75], ['t9', 0, 4, 0], ['t10', 0, 4, 10.75]
 ];
-const TUER_B = 2.6, WAND_H = 2.2, WAND_D = .3;
+const TUER_B = 2.6, WAND_H = 3.1, TUER_H = 2.35, WAND_D = .3;
 /* Möbel: [raum, dx, dz, breite, tiefe, höhe, farbe, art] – blockieren das Laufen */
 const MOEBEL = [
   ['kueche', -2.5, -3.6, 5, 1, 1, '#c9c9c9', 'herd'], ['kueche', 3.2, 0, 1.2, 4.2, 1, '#b5824a', 'theke'], ['kueche', -4.4, 2, .9, 3, 1.9, '#e8e8e8', 'schrank'],
@@ -184,6 +188,19 @@ function sichtFrei(ax, az, bx, bz) {
   return true;
 }
 
+function wandTreffer(ax, az, bx, bz) {
+  let best = 1; const dx = bx - ax, dz = bz - az;
+  for (const b of WAENDE) {
+    let t0 = 0, t1 = 1, weg = false;
+    for (const [p, q0, q1] of [[dx, b.x0 - .15 - ax, b.x1 + .15 - ax], [dz, b.z0 - .15 - az, b.z1 + .15 - az]]) {
+      if (Math.abs(p) < 1e-9) { if (q0 > 0 || q1 < 0) { weg = true; break; } continue; }
+      let u0 = q0 / p, u1 = q1 / p; if (u0 > u1) [u0, u1] = [u1, u0]; t0 = Math.max(t0, u0); t1 = Math.min(t1, u1); if (t0 > t1) { weg = true; break; }
+    }
+    if (!weg && t0 < best) best = t0;
+  }
+  return best;
+}
+
 /* ---------- Zustand ---------- */
 let ICH = null, CODE = null, HOST = false;
 let SP = {}, POS = {}, ST = null, ROLLE = null, CHAT = {}, AKT = {};
@@ -236,7 +253,9 @@ function fehlerText(e) {
 /* =====================================================================
    3D-Welt
    ===================================================================== */
-let renderer, szene, kamera, figuren = {}, schuhMesh = {}, wandMesh = [], tuerMesh = {}, ringe = {}, sicherungRing, klingelGlocke;
+let renderer, szene, kamera, figuren = {}, schuhMesh = {}, wandMesh = [], tuerMesh = {}, ringe = {}, sicherungRing, klingelGlocke, lampen = [], himmel, lampe, nebel;
+let nahDran = false;
+const cam = { yaw: Math.PI, pitch: .26, dist: 4.2 };
 const einfach = matchMedia('(max-width: 700px)').matches;
 function M(farbe, opt) { return new THREE.MeshLambertMaterial(Object.assign({ color: farbe }, opt)); }
 function bodenTextur(r) {
@@ -251,6 +270,7 @@ function bodenTextur(r) {
   const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set((r.x1 - r.x0) / 3, (r.z1 - r.z0) / 3);
   return t;
 }
+function tex2(w, h, male) { const k = document.createElement('canvas'); k.width = w; k.height = h; male(k.getContext('2d'), w, h); const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
 function schrift(text, w = 512, h = 96, farbe = '#fbeed0') {
   const k = document.createElement('canvas'); k.width = w; k.height = h; const c = k.getContext('2d');
   c.font = `${Math.floor(h * .6)}px Bungee, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = farbe; c.globalAlpha = .55; c.fillText(text, w / 2, h / 2);
@@ -264,28 +284,46 @@ function baueWelt() {
   if (renderer) return;
   const cv = $('#welt');
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !einfach }); } catch (e) { toast('Dein Gerät kann leider kein 3D. (WebGL fehlt)', true); return; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, einfach ? 1.25 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, einfach ? 1.25 : 1.6));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  szene = new THREE.Scene(); szene.background = new THREE.Color('#12070c');
-  kamera = new THREE.PerspectiveCamera(46, 1, .5, 120);
-  szene.add(new THREE.HemisphereLight(0xfff1dd, 0x40283a, 1.25));
-  const sonne = new THREE.DirectionalLight(0xffe2c0, .9); sonne.position.set(6, 14, 9); szene.add(sonne);
+  szene = new THREE.Scene(); szene.background = new THREE.Color('#0c0508');
+  nebel = new THREE.Fog(0x0c0508, 6, 14); szene.fog = nebel;
+  kamera = new THREE.PerspectiveCamera(62, 1, .1, 80);
+  himmel = new THREE.HemisphereLight(0xffe9d0, 0x2a1820, .55); szene.add(himmel);
+  /* Taschenlampe am Kopf: leuchtet nur bei Stromausfall */
+  lampe = new THREE.SpotLight(0xfff2d0, 0, 16, .55, .5, 1.2); lampe.position.set(0, 1.6, 0); szene.add(lampe); szene.add(lampe.target);
+  /* Jeder Raum hat eine warme Deckenlampe */
+  for (const r of RAEUME) {
+    const l = new THREE.PointLight(0xffc98a, 9, 13, 1.4); l.position.set(r.cx, WAND_H - .45, r.cz); szene.add(l);
+    const glas = new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 10), new THREE.MeshBasicMaterial({ color: 0xffe6b0 })); glas.scale.y = .55; glas.position.set(r.cx, WAND_H - .1, r.cz); szene.add(glas);
+    lampen.push({ l, glas, basis: 9 });
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(r.x1 - r.x0, r.z1 - r.z0), M(0xe9dcc0)); d.rotation.x = Math.PI / 2; d.position.set(r.cx, WAND_H, r.cz); szene.add(d);
+  }
   /* Böden mit Raumnamen */
   for (const r of RAEUME) {
     const b = new THREE.Mesh(new THREE.PlaneGeometry(r.x1 - r.x0, r.z1 - r.z0), M(0xffffff, { map: bodenTextur(r) }));
     b.rotation.x = -Math.PI / 2; b.position.set(r.cx, 0, r.cz); szene.add(b);
-    const n = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), new THREE.MeshBasicMaterial({ map: schrift(r.n), transparent: true, depthWrite: false }));
-    n.rotation.x = -Math.PI / 2; n.position.set(r.cx, .02, r.z1 - .9); szene.add(n);
   }
   /* Wände */
+  const tapete = tex2(256, 256, (c, w, hh) => { c.fillStyle = '#9c3b48'; c.fillRect(0, 0, w, hh); c.fillStyle = '#b54e5a'; for (let y = 0; y < hh; y += 64) for (let x = (y / 64 % 2) * 32; x < w; x += 64) { c.beginPath(); c.moveTo(x + 16, y + 4); c.quadraticCurveTo(x + 30, y + 20, x + 16, y + 36); c.quadraticCurveTo(x + 2, y + 20, x + 16, y + 4); c.fill(); } c.fillStyle = '#7d2a36'; for (let x = 0; x < w; x += 32) c.fillRect(x, 0, 2, hh); });
+  const holzT = tex2(256, 64, (c, w, hh) => { c.fillStyle = '#5e3019'; c.fillRect(0, 0, w, hh); c.fillStyle = '#4a2412'; for (let x = 0; x < w; x += 64) { c.fillRect(x, 0, 3, hh); c.strokeStyle = '#7a4424'; c.strokeRect(x + 8, 8, 48, hh - 16); } });
+  const wandM = M(0xffffff, { map: tapete }), sockel = M(0xffffff, { map: holzT }), gold = M(0xd9a441);
   for (const w of WAENDE) {
-    const mat = M(0xb9a26a, { transparent: true });
-    const m = kasten(w.x1 - w.x0, WAND_H, w.z1 - w.z0, mat, (w.x0 + w.x1) / 2, WAND_H / 2, (w.z0 + w.z1) / 2);
-    const leiste = kasten(w.x1 - w.x0 + .02, .12, w.z1 - w.z0 + .02, M(0xe0ac3f), 0, WAND_H / 2, 0, m);
-    leiste.position.set(0, WAND_H / 2 - .06, 0);
-    wandMesh.push({ m, mat, w });
+    const bx = w.x1 - w.x0, bz = w.z1 - w.z0, cx = (w.x0 + w.x1) / 2, cz = (w.z0 + w.z1) / 2;
+    const t = tapete.clone(); t.needsUpdate = true; t.repeat.set(Math.max(bx, bz) / 1.6, WAND_H / 1.6);
+    const m = kasten(bx, WAND_H, bz, M(0xffffff, { map: t }), cx, WAND_H / 2, cz);
+    const s = holzT.clone(); s.needsUpdate = true; s.repeat.set(Math.max(bx, bz) / 2, 1);
+    kasten(bx + .04, 1, bz + .04, M(0xffffff, { map: s }), cx, .5, cz);
+    kasten(bx + .06, .06, bz + .06, gold, cx, 1.02, cz);
+    kasten(bx + .06, .14, bz + .06, M(0xf0e4c8), cx, WAND_H - .07, cz);
+    wandMesh.push({ m, w });
   }
-  for (const t of TUEREN) { const b = tuerBox(t); const m = kasten(b.x1 - b.x0, 2, b.z1 - b.z0, M(0x5e3019), (b.x0 + b.x1) / 2, 1, (b.z0 + b.z1) / 2); m.visible = false; tuerMesh[t[0]] = m; }
+  /* Türstürze über den Durchgängen */
+  for (const t of TUEREN) { const b = tuerBox(t); kasten(b.x1 - b.x0 + .02, WAND_H - TUER_H, b.z1 - b.z0 + .02, wandM, (b.x0 + b.x1) / 2, (WAND_H + TUER_H) / 2, (b.z0 + b.z1) / 2); kasten(t[1] ? .36 : TUER_B + .2, .14, t[1] ? TUER_B + .2 : .36, sockel, (b.x0 + b.x1) / 2, TUER_H, (b.z0 + b.z1) / 2); }
+  /* Bilder an den Wänden */
+  const bildFarben = ['#3b6fd8', '#3c9a4f', '#e8c22e', '#8a4fd0', '#ee8a2c'];
+  WAENDE.forEach((w, i) => { const lang = Math.max(w.x1 - w.x0, w.z1 - w.z0); if (lang < 3 || i % 2) return; const t = tex2(128, 96, (c) => { c.fillStyle = bildFarben[i % 5]; c.fillRect(0, 0, 128, 96); c.fillStyle = '#fbeed0'; c.beginPath(); c.arc(40 + (i * 13) % 50, 40, 18, 0, 7); c.fill(); c.fillStyle = '#2a1a14'; c.fillRect(0, 70, 128, 26); }); const senk = w.x1 - w.x0 < w.z1 - w.z0; for (const s of [-1, 1]) { const g = kasten(senk ? .06 : 1.2, .9, senk ? 1.2 : .06, M(0xffffff, { map: t }), (w.x0 + w.x1) / 2 + (senk ? s * .19 : 0), 1.85, (w.z0 + w.z1) / 2 + (senk ? 0 : s * .19)); kasten(senk ? .05 : 1.36, 1.06, senk ? 1.36 : .05, gold, 0, 0, 0, g).position.set(senk ? -s * .02 : 0, 0, senk ? 0 : -s * .02); } });
+  for (const t of TUEREN) { const b = tuerBox(t); const m = kasten(b.x1 - b.x0, TUER_H, b.z1 - b.z0, M(0x6e3a1e), (b.x0 + b.x1) / 2, TUER_H / 2, (b.z0 + b.z1) / 2); kugel(.07, M(0xe0ac3f), 0, -.1, 0, m).position.set(t[1] ? .2 : .9, -.15, t[1] ? .9 : .2); m.visible = false; tuerMesh[t[0]] = m; }
   /* Möbel */
   for (const o of MOEBEL) moebel(o);
   /* Aufgaben-Ringe */
@@ -320,7 +358,7 @@ function moebel(o) {
   if (o.art === 'herd') { kasten(o.w, o.h, o.d, mat, 0, o.h / 2, 0, g); for (let i = 0; i < 4; i++) rolle3(.22, .03, M(0x222222), -1.6 + i * 1.05, o.h + .01, 0, g); rolle3(.28, .08, M(0x333333), -1.6, o.h + .06, 0, g); return; }
   kasten(o.w, o.h, o.d, mat, 0, o.h / 2, 0, g);
 }
-function groesse() { if (!renderer) return; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); kamera.aspect = w / h; kamera.fov = w < h ? 60 : 46; kamera.updateProjectionMatrix(); }
+function groesse() { if (!renderer) return; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); kamera.aspect = w / h; kamera.fov = w < h ? 72 : 62; kamera.updateProjectionMatrix(); if (!groesse.einmal) { groesse.einmal = 1; cam.dist = w < h ? 5.6 : 4.2; } }
 
 /* Figur im Schlafanzug (eigene Figur, kein fremdes Design) */
 function baueFigur(u) {
@@ -379,6 +417,13 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { tasten[e.key.toLowerCase()] = false; });
 addEventListener('blur', () => { for (const k in tasten) tasten[k] = false; });
+(function blickEingabe() {
+  const el = $('#welt'), z = {};
+  el.addEventListener('pointerdown', e => { z[e.pointerId] = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { const a = z[e.pointerId]; if (!a) return; const dx = e.clientX - a[0], dy = e.clientY - a[1]; z[e.pointerId] = [e.clientX, e.clientY]; cam.yaw -= dx * .0075; cam.pitch = Math.max(.05, Math.min(.75, cam.pitch + dy * .005)); });
+  const los = e => { delete z[e.pointerId]; }; el.addEventListener('pointerup', los); el.addEventListener('pointercancel', los);
+  el.addEventListener('wheel', e => { cam.dist = Math.max(2.4, Math.min(7, cam.dist + Math.sign(e.deltaY) * .4)); }, { passive: true });
+})();
 (function stickEingabe() {
   const el = $('#stick'), knopf = el.querySelector('i');
   const setz = (e) => { const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } stick.x = dx; stick.y = dy; knopf.style.transform = `translate(${dx * 38}px,${dy * 38}px)`; };
@@ -403,9 +448,8 @@ $('#m-neu').addEventListener('click', async () => {
   try {
     await verbinden();
     let c; for (let i = 0; i < 5; i++) { c = code6(); if (!(await Netz.get(c + '/host'))) break; }
-    await Netz.set(c + '/host', ICH);
-    await Netz.set(c + '/stand', { phase: 'lobby', einst: { feinde: 1, aufgaben: 5, berufe: true, zeigen: true } });
-    await Netz.set(c + '/spieler/' + ICH, ichDaten(-1));
+    await Netz.set(c, { host: ICH, spieler: { [ICH]: ichDaten(-1) } });
+    await Netz.set(c + '/spiel', { modus: 'wer', phase: 'lobby', einst: { feinde: 1, aufgaben: 5, berufe: true, zeigen: true } });
     Netz.wegBeiTrennung(c);
     HOST = true; betreten(c);
   } catch (e) { console.warn(e); fehler(fehlerText(e)); }
@@ -420,32 +464,37 @@ $('#m-rein').addEventListener('click', async () => {
     await verbinden();
     const h = await Netz.get(c + '/host');
     if (!h) { fehler('Diesen Raum gibt es nicht (mehr). Frag nach dem Code.'); knoepfeAus(true); return; }
-    const st = await Netz.get(c + '/stand'), sp = (await Netz.get(c + '/spieler')) || {};
+    const st = await Netz.get(c + '/spiel'), sp = (await Netz.get(c + '/spieler')) || {};
+    if (!st || st.modus !== 'wer') { fehler('Das ist ein Raum für die Flucht aus Raum 67, nicht für dieses Spiel.'); knoepfeAus(true); return; }
     if (st && st.phase !== 'lobby' && !sp[ICH]) { fehler('In diesem Raum läuft gerade ein Spiel. Warte, bis es vorbei ist.'); knoepfeAus(true); return; }
     if (Object.keys(sp).length >= MAX && !sp[ICH]) { fehler('Der Raum ist voll (10 Spieler).'); knoepfeAus(true); return; }
-    const frei = FARBEN.map((f, i) => i).filter(i => !Object.values(sp).some(s => s.c === i));
+    const frei = FARBEN.map((f, i) => i).filter(i => !Object.values(sp).some(s => farbNr(s) === i));
     await Netz.set(c + '/spieler/' + ICH, ichDaten(frei.includes(spar.c) ? spar.c : frei[0] ?? 0));
     HOST = h === ICH; betreten(c);
   } catch (e) { console.warn(e); fehler(fehlerText(e)); }
   knoepfeAus(true);
 });
-function ichDaten(c) { return { n: spar.name || 'Gast', c: c < 0 ? (spar.c >= 0 ? spar.c : 0) : c, h: haarAlt }; }
+function ichDaten(c) { c = c < 0 ? (spar.c >= 0 ? spar.c : 0) : c; return { n: spar.name || 'Gast', f: { haar: haarAlt, py: 'c' + c, haut: 0 }, b: 'wiss', x: +me.x.toFixed(2), z: +me.z.toFixed(2), r: 0 }; }
+function farbNr(s) { const m = s && s.f && /^c(\d+)$/.exec(s.f.py || ''); return m ? +m[1] : 0; }
 
 function betreten(c) {
   CODE = c; history.replaceState(null, '', location.pathname + location.search + '#' + c);
-  Netz.wegBeiTrennung(c + '/spieler/' + ICH); Netz.wegBeiTrennung(c + '/pos/' + ICH);
+  Netz.wegBeiTrennung(c + '/spieler/' + ICH);
   aus.push(Netz.on(c + '/host', h => { if (CODE && !h) { verlassen(); fehler('Der Gastgeber hat den Raum geschlossen.'); } }));
-  aus.push(Netz.on(c + '/spieler', v => { SP = v || {}; if (CODE && !SP[ICH] && ST && ST.phase === 'lobby') { verlassen(); fehler('Du bist nicht mehr im Raum.'); return; } aufSpieler(); }));
-  aus.push(Netz.on(c + '/stand', v => { if (v) { ST = v; aufStand(); } }));
-  aus.push(Netz.kinder(c + '/pos', (k, v) => { if (k === ICH) return; if (!v) { delete POS[k]; return; } const p = String(v).split(',').map(Number); const o = POS[k] || (POS[k] = { x: p[0], z: p[1], r: p[2], ax: p[0], az: p[1] }); o.ax = o.x; o.az = o.z; o.tx = p[0]; o.tz = p[1]; o.r = p[2]; o.t = performance.now(); o.geht = Math.hypot(o.tx - o.ax, o.tz - o.az) > .02; }));
-  aus.push(Netz.on(c + '/chat', v => { CHAT = v || {}; if (ST && ST.phase === 'treffen') treffenChat(); }));
-  aus.push(Netz.on(c + '/rolle/' + ICH, v => { ROLLE = v; aufRolle(); }));
+  aus.push(Netz.kinder(c + '/spieler', (k, v) => {
+    if (!v) { delete SP[k]; delete POS[k]; if (k === ICH && CODE && ST && ST.phase === 'lobby') { verlassen(); fehler('Du bist nicht mehr im Raum.'); return; } aufSpieler(); return; }
+    const neu = { n: String(v.n || 'Gast').slice(0, 12), c: farbNr(v), h: (v.f && v.f.haar) || 'scheitel' }, alt = SP[k];
+    SP[k] = neu;
+    if (k !== ICH && typeof v.x === 'number') { const o = POS[k] || (POS[k] = { x: v.x, z: v.z, ax: v.x, az: v.z, tx: v.x, tz: v.z }); o.ax = o.x; o.az = o.z; o.tx = v.x; o.tz = v.z; o.r = v.r || 0; o.t = performance.now(); o.geht = Math.hypot(o.tx - o.ax, o.tz - o.az) > .02; }
+    if (!alt || alt.n !== neu.n || alt.c !== neu.c || alt.h !== neu.h) aufSpieler();
+  }));
+  aus.push(Netz.on(c + '/spiel', v => { if (!v) return; ST = v; CHAT = v.chat || {}; const g = (v.geheim || {})[ICH], ro = g ? entst(g, ICH) : null; const neuR = JSON.stringify(ro) !== JSON.stringify(ROLLE); ROLLE = ro; aufStand(); if (neuR) aufRolle(); }));
   if (HOST) { aus.push(Netz.on(c + '/aktion', v => { AKT = v || {}; hostAktionen(); })); hostLauf(); }
   baueWelt(); lobbyZeigen();
 }
 function verlassen() {
   aus.forEach(f => { try { f(); } catch (e) { /* egal */ } }); aus = [];
-  if (CODE) { if (HOST) Netz.remove(CODE).catch(() => {}); else { Netz.remove(CODE + '/spieler/' + ICH).catch(() => {}); Netz.remove(CODE + '/pos/' + ICH).catch(() => {}); } }
+  if (CODE) { if (HOST) Netz.remove(CODE).catch(() => {}); else Netz.remove(CODE + '/spieler/' + ICH).catch(() => {}); }
   CODE = null; HOST = false; SP = {}; POS = {}; ST = null; ROLLE = null; CHAT = {}; phaseAlt = null; modalZu();
   if (hostTimer) { clearInterval(hostTimer); hostTimer = null; }
   for (const u in figuren) { szene.remove(figuren[u].g); figuren[u].label.remove(); } figuren = {};
@@ -472,7 +521,7 @@ function lobbyMalen() {
       <label class="feld">Aufgaben pro Gast<select id="s-auf">${[3, 4, 5, 6].map(n => `<option ${n === e.aufgaben ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="feld">Berufe<select id="s-ber"><option value="1">an</option><option value="0" ${e.berufe ? '' : 'selected'}>aus</option></select></label>
       <label class="feld">Rolle beim Auschecken zeigen<select id="s-zeig"><option value="1">ja</option><option value="0" ${e.zeigen ? '' : 'selected'}>nein</option></select></label></div>`;
-    $('#l-einst').onchange = () => Netz.update(CODE + '/stand/einst', { feinde: +$('#s-feinde').value, aufgaben: +$('#s-auf').value, berufe: $('#s-ber').value === '1', zeigen: $('#s-zeig').value === '1' });
+    $('#l-einst').onchange = () => Netz.update(CODE + '/spiel/einst', { feinde: +$('#s-feinde').value, aufgaben: +$('#s-auf').value, berufe: $('#s-ber').value === '1', zeigen: $('#s-zeig').value === '1' });
   } else {
     $('#l-einst').innerHTML = `<p class="klein">Einstellungen: ${e.feinde || 1} Feindliche, ${e.aufgaben || 5} Aufgaben, Berufe ${e.berufe ? 'an' : 'aus'}.</p>`;
   }
@@ -481,7 +530,7 @@ function lobbyMalen() {
 }
 let hostUidCache = null;
 function HOSTUID() { return HOST ? ICH : hostUidCache; }
-$('#l-farben').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b || b.disabled) return; spar.c = +b.dataset.c; sichern(); Netz.update(CODE + '/spieler/' + ICH, { c: spar.c }); });
+$('#l-farben').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b || b.disabled) return; spar.c = +b.dataset.c; sichern(); Netz.update(CODE + '/spieler/' + ICH + '/f', { py: 'c' + spar.c }); });
 $('#l-weg').addEventListener('click', () => verlassen());
 $('#l-teilen').addEventListener('click', () => {
   const t = `Spiel mit mir „Wer ist Herr Feindlich?“ im Hotel Freundlich: ${location.origin}${location.pathname}#${CODE} (Raum-Code ${CODE})`;
@@ -533,8 +582,9 @@ function aufStand() {
   if (p === 'ende') endeMalen();
 }
 function zuSpawn() {
+  cam.yaw = Math.PI;
   const ids = Object.keys(SP).sort(), i = Math.max(0, ids.indexOf(ICH)), n = Math.max(ids.length, 1), a = i / n * Math.PI * 2;
-  me.x = Math.cos(a) * 2.6; me.z = .9 + Math.sin(a) * 2; me.r = 0; posSenden(true);
+  me.x = Math.cos(a) * 3.2; me.z = .2 + Math.sin(a) * 1.3; me.r = Math.PI; posSenden(true);
 }
 function rolleZeigen() {
   if (!ROLLE || rolleGezeigt || !ST || ST.phase !== 'spiel') return;
@@ -578,29 +628,33 @@ function schleife(t) {
   /* Laufen */
   let ix = 0, iz = 0;
   if (spielt && !modal) {
-    if (tasten.a || tasten.arrowleft) ix -= 1; if (tasten.d || tasten.arrowright) ix += 1;
+    if (tasten.a) ix -= 1; if (tasten.d) ix += 1;
     if (tasten.w || tasten.arrowup) iz -= 1; if (tasten.s || tasten.arrowdown) iz += 1;
+    if (tasten.arrowleft) cam.yaw += dt * 2.4; if (tasten.arrowright) cam.yaw -= dt * 2.4;
     ix += stick.x; iz += stick.y;
   }
+  { const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw), vor = -iz, rechts = ix; const wx = fx * vor - fz * rechts, wz = fz * vor + fx * rechts; ix = wx; iz = wz; }
   const l = Math.hypot(ix, iz); if (l > 1) { ix /= l; iz /= l; }
   const geist = schlaeft(ICH) || !ROLLE, tempo = geist ? 5 : 4;
   me.geht = l > .1;
   if (me.geht) { me.r = Math.atan2(ix, iz); bewege(ix * tempo * dt, iz * tempo * dt, geist); }
   sendeZeit += dt; if (sendeZeit > .16) { sendeZeit = 0; posSenden(); }
-  /* Kamera */
-  const ziel = new THREE.Vector3(me.x, 0, me.z);
-  const hoch = kamera.aspect < 1 ? 19 : 14.5, weit = kamera.aspect < 1 ? 9.5 : 7.5;
-  kamera.position.lerp(new THREE.Vector3(me.x, hoch, me.z + weit), Math.min(1, dt * 6));
-  kamera.lookAt(kamera.position.x, 0, kamera.position.z - weit);
-  /* Wände vor mir durchsichtig */
-  for (const w of wandMesh) { const vorne = w.w.z0 > me.z - .2 && w.w.z0 < me.z + 5 && w.w.x1 > me.x - 7 && w.w.x0 < me.x + 7; const o = vorne ? .28 : 1; if (w.mat.opacity !== o) { w.mat.opacity = o; w.mat.depthWrite = o === 1; } }
+  /* Kamera hinter der Figur, rückt vor, wenn eine Wand im Weg ist */
+  { const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw), hd = cam.dist * Math.cos(cam.pitch);
+    let d = hd; const zx = me.x - fx * hd, zz = me.z - fz * hd, t = wandTreffer(me.x, me.z, zx, zz); if (t < 1) d = Math.max(.35, hd * t - .25);
+    const k = d / hd, cy = 1.55 + cam.dist * Math.sin(cam.pitch) * Math.max(.45, k);
+    kamera.position.set(me.x - fx * d, Math.min(2.45, cy), me.z - fz * d); nahDran = d < 1.7;
+    kamera.lookAt(me.x + fx * 1.6, 1.25, me.z + fz * 1.6);
+    lampe.position.copy(kamera.position); lampe.target.position.set(me.x + fx * 6, .6, me.z + fz * 6); }
   for (const t of TUEREN) tuerMesh[t[0]].visible = !!(ST.tueren && ST.tueren[t[0]] > jetzt());
   /* Sicht */
-  const sicht = geist ? 99 : binFeind() ? 9 : ST.strom ? 2.8 : 7;
+  const sicht = geist ? 99 : binFeind() ? 10 : ST.strom ? 4.2 : 9;
+  { const dunkelZ = ST.strom && spielt; for (const l of lampen) { l.l.intensity = dunkelZ ? .15 : l.basis; l.glas.material.color.set(dunkelZ ? 0x3a2a20 : 0xffe6b0); } himmel.intensity = dunkelZ ? .08 : .55; lampe.intensity = dunkelZ && !geist ? 18 : 0;
+    nebel.near = geist ? 30 : sicht * .55; nebel.far = geist ? 60 : sicht + 3; }
   const jetztMs = performance.now();
   for (const u in SP) {
     const f = figurFuer(u); let x, z, r, geht;
-    if (u === ICH) { x = me.x; z = me.z; r = me.r; geht = me.geht; }
+    if (u === ICH) { x = me.x; z = me.z; r = me.r; geht = me.geht; f.g.visible = true; }
     else { const p = POS[u]; if (!p) { f.g.visible = false; f.label.style.display = 'none'; continue; } const k = Math.min(1, (jetztMs - p.t) / 180); p.x = p.ax + (p.tx - p.ax) * k; p.z = p.az + (p.tz - p.az) * k; x = p.x; z = p.z; r = p.r; geht = p.geht && k < 1.5 && jetztMs - p.t < 400; }
     const schl = schlaeft(u);
     let sichtbar = u === ICH || ((geist || !schl) && Math.hypot(x - me.x, z - me.z) <= sicht && (geist || sichtFrei(me.x, me.z, x, z)));
@@ -609,11 +663,12 @@ function schleife(t) {
     f.g.rotation.y += (((r - f.g.rotation.y + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 12);
     f.phase += geht ? dt * 10 : 0; const sw = geht ? Math.sin(f.phase) * .6 : 0;
     f.beine[0].rotation.x = sw; f.beine[1].rotation.x = -sw; f.arme[0].rotation.x = -sw * .8; f.arme[1].rotation.x = sw * .8;
-    const op = schl ? .45 : 1; for (const m of f.mats) if (m.opacity !== op) { m.opacity = op; m.depthWrite = op === 1; }
+    const op = schl ? .45 : (u === ICH && nahDran) ? .35 : 1; for (const m of f.mats) if (m.opacity !== op) { m.opacity = op; m.depthWrite = op === 1; }
     f.muetze.visible = schl;
     /* Namensschild */
     if (sichtbar) {
       const v = new THREE.Vector3(x, 2.25, z).project(kamera);
+      if (v.z > 1 || u === ICH) { f.label.style.display = 'none'; continue; }
       f.label.style.display = ''; f.label.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; f.label.style.top = ((1 - v.y) / 2 * innerHeight) + 'px';
       const partner = binFeind() && ROLLE.mit && ROLLE.mit.includes(u) && u !== ICH;
       const txt = name(u) + (schl ? ' z z z' : ''); if (f.label.textContent !== txt) f.label.textContent = txt;
@@ -630,13 +685,9 @@ function schleife(t) {
   sicherungRing.visible = spielt && !!ST.strom && !binFeind();
   if (klingelGlocke) klingelGlocke.rotation.y += dt;
   renderer.render(szene, kamera);
-  /* Dunkelheit */
-  if (geist || !spielt) $('#dunkel').style.background = geist && spielt ? 'radial-gradient(circle at 50% 50%, transparent 40%, #1a2a5a55 100%)' : '';
-  else {
-    const m = new THREE.Vector3(me.x, 1, me.z).project(kamera), rand = new THREE.Vector3(me.x + sicht, 1, me.z).project(kamera);
-    const px = (m.x + 1) / 2 * innerWidth, py = (1 - m.y) / 2 * innerHeight, rp = Math.abs(rand.x - m.x) / 2 * innerWidth;
-    $('#dunkel').style.background = `radial-gradient(circle at ${px}px ${py}px, transparent ${rp * .62}px, rgba(8,3,6,.93) ${rp}px)`;
-  }
+  /* Rand: Schlafwandler sehen bläulich */
+  const rand = geist && spielt ? 'radial-gradient(circle at 50% 50%, transparent 45%, #1a2a5a77 100%)' : 'radial-gradient(circle at 50% 50%, transparent 55%, #00000088 100%)';
+  if ($('#dunkel').style.background !== rand) $('#dunkel').style.background = rand;
   if (spielt) knoepfeMalen();
   const rm = raumBei(me.x, me.z); const rn = rm ? rm.n : ''; if ($('#h-raum').textContent !== rn) $('#h-raum').textContent = rn;
 }
@@ -656,7 +707,7 @@ function posSenden(sofort) {
   if (!CODE) return;
   const s = `${me.x.toFixed(2)},${me.z.toFixed(2)},${me.r.toFixed(1)}`;
   if (s === me.gesendet && !sofort) return;
-  me.gesendet = s; Netz.set(CODE + '/pos/' + ICH, s).catch(() => {});
+  me.gesendet = s; Netz.update(CODE + '/spieler/' + ICH, { x: +me.x.toFixed(2), z: +me.z.toFixed(2), r: +me.r.toFixed(1) }).catch(() => {});
 }
 
 /* =====================================================================
@@ -703,19 +754,19 @@ function knoepfeMalen() {
   $('#b-schutz').hidden = !bz; $('#b-schutz').dataset.z = bz || '';
   $('#b-tech').hidden = !(ROLLE.b === 'tech' && lebe && ST.strom && !(ST.techBenutzt || {})[ICH]);
 }
-function schick(a) { if (!CODE) return; Netz.push(CODE + '/aktion', Object.assign({ u: ICH }, a)).catch(e => toast(fehlerText(e), true)); }
+function schick(a) { if (!CODE) return; Netz.push(CODE + '/aktion', Object.assign({ n: 0, u: ICH }, a)).catch(e => toast(fehlerText(e), true)); }
 $('#b-nutzen').addEventListener('click', () => {
   if ($('#b-nutzen').disabled || modal) return;
   if (nahAufgabe) return aufgabeOeffnen(nahAufgabe);
   if (nahZiel === 'fix') return aufgabeOeffnen('sicherung');
-  if (nahZiel === 'klingel') { schick({ a: 'klingel' }); }
+  if (nahZiel === 'klingel') { schick({ t: 'klingel' }); }
 });
-$('#b-melden').addEventListener('click', () => { if (nahSchuh) schick({ a: 'melden', s: nahSchuh }); });
-$('#b-fang').addEventListener('click', () => { const z = $('#b-fang').dataset.z; if (!z || $('#b-fang').disabled) return; lokalFang = jetzt(); schick({ a: 'fang', z }); });
+$('#b-melden').addEventListener('click', () => { if (nahSchuh) schick({ t: 'melden', s: nahSchuh }); });
+$('#b-fang').addEventListener('click', () => { const z = $('#b-fang').dataset.z; if (!z || $('#b-fang').disabled) return; lokalFang = jetzt(); schick({ t: 'fang', z }); });
 $('#b-sab').addEventListener('click', () => { if ($('#b-sab').disabled) return; $('#o-sab').hidden = !$('#o-sab').hidden; });
-$('#o-sab').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#o-sab').hidden = true; if (b.dataset.s) { lokalSab = jetzt(); schick({ a: 'sab', s: b.dataset.s }); } });
-$('#b-schutz').addEventListener('click', () => { const z = $('#b-schutz').dataset.z; if (z) { schick({ a: 'schutz', z }); toast(name(z) + ' ist bis zum nächsten Treffen beschützt.'); } });
-$('#b-tech').addEventListener('click', () => { schick({ a: 'fix', fern: 1 }); });
+$('#o-sab').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#o-sab').hidden = true; if (b.dataset.s) { lokalSab = jetzt(); schick({ t: 'sab', s: b.dataset.s }); } });
+$('#b-schutz').addEventListener('click', () => { const z = $('#b-schutz').dataset.z; if (z) { schick({ t: 'schutz', z }); toast(name(z) + ' ist bis zum nächsten Treffen beschützt.'); } });
+$('#b-tech').addEventListener('click', () => { schick({ t: 'fix', fern: 1 }); });
 $('#h-karte').addEventListener('click', () => { if (modal) return; kartePlan(); $('#o-karte').hidden = false; modal = 'karte'; });
 $('#k-zu').addEventListener('click', () => modalZu());
 function kartePlan() {
@@ -740,9 +791,9 @@ function aufgabeOeffnen(k) {
   modal = { k, stopp };
   const fertig = () => {
     stopp(); T.ok();
-    if (k === 'sicherung') { schick({ a: 'fix' }); }
+    if (k === 'sicherung') { schick({ t: 'fix' }); }
     else if (binFeind()) { lokalSchein[k] = 1; toast('Gut geschauspielert. Niemand merkt etwas.'); listeMalen(); }
-    else { schick({ a: 'erledigt', t: k }); toast('Geschafft: ' + AUFGABEN[k].n); }
+    else { schick({ t: 'erledigt', k }); toast('Geschafft: ' + AUFGABEN[k].n); }
     setTimeout(() => { if (modal && modal.k === k) modalZu(); }, 450);
   };
   const A = k === 'sicherung' ? { n: 'Sicherungen einschalten' } : AUFGABEN[k];
@@ -849,7 +900,7 @@ const SAETZE = [
   ['Ich war es nicht!', ''], ['Ich habe gesehen, wie {s} jemanden eingeschläfert hat!', 's']
 ];
 let wahl = null, sagen = null;
-function satzText(m) { const s = SAETZE[m.t]; if (!s) return ''; return s[0].replace('{s}', esc(name(m.a))).replace('{r}', esc((RAEUME[+m.b] || {}).in || '')); }
+function satzText(m) { const s = SAETZE[m.m]; if (!s) return ''; return s[0].replace('{s}', esc(name(m.a))).replace('{r}', esc((RAEUME[+m.b] || {}).in || '')); }
 function treffenMalen() {
   if (!ST || !ST.treffen) return;
   const t = ST.treffen, ids = Object.keys(SP), stimmen = ST.stimmen || {}, lebe = ichLebe();
@@ -867,10 +918,10 @@ function treffenMalen() {
     if (ROLLE && ROLLE.b === 'meme' && !(ST.memeBenutzt || {})[ICH]) k.push('<button class="knopf leise" id="t-meme" type="button">+15 Sekunden</button>');
   } else k.push('<p class="klein">Du schläfst und kannst nicht mitreden oder abstimmen.</p>');
   $('#t-knoepfe').innerHTML = k.join('');
-  if ($('#t-ok')) $('#t-ok').onclick = () => { if (jetzt() < t.abstimmAb) { toast('Erst reden! Abstimmen geht gleich.'); return; } if (wahl) schick({ a: 'stimme', z: wahl }); };
-  if ($('#t-skip')) $('#t-skip').onclick = () => { if (jetzt() < t.abstimmAb) { toast('Erst reden! Abstimmen geht gleich.'); return; } schick({ a: 'stimme', z: 'skip' }); };
-  if ($('#t-linse')) $('#t-linse').onclick = () => { if (wahl) schick({ a: 'linse', z: wahl }); };
-  if ($('#t-meme')) $('#t-meme').onclick = () => schick({ a: 'meme' });
+  if ($('#t-ok')) $('#t-ok').onclick = () => { if (jetzt() < t.abstimmAb) { toast('Erst reden! Abstimmen geht gleich.'); return; } if (wahl) schick({ t: 'stimme', z: wahl }); };
+  if ($('#t-skip')) $('#t-skip').onclick = () => { if (jetzt() < t.abstimmAb) { toast('Erst reden! Abstimmen geht gleich.'); return; } schick({ t: 'stimme', z: 'skip' }); };
+  if ($('#t-linse')) $('#t-linse').onclick = () => { if (wahl) schick({ t: 'linse', z: wahl }); };
+  if ($('#t-meme')) $('#t-meme').onclick = () => schick({ t: 'meme' });
   sagenMalen(); treffenChat();
 }
 $('#t-spieler').addEventListener('click', e => { const b = e.target.closest('button[data-u]'); if (!b || b.disabled) return; if (sagen && sagen.braucht === 's') { sagen.a = b.dataset.u; sagenWeiter(); return; } wahl = wahl === b.dataset.u ? null : b.dataset.u; treffenMalen(); });
@@ -893,8 +944,8 @@ function sagenWeiter() {
   if (s.includes('r') && sagen.b == null) { sagen.braucht = 'r'; return sagenMalen(); }
   if (Date.now() - chatZeit < 2000) { toast('Nicht so schnell!'); return; }
   chatZeit = Date.now();
-  const m = { u: ICH, t: sagen.t, z: jetzt() }; if (sagen.a != null) m.a = sagen.a; if (sagen.b != null) m.b = sagen.b;
-  if (CODE) Netz.push(CODE + '/chat', m).catch(e => toast(fehlerText(e), true));
+  const m = { t: 'sag', m: sagen.t }; if (sagen.a != null) m.a = sagen.a; if (sagen.b != null) m.b = sagen.b;
+  schick(m);
   sagen = null; sagenMalen();
 }
 $('#t-sagen').addEventListener('click', e => {
@@ -929,7 +980,7 @@ function endeMalen() {
    Gastgeber: rechnet das ganze Spiel
    ===================================================================== */
 let H = null, hostTimer = null;
-function hostLeer() { return { rollen: {}, fang: {}, sab: 0, gesehen: new Set(), siegWartet: null }; }
+function hostLeer() { return { rollen: {}, fang: {}, sag: {}, sab: 0, gesehen: new Set(), siegWartet: null }; }
 function hostStart() {
   const ids = mischen(Object.keys(SP)).slice(0, MAX); if (ids.length < MIN) return;
   const e = ST.einst || {}, nf = Math.max(1, Math.min(e.feinde === 2 && ids.length >= 7 ? 2 : 1, Math.floor((ids.length - 1) / 2) || 1));
@@ -937,7 +988,7 @@ function hostStart() {
   const feinde = ids.slice(0, nf), gaeste = ids.slice(nf), ber = e.berufe ? mischen(Object.keys(BERUFE)) : [];
   /* doppelte Farben auflösen */
   const benutzt = new Set(), upd = {};
-  for (const u of Object.keys(SP)) { let c = SP[u].c; if (benutzt.has(c)) { c = FARBEN.findIndex((f, i) => !benutzt.has(i) && !Object.values(SP).some(s => s.c === i)); if (c < 0) c = 0; upd['spieler/' + u + '/c'] = c; } benutzt.add(c); }
+  for (const u of Object.keys(SP)) { let c = SP[u].c; if (benutzt.has(c)) { c = FARBEN.findIndex((f, i) => !benutzt.has(i) && !Object.values(SP).some(s => s.c === i)); if (c < 0) c = 0; upd['spieler/' + u + '/f/py'] = 'c' + c; } benutzt.add(c); }
   const rollen = {};
   for (const u of ids) {
     const feind = feinde.includes(u), r = { r: feind ? 'feind' : 'gast', a: mischen(Object.keys(AUFGABEN)).slice(0, e.aufgaben || 5) };
@@ -945,13 +996,14 @@ function hostStart() {
     H.rollen[u] = r; rollen[u] = r;
   }
   const z = jetzt();
-  const stand = { phase: 'spiel', runde: 1, einst: e, fangAb: z + 15000, gesamt: gaeste.length * (e.aufgaben || 5), fertig: 0 };
-  Netz.remove(CODE + '/chat'); Netz.remove(CODE + '/aktion');
-  Netz.update(CODE, Object.assign(upd, { rolle: rollen, stand }));
+  const geheim = {}; for (const u in rollen) geheim[u] = verst(rollen[u], u);
+  const stand = { modus: 'wer', phase: 'spiel', runde: 1, einst: e, fangAb: z + 15000, gesamt: gaeste.length * (e.aufgaben || 5), fertig: 0, geheim };
+  Netz.remove(CODE + '/aktion');
+  Netz.update(CODE, Object.assign(upd, { spiel: stand }));
 }
 function hostNochmal() {
   H = null;
-  Netz.update(CODE, { rolle: null, chat: null, aktion: null, stand: { phase: 'lobby', einst: ST.einst } });
+  Netz.update(CODE, { aktion: null, spiel: { modus: 'wer', phase: 'lobby', einst: ST.einst } });
 }
 function hostDa() { return HOST && H && ST && ST.phase !== 'lobby'; }
 function hostLebt(u) { return SP[u] && H.rollen[u] && !schlaeft(u); }
@@ -961,14 +1013,14 @@ function hostAktionen() {
   for (const k in AKT) { weg[k] = null; if (H && !H.gesehen.has(k)) { H.gesehen.add(k); try { hostAktion(AKT[k]); } catch (e) { console.warn(e); } } }
   if (Object.keys(weg).length) Netz.update(CODE + '/aktion', weg);
 }
-function info(u, t) { Netz.set(CODE + '/rolle/' + u + '/info', { t, z: jetzt() }); }
+function info(u, t) { if (!H.rollen[u]) return; H.rollen[u].info = { t, z: jetzt() }; Netz.set(CODE + '/spiel/geheim/' + u, verst(H.rollen[u], u)); }
 function hostAktion(a) {
   if (!hostDa()) return;
   const u = a.u, Rl = H.rollen[u], z = jetzt(), p = ST.phase, S = ST;
   if (!Rl || !SP[u]) return;
-  const up = {}, setz = (k, v) => { up['stand/' + k] = v; };
+  const up = {}, setz = (k, v) => { up['spiel/' + k] = v; };
   const pu = posVon(u);
-  switch (a.a) {
+  switch (a.t) {
     case 'fang': {
       const t = a.z, pt = posVon(t);
       if (p !== 'spiel' || Rl.r !== 'feind' || !hostLebt(u) || !hostLebt(t) || H.rollen[t].r === 'feind') return;
@@ -985,10 +1037,10 @@ function hostAktion(a) {
     }
     case 'klingel':
       if (p !== 'spiel' || !hostLebt(u) || (S.klingel || {})[u] || !pu || Math.hypot(KLINGEL.x - pu.x, KLINGEL.z - pu.z) > 2.6) return;
-      return treffenStart(u, 'klingel', null, { ['stand/klingel/' + u]: 1 });
+      return treffenStart(u, 'klingel', null, { ['spiel/klingel/' + u]: 1 });
     case 'erledigt':
-      if ((p !== 'spiel') || Rl.r !== 'gast' || !Rl.a.includes(a.t) || ((S.erledigt || {})[u] || {})[a.t]) return;
-      setz('erledigt/' + u + '/' + a.t, 1); setz('fertig', (S.fertig || 0) + 1);
+      if ((p !== 'spiel') || Rl.r !== 'gast' || !Rl.a.includes(a.k) || ((S.erledigt || {})[u] || {})[a.k]) return;
+      setz('erledigt/' + u + '/' + a.k, 1); setz('fertig', (S.fertig || 0) + 1);
       break;
     case 'sab':
       if (p !== 'spiel' || Rl.r !== 'feind' || !hostLebt(u) || z - H.sab < SAB_CD - 1500 || z < (S.fangAb || 0) - 500) return;
@@ -1017,13 +1069,18 @@ function hostAktion(a) {
     case 'meme':
       if (p !== 'treffen' || Rl.b !== 'meme' || !hostLebt(u) || (S.memeBenutzt || {})[u]) return;
       setz('memeBenutzt/' + u, 1); setz('treffen/ende', S.treffen.ende + 15000); break;
+    case 'sag': {
+      if (p !== 'treffen' || !hostLebt(u) || !SAETZE[a.m] || z - (H.sag[u] || 0) < 1500) return;
+      H.sag[u] = z; const m = { u, m: a.m, z }; if (a.a != null) m.a = String(a.a).slice(0, 40); if (a.b != null) m.b = +a.b || 0;
+      setz('chat/c' + z.toString(36) + u.slice(0, 4), m); break;
+    }
     default: return;
   }
   if (Object.keys(up).length) Netz.update(CODE, up).then(() => hostPruefen());
 }
 function treffenStart(von, grund, schuhVon, extra) {
   const z = jetzt();
-  const up = Object.assign({ chat: null, 'stand/phase': 'treffen', 'stand/treffen': { von, grund, schuhVon: schuhVon || null, ende: z + TREFFEN_MS, abstimmAb: z + ABSTIMM_AB }, 'stand/stimmen': null, 'stand/schuhe': null, 'stand/strom': 0, 'stand/tueren': null, 'stand/schutz': null, 'stand/schutzBenutzt': null }, extra || {});
+  const up = Object.assign({ 'spiel/chat': null, 'spiel/phase': 'treffen', 'spiel/treffen': { von, grund, schuhVon: schuhVon || null, ende: z + TREFFEN_MS, abstimmAb: z + ABSTIMM_AB }, 'spiel/stimmen': null, 'spiel/schuhe': null, 'spiel/strom': 0, 'spiel/tueren': null, 'spiel/schutz': null, 'spiel/schutzBenutzt': null }, extra || {});
   Netz.update(CODE, up);
 }
 function hostAuswerten() {
@@ -1032,8 +1089,8 @@ function hostAuswerten() {
   let best = null, bn = 0, gleich = false;
   for (const k in zahl) { if (zahl[k] > bn) { best = k; bn = zahl[k]; gleich = false; } else if (zahl[k] === bn) gleich = true; }
   const raus = !gleich && best && best !== 'skip' ? best : null;
-  const up = { 'stand/phase': 'ergebnis', 'stand/ergebnis': { z: raus, war: raus && S.einst && S.einst.zeigen ? H.rollen[raus].r === 'feind' : null, ende: jetzt() + 6500 } };
-  if (raus) up['stand/raus/' + raus] = 1;
+  const up = { 'spiel/phase': 'ergebnis', 'spiel/ergebnis': { z: raus, war: raus && S.einst && S.einst.zeigen ? H.rollen[raus].r === 'feind' : null, ende: jetzt() + 6500 } };
+  if (raus) up['spiel/raus/' + raus] = 1;
   Netz.update(CODE, up);
 }
 function hostSieg() {
@@ -1047,17 +1104,17 @@ function hostSieg() {
 }
 function hostEnde(sieg) {
   const auf = {}; for (const u in H.rollen) auf[u] = H.rollen[u].r;
-  Netz.update(CODE, { 'stand/phase': 'ende', 'stand/sieg': sieg, 'stand/aufdeckung': auf });
+  Netz.update(CODE, { 'spiel/phase': 'ende', 'spiel/sieg': sieg, 'spiel/aufdeckung': auf });
 }
 function hostPruefen() {
   if (!hostDa()) return;
   const z = jetzt(), S = ST;
   /* Gesamtzahl neu, falls jemand gegangen ist */
   let ges = 0, fer = 0; for (const u in H.rollen) if (SP[u] && H.rollen[u].r === 'gast') { ges += H.rollen[u].a.length; fer += Object.keys(((S.erledigt || {})[u]) || {}).length; }
-  if (S.phase !== 'ende' && (ges !== S.gesamt || fer !== S.fertig)) Netz.update(CODE + '/stand', { gesamt: ges, fertig: fer });
+  if (S.phase !== 'ende' && (ges !== S.gesamt || fer !== S.fertig)) Netz.update(CODE + '/spiel', { gesamt: ges, fertig: fer });
   if (S.phase === 'spiel') {
     const s = hostSieg(); if (s) return hostEnde(s);
-    if (S.tueren) { const tu = {}; let ab = false; for (const k in S.tueren) if (S.tueren[k] <= z) { tu[k] = null; ab = true; } if (ab) Netz.update(CODE + '/stand/tueren', tu); }
+    if (S.tueren) { const tu = {}; let ab = false; for (const k in S.tueren) if (S.tueren[k] <= z) { tu[k] = null; ab = true; } if (ab) Netz.update(CODE + '/spiel/tueren', tu); }
   }
   if (S.phase === 'treffen' && S.treffen) {
     const leb = Object.keys(SP).filter(u => hostLebt(u)), st = S.stimmen || {};
@@ -1066,14 +1123,14 @@ function hostPruefen() {
   if (S.phase === 'ergebnis' && S.ergebnis && z >= S.ergebnis.ende) {
     const s = hostSieg(); if (s) return hostEnde(s);
     H.sab = z - SAB_CD + 15000; for (const u in H.fang) H.fang[u] = z - FANG_CD + 12000;
-    Netz.update(CODE + '/stand', { phase: 'spiel', runde: (S.runde || 1) + 1, fangAb: z + 12000, ergebnis: null, stimmen: null, treffen: null });
+    Netz.update(CODE + '/spiel', { phase: 'spiel', runde: (S.runde || 1) + 1, fangAb: z + 12000, ergebnis: null, stimmen: null, treffen: null });
   }
 }
 function hostLauf() {
   if (hostTimer) clearInterval(hostTimer);
   hostTimer = setInterval(() => {
     if (!HOST || !ST) return;
-    if (ST.phase !== 'lobby' && !H) { /* Gastgeber hat neu geladen: Rollen wiederholen */ Netz.get(CODE + '/rolle').then(r => { if (!H && r) { H = hostLeer(); for (const u in r) H.rollen[u] = { r: r[u].r, a: r[u].a || [], b: r[u].b, mit: r[u].mit }; } }); return; }
+    if (ST.phase !== 'lobby' && !H) { /* Gastgeber hat neu geladen: Rollen wiederholen */ const g = ST.geheim || {}; H = hostLeer(); for (const u in g) { const x = entst(g[u], u); if (x) H.rollen[u] = x; } return; }
     hostPruefen();
   }, 300);
 }

@@ -47,7 +47,7 @@ p{margin:6px 0}.klein{font-size:14px;color:#e8d7b4}a{color:var(--minze)}
 #h-oben{position:absolute;right:68px;top:max(10px,env(safe-area-inset-top));display:flex;gap:8px}
 .rund{min-width:48px;min-height:48px;padding:6px 12px;border-radius:24px;border:2px solid var(--messing);background:#1a070ee6;color:var(--papier);font:700 15px 'Baloo 2',sans-serif;cursor:pointer}
 #h-raum{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;font-family:'Bungee',sans-serif;font-size:14px;color:var(--messing-h);text-shadow:0 2px 3px #000;pointer-events:none;white-space:nowrap}
-@media(max-width:560px){#h-auf{width:52vw;padding:6px}#h-liste{font-size:12.5px}#h-liste small{display:none}#h-raum{top:auto;bottom:calc(196px + env(safe-area-inset-bottom))}}
+@media(max-width:560px){#h-auf{width:52vw;padding:6px}#h-liste{font-size:12.5px}#h-liste small{display:none}#h-raum{left:auto;right:12px;transform:none;top:calc(70px + env(safe-area-inset-top));font-size:12px}}
 #stick{position:absolute;left:24px;bottom:calc(24px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff40;pointer-events:auto;touch-action:none}
 #stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#fbeed0cc;box-shadow:0 2px 6px #000}
 @media (hover:hover) and (pointer:fine){#stick{opacity:.35}}
