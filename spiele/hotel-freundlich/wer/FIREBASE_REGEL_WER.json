@@ -1,0 +1,45 @@
+{
+  "hfwer": {
+    "$code": {
+      ".write": "auth != null && data.child('host').val() === auth.uid",
+      ".validate": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/)",
+      "host": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))"
+      },
+      "stand": { ".read": "auth != null" },
+      "spieler": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['n', 'c']) && newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('c').isNumber()"
+        }
+      },
+      "pos": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        }
+      },
+      "rolle": {
+        ".read": "auth != null && root.child('hfwer').child($code).child('host').val() === auth.uid",
+        "$uid": { ".read": "auth != null && auth.uid === $uid" }
+      },
+      "aktion": {
+        ".read": "auth != null && root.child('hfwer').child($code).child('host').val() === auth.uid",
+        "$k": {
+          ".write": "auth != null && !data.exists() && newData.child('u').val() === auth.uid && root.child('hfwer').child($code).child('spieler').child(auth.uid).exists()",
+          ".validate": "newData.hasChildren(['u', 'a']) && newData.child('a').isString() && newData.child('a').val().length <= 12"
+        }
+      },
+      "chat": {
+        ".read": "auth != null",
+        "$k": {
+          ".write": "auth != null && !data.exists() && newData.child('u').val() === auth.uid && root.child('hfwer').child($code).child('spieler').child(auth.uid).exists()",
+          ".validate": "newData.hasChildren(['u', 't']) && newData.child('t').isNumber() && newData.child('t').val() >= 0 && newData.child('t').val() <= 20"
+        }
+      }
+    }
+  }
+}

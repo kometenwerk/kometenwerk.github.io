@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de" data-marke="flaressa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Wer ist Herr Feindlich? | Hotel Freundlich | FLARESSA Gaming</title>
+<meta name="description" content="Online mit Freunden im Hotel Freundlich: Erledigt eure Hotel-Aufgaben und findet heraus, wer heimlich für Herrn Feindlich arbeitet. 4 bis 10 Spieler, nur mit Raum-Code.">
+<meta name="theme-color" content="#2a0d17">
+<link rel="canonical" href="https://kometenwerk.github.io/spiele/hotel-freundlich/wer/">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../Krawallzoo/fonts/fonts.css">
+<link rel="stylesheet" href="wer.css">
+</head>
+<body>
+<canvas id="welt" aria-label="Das Hotel von oben" role="img"></canvas>
+<div id="dunkel" aria-hidden="true"></div>
+<div id="namen" aria-hidden="true"></div>
+
+<!-- Startmenü -->
+<section id="menu" class="schirm">
+  <div class="karte">
+    <p class="marke">Hotel Freundlich</p>
+    <h1>Wer ist Herr&nbsp;Feindlich?</h1>
+    <p>Ihr seid Gäste im Hotel Freundlich und erledigt Aufgaben. Aber ein oder zwei von euch arbeiten heimlich für Herrn Feindlich und schläfern die anderen ein. Findet sie, bevor es zu spät ist!</p>
+    <label class="feld">Dein Spitzname<input id="m-name" maxlength="12" autocomplete="off" placeholder="z. B. Flitzer"></label>
+    <button class="knopf" id="m-neu" type="button">Raum erstellen</button>
+    <div class="reihe">
+      <label class="feld">Raum-Code<input id="m-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234"></label>
+      <button class="knopf leise" id="m-rein" type="button">Beitreten</button>
+    </div>
+    <p id="m-fehler" class="fehler" role="alert" hidden></p>
+    <details class="hilfe"><summary>So geht's</summary>
+      <p><b>Gäste</b> erledigen ihre Aufgaben im Hotel. Sind alle fertig, gewinnen sie.</p>
+      <p><b>Feindliche</b> sehen aus wie Gäste. Sie schläfern heimlich Gäste ein und sabotieren das Hotel. Eingeschlafene Gäste schlafwandeln weiter und können noch Aufgaben machen.</p>
+      <p>Findet jemand einen <b>Hausschuh</b> oder läutet die <b>Klingel</b> an der Rezeption, treffen sich alle. Dann wird abgestimmt, wer auscheckt.</p>
+      <p>Laufen: Joystick oder W A S D. Benutzen: E. Melden: R. Einschläfern: Q. Sabotage: F. Karte: M.</p>
+    </details>
+    <p class="klein">Nur mit Raum-Code, kein freier Chat, keine Werbung. Empfohlen ab 10 Jahren. <a href="../">Zurück zum Hotel</a></p>
+  </div>
+</section>
+
+<!-- Warteraum -->
+<section id="lobby" class="schirm" hidden>
+  <div class="karte breit">
+    <p class="marke">Warteraum</p>
+    <h2>Raum <span id="l-code"></span></h2>
+    <div class="reihe"><button class="knopf leise" id="l-teilen" type="button">Einladung kopieren</button><button class="knopf leise" id="l-weg" type="button">Verlassen</button></div>
+    <h3>Deine Pyjama-Farbe</h3>
+    <div id="l-farben" class="farben" role="group" aria-label="Pyjama-Farbe"></div>
+    <h3>Gäste (<span id="l-anz"></span> von 10)</h3>
+    <ul id="l-liste" class="liste"></ul>
+    <div id="l-einst"></div>
+    <p id="l-info" class="klein"></p>
+    <button class="knopf" id="l-start" type="button" hidden>Spiel starten</button>
+  </div>
+</section>
+
+<!-- Spiel -->
+<div id="hud" hidden>
+  <div id="h-auf">
+    <div id="h-balken" role="progressbar" aria-label="Aufgaben aller Gäste" aria-valuemin="0" aria-valuemax="100"><i></i><span>Aufgaben aller Gäste</span></div>
+    <ul id="h-liste"></ul>
+  </div>
+  <div id="h-oben">
+    <button id="h-karte" class="rund" type="button" aria-label="Karte (M)">Karte</button>
+  </div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <div id="h-tasten">
+    <button id="b-sab" class="aktion rot" type="button" hidden>Sabotage</button>
+    <button id="b-fang" class="aktion rot" type="button" hidden>Einschläfern</button>
+    <button id="b-schutz" class="aktion" type="button" hidden>Beschützen</button>
+    <button id="b-tech" class="aktion" type="button" hidden>Fernreparatur</button>
+    <button id="b-melden" class="aktion gelb" type="button" hidden>Melden</button>
+    <button id="b-nutzen" class="aktion gross" type="button" disabled>Benutzen</button>
+  </div>
+  <p id="h-raum" aria-live="polite"></p>
+</div>
+
+<div id="toast" role="status" hidden></div>
+
+<!-- Overlays -->
+<section id="o-rolle" class="voll" hidden><div class="mitte"><p class="marke" id="r-klein"></p><h2 id="r-gross"></h2><p id="r-text"></p></div></section>
+<section id="o-treffen" class="voll" hidden>
+  <div class="treffen">
+    <header><h2 id="t-titel"></h2><p id="t-zeit"></p></header>
+    <p id="t-text" class="klein"></p>
+    <div id="t-spieler" class="spielerraster"></div>
+    <div class="reihe" id="t-knoepfe"></div>
+    <div id="t-chat" aria-live="polite"></div>
+    <div id="t-sagen"></div>
+  </div>
+</section>
+<section id="o-ergebnis" class="voll" hidden><div class="mitte"><h2 id="e-titel"></h2><p id="e-text"></p><ul id="e-stimmen" class="liste klein"></ul></div></section>
+<section id="o-ende" class="voll" hidden><div class="mitte"><p class="marke">Spiel vorbei</p><h2 id="x-titel"></h2><p id="x-text"></p><ul id="x-liste" class="liste"></ul><div class="reihe" id="x-knoepfe"></div></div></section>
+<section id="o-aufgabe" class="voll" hidden><div class="aufgabe"><header><h2 id="a-titel"></h2><button id="a-zu" class="rund" type="button" aria-label="Aufgabe schließen">✕</button></header><p id="a-text" class="klein"></p><div id="a-feld"></div></div></section>
+<section id="o-karte" class="voll" hidden><div class="aufgabe"><header><h2>Hotelplan</h2><button id="k-zu" class="rund" type="button" aria-label="Karte schließen">✕</button></header><canvas id="k-bild" width="640" height="440"></canvas><p class="klein">Gelbe Punkte sind deine Aufgaben. Du bist der weiße Punkt.</p></div></section>
+<div id="o-sab" class="menue" hidden><button class="knopf" data-s="strom" type="button">Stromausfall</button><button class="knopf" data-s="tueren" type="button">Türen klemmen</button><button class="knopf leise" data-s="" type="button">Abbrechen</button></div>
+
+<script type="module" src="wer.js"></script>
+<script src="../../../shared/zurueck.js" data-fragen="Das Spiel verlassen?" defer></script>
+</body>
+</html>

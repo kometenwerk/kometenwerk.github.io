@@ -1,0 +1,69 @@
+Hotel Freundlich: „Wer ist Herr Feindlich?“ – Firebase-Regel für den Online-Modus
+================================================================================
+
+Ohne diese Regel zeigt das Spiel beim „Raum erstellen“:
+„Online ist noch nicht freigeschaltet: Die Datenbank-Regel fehlt noch. (Fehler A)“
+
+So fügst du sie ein (einmalig):
+1. Firebase-Konsole öffnen → Projekt „krawallzoo“ → Realtime Database → Regeln.
+2. Den bestehenden Text NICHT löschen.
+3. Suche die Zeile mit   "fchat": {   – direkt DAVOR diesen Block einfügen
+   (mit dem Komma am Ende!):
+
+"hfwer": {
+  "$code": {
+    ".write": "auth != null && data.child('host').val() === auth.uid",
+    ".validate": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/)",
+    "host": {
+      ".read": "auth != null",
+      ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))"
+    },
+    "stand": {
+      ".read": "auth != null"
+    },
+    "spieler": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['n', 'c']) && newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('c').isNumber()"
+      }
+    },
+    "pos": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isString() && newData.val().length <= 40"
+      }
+    },
+    "rolle": {
+      ".read": "auth != null && root.child('hfwer').child($code).child('host').val() === auth.uid",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "aktion": {
+      ".read": "auth != null && root.child('hfwer').child($code).child('host').val() === auth.uid",
+      "$k": {
+        ".write": "auth != null && !data.exists() && newData.child('u').val() === auth.uid && root.child('hfwer').child($code).child('spieler').child(auth.uid).exists()",
+        ".validate": "newData.hasChildren(['u', 'a']) && newData.child('a').isString() && newData.child('a').val().length <= 12"
+      }
+    },
+    "chat": {
+      ".read": "auth != null",
+      "$k": {
+        ".write": "auth != null && !data.exists() && newData.child('u').val() === auth.uid && root.child('hfwer').child($code).child('spieler').child(auth.uid).exists()",
+        ".validate": "newData.hasChildren(['u', 't']) && newData.child('t').isNumber() && newData.child('t').val() >= 0 && newData.child('t').val() <= 20"
+      }
+    }
+  }
+},
+
+4. Oben auf „Veröffentlichen“ klicken. Fertig!
+
+Was die Regel macht:
+- Nur angemeldete Geräte (anonym, ohne Konto) dürfen mitmachen, nur mit Raum-Code.
+- Den Raum anlegen und das Spiel steuern darf nur der Gastgeber.
+- Jeder darf nur seinen eigenen Namen, seine Farbe und seine Position schreiben.
+- Die geheime Rolle (Gast oder feindlich) sieht nur der Spieler selbst und der Gastgeber.
+- Wünsche ("aktion") liest nur der Gastgeber. Der Chat besteht nur aus festen Sätzen, kein freier Text.
+- Verlässt der Gastgeber das Spiel, wird der ganze Raum gelöscht.

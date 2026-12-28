@@ -1545,6 +1545,7 @@ function titel() {
   const eins = (t, f, o) => { const b = knopf(t, o); b.addEventListener('click', () => { Ton.klick(); f(); }); $('knoepfe').append(b); return b; };
   if (spar.stand && WELT) eins('Weiterspielen', () => weiterspielen(), { klein: `Ruhe-Etage ${66 - spar.stand.g}` });
   eins('Geschichte spielen', () => figurMenue(() => berufMenue('story')), { klein: enden ? `Enden gefunden: ${enden} von 2` : 'Etwa 45 Minuten' });
+  eins('Wer ist Herr Feindlich?', () => { location.href = 'wer/'; }, { art: 'neben', klein: 'Neu: Online-Detektivspiel für 4 bis 10 Freunde' });
   if (WELT) eins('Mit Freunden', () => figurMenue(() => berufMenue('online')), { art: 'neben', klein: 'Online mit Raum-Code' });
   eins('Endlos-Schacht', () => figurMenue(() => berufMenue('endlos')), { art: 'neben', klein: spar.rekord ? `Rekord: ${spar.rekord}` : 'Wie weit kommst du?' });
   eins('Einstellungen', () => einstellungen(), { art: 'neben', klein: 'Schreck-Schutz: ' + (spar.schreck ? 'an' : 'aus') });

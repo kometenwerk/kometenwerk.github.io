@@ -1,0 +1,116 @@
+:root{--tapete:#5b1a2e;--tief:#2a0d17;--messing:#e0ac3f;--messing-h:#f6d27a;--minze:#a9dcc8;--papier:#fbeed0;--tinte:#2a1a14;--rot:#e2503f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--tief);color:var(--papier);font:500 16px/1.45 'Baloo 2',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#welt{position:fixed;inset:0;width:100%;height:100%;display:block}
+#dunkel{position:fixed;inset:0;pointer-events:none}
+#namen{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#namen span{position:absolute;transform:translate(-50%,-100%);font:700 13px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap}
+#namen span.feind{color:#ff8a7a}#namen span.zzz{color:#bcd4ff;opacity:.8}
+h1,h2,h3,.marke{font-family:'Bungee',sans-serif;font-weight:400;margin:0;line-height:1.1}
+h1{font-size:30px;color:var(--messing-h);margin:4px 0 10px}h2{font-size:22px;color:var(--messing-h)}h3{font-size:15px;margin:16px 0 6px;color:var(--minze)}
+.marke{font-size:13px;color:var(--minze);letter-spacing:.02em}
+p{margin:6px 0}.klein{font-size:14px;color:#e8d7b4}a{color:var(--minze)}
+.schirm{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;padding-top:max(16px,env(safe-area-inset-top));background:radial-gradient(circle at 50% 30%,#5b1a2ecc,#1a070ef2);overflow:auto;touch-action:pan-y}
+.karte{width:100%;max-width:440px;background:#3a1320;border:3px solid var(--messing);border-radius:14px;padding:18px;box-shadow:0 18px 50px #000a;margin:auto}
+.karte.breit{max-width:560px}
+.feld{display:block;margin:10px 0;font-size:14px;color:#e8d7b4}
+.feld input,.feld select{display:block;width:100%;margin-top:3px;min-height:48px;font:600 18px 'Baloo 2',sans-serif;padding:6px 12px;border:2px solid var(--messing);border-radius:8px;background:var(--papier);color:var(--tinte)}
+#m-code{text-transform:uppercase;letter-spacing:.12em}
+.reihe{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.reihe>*{flex:1 1 140px}
+.knopf{appearance:none;border:0;min-height:50px;padding:9px 16px;margin:6px 0;width:100%;font:700 17px/1.2 'Baloo 2',sans-serif;color:var(--tinte);background:linear-gradient(#f6d27a,#e0ac3f 60%,#c98f29);border-radius:9px;cursor:pointer;box-shadow:0 3px 0 #7a4f15}
+.knopf.leise{background:#5a2738;color:var(--papier);box-shadow:0 3px 0 #23090f}
+.knopf.rot{background:linear-gradient(#ff8a72,#e2503f);color:#fff;box-shadow:0 3px 0 #7a1e14}
+.knopf:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--minze);outline-offset:2px}
+.fehler{background:#5c1a14;border:2px solid var(--rot);border-radius:8px;padding:8px 10px}
+.hilfe{margin-top:10px;font-size:14px}.hilfe summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.farben{display:flex;flex-wrap:wrap;gap:8px}
+.farben button{width:44px;height:44px;border-radius:50%;border:3px solid #0006;cursor:pointer;position:relative}
+.farben button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--messing)}
+.farben button:disabled{opacity:.25;cursor:default}
+.liste{list-style:none;margin:0;padding:0}.liste li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #ffffff1a}
+.punkt{width:18px;height:18px;border-radius:50%;flex:none;border:2px solid #0008}
+.einst{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.einst .feld{margin:4px 0}
+@media(max-width:420px){.einst{grid-template-columns:1fr}}
+
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#h-auf{position:absolute;left:10px;top:max(10px,env(safe-area-inset-top));width:min(46vw,250px);background:#1a070ed9;border:2px solid #6e3a2a;border-radius:10px;padding:8px;pointer-events:auto}
+#h-balken{position:relative;height:22px;border-radius:6px;background:#0008;overflow:hidden}
+#h-balken i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#5fb583,#a9dcc8);transition:width .4s}
+#h-balken span{position:relative;display:block;text-align:center;font-size:12px;font-weight:700;line-height:22px;color:#fff;text-shadow:0 1px 2px #000}
+#h-liste{list-style:none;margin:6px 0 0;padding:0;font-size:14px;line-height:1.3}
+#h-liste li{padding:2px 0}#h-liste li.fertig{color:#7fc79c;text-decoration:line-through}
+#h-liste li.info{color:#ff9a8a;font-weight:700}
+#h-oben{position:absolute;right:68px;top:max(10px,env(safe-area-inset-top));display:flex;gap:8px}
+.rund{min-width:48px;min-height:48px;padding:6px 12px;border-radius:24px;border:2px solid var(--messing);background:#1a070ee6;color:var(--papier);font:700 15px 'Baloo 2',sans-serif;cursor:pointer}
+#h-raum{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;font-family:'Bungee',sans-serif;font-size:14px;color:var(--messing-h);text-shadow:0 2px 3px #000;pointer-events:none;white-space:nowrap}
+@media(max-width:560px){#h-auf{width:52vw;padding:6px}#h-liste{font-size:12.5px}#h-liste small{display:none}#h-raum{top:auto;bottom:calc(196px + env(safe-area-inset-bottom))}}
+#stick{position:absolute;left:24px;bottom:calc(24px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff40;pointer-events:auto;touch-action:none}
+#stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#fbeed0cc;box-shadow:0 2px 6px #000}
+@media (hover:hover) and (pointer:fine){#stick{opacity:.35}}
+#h-tasten{position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.aktion{min-width:96px;min-height:56px;padding:6px 14px;border-radius:30px;border:3px solid #0008;background:#e8dcc0;color:var(--tinte);font:800 16px 'Baloo 2',sans-serif;box-shadow:0 3px 0 #0009;cursor:pointer}
+.aktion.gross{min-width:120px;min-height:72px;font-size:18px;background:linear-gradient(#f6d27a,#e0ac3f)}
+.aktion.rot{background:linear-gradient(#ff8a72,#d8402f);color:#fff}
+.aktion.gelb{background:#ffe066}
+.aktion:disabled{opacity:.4;cursor:default}
+#toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);max-width:92vw;width:max-content;background:var(--papier);color:var(--tinte);font-weight:700;padding:10px 16px;border-radius:10px;box-shadow:0 6px 18px #000a;z-index:30;text-align:center}
+#toast.warn{background:#ff8a72;color:#fff}
+
+/* Overlays */
+.voll{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px;padding-top:max(14px,env(safe-area-inset-top));background:#12050bdd;overflow:auto;touch-action:pan-y}
+.mitte{max-width:480px;text-align:center}
+#o-rolle h2{font-size:34px;margin:10px 0}#o-rolle.feind h2{color:#ff8a72}
+.treffen,.aufgabe{width:100%;max-width:620px;max-height:100%;overflow:auto;background:#3a1320;border:3px solid var(--messing);border-radius:14px;padding:14px}
+.treffen header,.aufgabe header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#t-zeit{font-family:'Bungee',sans-serif;color:var(--minze);margin:0;white-space:nowrap}
+.spielerraster{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:10px 0}
+.spielerraster button{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 10px;border-radius:10px;border:2px solid #7c4a3c;background:#2a0d17;color:var(--papier);font:700 15px 'Baloo 2',sans-serif;text-align:left;cursor:pointer}
+.spielerraster button[aria-pressed=true]{border-color:var(--messing-h);background:#6a3a20}
+.spielerraster button:disabled{cursor:default}
+.spielerraster button.weg{opacity:.4;text-decoration:line-through}
+.spielerraster small{display:block;font-size:12px;font-weight:600;color:var(--minze)}
+#t-chat{max-height:180px;overflow:auto;background:#0005;border-radius:8px;padding:6px 10px;margin:8px 0;font-size:15px;min-height:44px}
+#t-chat p{margin:3px 0}
+#t-sagen{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:42px;padding:4px 12px;border:2px solid #7c4a3c;border-radius:21px;background:#2a0d17;color:var(--papier);font:600 15px 'Baloo 2',sans-serif;cursor:pointer}
+.chip:disabled{opacity:.4}
+#e-titel,#x-titel{font-size:28px;margin:8px 0}
+.menue{position:fixed;right:14px;bottom:calc(120px + env(safe-area-inset-bottom));z-index:15;width:220px;background:#3a1320;border:3px solid var(--messing);border-radius:12px;padding:8px}
+#k-bild{width:100%;height:auto;background:#1a070e;border-radius:8px;margin-top:8px}
+
+/* Aufgaben */
+#a-feld{margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:12px;touch-action:manipulation}
+.flaeche{position:relative;width:100%;max-width:440px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#20110c}
+.tasten{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tasten button,.gross-t{min-width:60px;min-height:56px;font:800 20px 'Baloo 2',sans-serif;border-radius:10px;border:3px solid #0006;background:var(--papier);color:var(--tinte);cursor:pointer}
+.tasten button.an{background:var(--messing-h)}.tasten button.falsch{background:#ff8a72}.tasten button.ok{background:#7fc79c}
+.pfanne{width:180px;height:180px;border-radius:50%;background:#222;border:10px solid #444;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 30px #000}
+.pfanne i{width:120px;height:120px;border-radius:50%;transition:transform .3s}
+.skala{width:100%;max-width:360px;height:26px;border-radius:13px;background:#0008;position:relative;overflow:hidden}
+.skala b{position:absolute;top:0;bottom:0;background:#5fb58388;border-left:2px solid #7fc79c;border-right:2px solid #7fc79c}
+.skala i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#f6d27a,#ff8a72)}
+.buecher{display:flex;align-items:flex-end;gap:6px;height:190px;padding:10px;background:#4a2a18;border-radius:8px;border-bottom:10px solid #2b170c}
+.buecher button{width:44px;border-radius:4px 4px 0 0;border:2px solid #0006;font:800 18px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 1px 2px #000;cursor:pointer;display:flex;align-items:flex-start;justify-content:center;padding-top:8px}
+.buecher button.weg{visibility:hidden}
+.socken{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:360px}
+.socken button{aspect-ratio:3/4;border-radius:10px;border:3px solid #0006;background:#5a2738;cursor:pointer;position:relative;overflow:hidden}
+.socken button.auf,.socken button.ok{background:var(--papier)}
+.socken button svg{width:80%;height:80%;display:none}.socken button.auf svg,.socken button.ok svg{display:block;margin:auto}
+.socken button.ok{opacity:.55}
+.haken{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:360px;background:#6a4a2a;border-radius:8px;padding:10px}
+.schild{background:var(--papier);color:var(--tinte);border-radius:8px;padding:6px 14px;font:800 22px 'Bungee',sans-serif}
+.pool{background:linear-gradient(#5ab3d6,#2f7fa6)}
+.ente{position:absolute;width:38px;height:30px;transition:left 4s linear,top 4s linear}
+.ballen{position:absolute;width:56px;height:44px;border-radius:8px;border:3px solid #8a6a20;background:repeating-linear-gradient(90deg,#e8c25a 0 6px,#d4a83a 6px 10px);cursor:pointer}
+.kalender{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.kalender div{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--papier);color:var(--tinte);border-radius:10px;padding:8px 10px;min-width:120px}
+.kalender b{font:800 26px 'Bungee',sans-serif}
+.zettel{background:#fff8c2;color:var(--tinte);padding:8px 14px;border-radius:4px;transform:rotate(-2deg);font-weight:700;box-shadow:0 3px 8px #0008}
+.schalter{display:flex;gap:14px}
+.schalter button{width:64px;height:110px;border-radius:10px;border:3px solid #222;background:#666;cursor:pointer;position:relative;color:#fff;font-weight:800}
+.schalter button::after{content:'';position:absolute;left:12px;right:12px;height:36px;bottom:10px;border-radius:6px;background:#c33}
+.schalter button.an::after{top:10px;bottom:auto;background:#5fb583}
